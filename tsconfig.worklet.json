@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "composite": true,
+    "target": "ES2022",
+    "module": "ES2022",
+    "lib": ["ES2022", "webworker"], // 关键：加载 AudioWorklet 类型
+    "skipLibCheck": true,
+    "outDir": "./public/worklets"      // 输出到 public，浏览器可 fetch
+  },
+  "include": ["public/**/*.ts"]
+}
