@@ -15,7 +15,7 @@ import { Buffer } from 'buffer';
 // const { vad, vadFromBuffer } = require(path.join(__dirname, 'build/Release/vad_addon'))
 
 type Chunk = Float32Array
-type AudioStreamChunkCallback = (chunk: Buffer) => void
+export type AudioStreamChunkCallback = (chunk: Buffer) => void
 type AudioChunkCallback = (chunk: Float32Array) => void
 
 interface WorkletMessage {
@@ -87,22 +87,22 @@ export function useRecorder() {
   const isStreaming = ref(false)
 
   const start = async (): Promise<void> => {
-    console.log('ssss:',isRecording.value)
+    // console.log('ssss:',isRecording.value)
     if (isRecording.value) return
     try {
-      console.log('ssss:fff')
+      // console.log('ssss:fff')
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       ctx = new AudioContext({ sampleRate: SAMPLE_RATE })
-      console.log('ssss:111')
+      // console.log('ssss:111')
       await ctx.audioWorklet.addModule('/recorder/recorder-worklet.js')
-      console.log('ssss:222')
+      // console.log('ssss:222')
       micNode = ctx.createMediaStreamSource(stream)
       workletNode = new AudioWorkletNode(ctx, 'recorder-worklet')
       chunks = []
       error.value = ''
-      console.log('ssss:fff')
+      // console.log('ssss:fff')
       workletNode.port.onmessage = (e: MessageEvent<WorkletMessage>) => {
-        console.log('ssss:', e)
+        // console.log('ssss:', e)
         if (e.data.type === 'chunk') {
           const chunk = new Float32Array(e.data.payload)
           if (onChunkCallback) onChunkCallback(chunk)

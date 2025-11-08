@@ -1,0 +1,192 @@
+<template>
+  <nav class="nav-bar">
+    <!-- 左侧 Logo -->
+    <div class="logo" @click="goHome">
+      <svg viewBox="0 0 40 40" class="logo-svg">
+        <circle cx="20" cy="20" r="18" fill="none" stroke="#fff" stroke-width="2"/>
+        <path d="M12 20h16M20 12v16" fill="none" stroke="#fff" stroke-width="2"/>
+      </svg>
+      <span class="logo-text">占位</span>
+    </div>
+
+    <!-- 中间导航 -->
+    <ul class="nav-list">
+      <li v-for="item in navItems" :key="item" class="nav-item">
+        <span class="text">{{ item }}</span>
+        <span class="bg-box"></span>
+        <svg class="underline" viewBox="0 0 100 4">
+          <line x1="0" y1="2" x2="100" y2="2" stroke="#fff" stroke-width="2"/>
+        </svg>
+      </li>
+    </ul>
+
+    <!-- 右侧按钮 -->
+    <button class="action-btn" @click="onAction">
+      <span>占位按钮</span>
+      <svg class="btn-ring" viewBox="0 0 60 60">
+        <circle cx="30" cy="30" r="28" fill="none" stroke="#fff" stroke-width="1"/>
+      </svg>
+    </button>
+
+    <!-- 背景装饰 -->
+    <svg class="bg-decor" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path d="M0 0L50 100L100 0" fill="rgba(255,255,255,.03)"/>
+    </svg>
+  </nav>
+</template>
+
+<script setup lang="ts">
+import { onMounted } from 'vue'
+import gsap from 'gsap'
+
+const navItems = ['首页', '产品', '解决方案', '关于', '联系']
+
+function goHome() {
+  gsap.to('.logo-svg', { rotate: 360, duration: 0.6, ease: 'power2.out' })
+}
+
+function onAction() {
+  const ring = document.querySelector('.btn-ring') as SVGElement
+  gsap.fromTo(ring,
+    { scale: 1, opacity: 1 },
+    { scale: 1.6, opacity: 0, duration: 0.6, repeat: 1, yoyo: true, ease: 'power2.out' }
+  )
+}
+
+onMounted(() => {
+  gsap.from('.nav-bar > *', { y: -40, opacity: 0, stagger: 0.08, duration: 0.8, ease: 'power3.out' })
+})
+</script>
+
+<style scoped>
+.nav-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 32px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.logo-svg {
+  width: 32px;
+  height: 32px;
+  transition: transform 0.3s;
+}
+.logo:hover .logo-svg {
+  transform: rotate(135deg);
+}
+.logo-text {
+  font-size: 18px;
+  font-weight: 600;
+  color: #222;
+}
+
+/* 导航列表 */
+.nav-list {
+  display: flex;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nav-item {
+  position: relative;
+  padding: 8px 16px;
+  color: #444;
+  font-size: 15px;
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: 6px;
+  transition:  0.5s;
+}
+.nav-item:hover {
+  color: #222;
+  background-color: #e6e6e6;
+  transition:  0.5s;
+}
+
+/* 底色框 - 纯 CSS 实现 */
+.bg-box {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.25);
+  transform: scale(0.95);
+  opacity: 0;
+  border-radius: 6px;
+  pointer-events: none;
+  transition: transform 0.3s, opacity 0.3s;
+}
+.nav-item:hover .bg-box {
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* 下划线 - 纯 CSS 实现 */
+.underline {
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 4px;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.3s;
+}
+.nav-item:hover .underline {
+  transform: scaleX(1);
+}
+
+/* 右侧按钮 */
+.action-btn {
+  position: relative;
+  border: 1px solid #ddd;
+  background: #fff;
+  padding: 8px 20px;
+  border-radius: 24px;
+  font-size: 14px;
+  color: #222;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.3s, background 0.3s;
+}
+.action-btn:hover {
+  border-color: #aaa;
+  background: rgba(255, 255, 255, 0.6);
+}
+.btn-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 60px;
+  height: 60px;
+  margin: -30px 0 0 -30px;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.4s, transform 0.4s;
+}
+.action-btn:hover .btn-ring {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* 背景装饰 */
+.bg-decor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+</style>
