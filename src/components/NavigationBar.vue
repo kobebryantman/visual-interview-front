@@ -6,23 +6,22 @@
         <circle cx="20" cy="20" r="18" fill="none" stroke="#fff" stroke-width="2"/>
         <path d="M12 20h16M20 12v16" fill="none" stroke="#fff" stroke-width="2"/>
       </svg>
-      <span class="logo-text">占位</span>
+      <span class="logo-text">启智</span>
     </div>
 
     <!-- 中间导航 -->
     <ul class="nav-list">
-      <li v-for="item in navItems" :key="item" class="nav-item">
-        <span class="text">{{ item }}</span>
-        <span class="bg-box"></span>
-        <svg class="underline" viewBox="0 0 100 4">
-          <line x1="0" y1="2" x2="100" y2="2" stroke="#fff" stroke-width="2"/>
-        </svg>
+      <li v-for="[key, path] in navItems" :key="key" class="nav-item ">
+        <span class="text" @click="tiaozhuan(path)">{{ key }}</span>
+        
+        
       </li>
     </ul>
 
     <!-- 右侧按钮 -->
     <button class="action-btn" @click="onAction">
-      <span>占位按钮</span>
+      <span v-if="!userStore.isLoggedIn" >登录注册</span>
+      <span v-if="userStore.isLoggedIn">{{ userStore.user?.name }}</span>
       <svg class="btn-ring" viewBox="0 0 60 60">
         <circle cx="30" cy="30" r="28" fill="none" stroke="#fff" stroke-width="1"/>
       </svg>
@@ -38,19 +37,29 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import gsap from 'gsap'
+import { useUserStore } from "@/stores/user";
+import { useRouter } from 'vue-router';
 
-const navItems = ['首页', '产品', '解决方案', '关于', '联系']
+const router = useRouter();
+const userStore = useUserStore()
+const navItems: Map<string, string> = new Map<string, string>([
+  ['首页', ''],         
+  ['产品', 'layout'],     
+  ['解决方案', 'solutions'], 
+  ['关于', 'about'],        
+  ['联系', 'contact'],      
+])
+
+const tiaozhuan = (route: string) =>{
+  router.push(`/${route}`)
+}
 
 function goHome() {
   gsap.to('.logo-svg', { rotate: 360, duration: 0.6, ease: 'power2.out' })
 }
 
 function onAction() {
-  const ring = document.querySelector('.btn-ring') as SVGElement
-  gsap.fromTo(ring,
-    { scale: 1, opacity: 1 },
-    { scale: 1.6, opacity: 0, duration: 0.6, repeat: 1, yoyo: true, ease: 'power2.out' }
-  )
+  router.push("/login")
 }
 
 onMounted(() => {

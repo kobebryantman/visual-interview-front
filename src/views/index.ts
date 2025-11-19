@@ -1,2 +1,6 @@
 export {default as HomeView} from "@/views/Home.vue"
 export {default as TestView} from "@/views/Test.vue"
+export {default as LoginView} from "@/views/Login.vue"
+export {default as RegisterView} from "@/views/Register.vue"
+export {default as LayoutView} from "@/views/Layout.vue"
+export {default as UserView} from "@/views/User.vue"

@@ -9,153 +9,61 @@
         />
       </svg>
     </div>
-    <transition name="fade">
-      <div v-if="loginregister" class="login-card">
-        <h1 class="title">Welcome !</h1>
+<div class="login-card">
+    <h1 class="title">Welcome !</h1>
 
-        <!-- 头像占位 -->
-        <div class="avatar">
-          <svg viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="48" fill="none" stroke="var(--c-brand)" stroke-width="2" />
-            <circle cx="50" cy="38" r="12" fill="var(--c-brand)" />
-            <path d="M50 58c-18 0-28 12-28 24h56c0-12-10-24-28-24z" fill="var(--c-brand)" />
-          </svg>
-        </div>
+    <!-- 头像占位 -->
+    <div class="avatar">
+      <svg viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="48" fill="none" stroke="var(--c-brand)" stroke-width="2" />
+        <circle cx="50" cy="38" r="12" fill="var(--c-brand)" />
+        <path d="M50 58c-18 0-28 12-28 24h56c0-12-10-24-28-24z" fill="var(--c-brand)" />
+      </svg>
+    </div>
 
-        <!-- 表单区域（接口留空） -->
-        <form class="form" @submit.prevent="handleSubmit">
-          <div class="input-group">
-            <input id="user" v-model="user" type="text" required placeholder=" " />
-            <label for="user">用户名 / 邮箱</label>
-          </div>
-
-          <div class="input-group">
-            <input
-              id="pwd"
-              v-model="pwd"
-              :type="showPwd ? 'text' : 'password'"
-              required
-              placeholder=" "
-            />
-            <label for="pwd">密码</label>
-            <!-- 显隐密码 -->
-            <button type="button" class="eye" @click="toggleEye">
-              <svg viewBox="0 0 24 24" width="20">
-                <path
-                  v-if="!showPwd"
-                  d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5C21.27 7.61 17 4.5 12 4.5zm0 12c-2.48 0-4.5-2.02-4.5-4.5S9.52 7.5 12 7.5s4.5 2.02 4.5 4.5-2.02 4.5-4.5 4.5z"
-                />
-                <path
-                  v-else
-                  d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L21.73 22 20.46 20.73 4.27 4.5 2 4.27z"
-                />
-              </svg>
-            </button>
-          </div>
-
-          <button class="submit" type="submit">
-            <span class="txt">登录</span>
-            <svg class="arrow" viewBox="0 0 24 24"><path d="M16 12l-6-6v5H4v2h6v5z" /></svg>
-          </button>
-        </form>
-
-        <!-- 底部辅助 -->
-        <div class="extras">
-          <a @click="switchLoginRegister">还没有账号？去注册</a>
-          <a @click="$emit('toReset')">忘记密码</a>
-        </div>
+    <!-- 表单区域（接口留空） -->
+    <form class="form" @submit.prevent="handleSubmit">
+      <div class="input-group">
+        <input id="user" v-model="user" type="text" required placeholder=" " />
+        <label for="user">用户名 / 邮箱</label>
       </div>
 
-      <div v-else="loginregister" class="login-card">
-        <h1 class="title">注册</h1>
-        <!-- 修改标题 -->
-
-        <!-- 头像占位（和登录一样） -->
-        <div class="avatar">
-          <svg viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="48" fill="none" stroke="var(--c-brand)" stroke-width="2" />
-            <circle cx="50" cy="38" r="12" fill="var(--c-brand)" />
-            <path d="M50 58c-18 0-28 12-28 24h56c0-12-10-24-28-24z" fill="var(--c-brand)" />
+      <div class="input-group">
+        <input
+          id="pwd"
+          v-model="pwd"
+          :type="showPwd ? 'text' : 'password'"
+          required
+          placeholder=" "
+        />
+        <label for="pwd">密码</label>
+        <!-- 显隐密码 -->
+        <button type="button" class="eye" @click="toggleEye">
+          <svg viewBox="0 0 24 24" width="20">
+            <path
+              v-if="!showPwd"
+              d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5C21.27 7.61 17 4.5 12 4.5zm0 12c-2.48 0-4.5-2.02-4.5-4.5S9.52 7.5 12 7.5s4.5 2.02 4.5 4.5-2.02 4.5-4.5 4.5z"
+            />
+            <path
+              v-else
+              d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L21.73 22 20.46 20.73 4.27 4.5 2 4.27z"
+            />
           </svg>
-        </div>
-
-        <!-- 表单区域（改为注册字段） -->
-        <form class="form" @submit.prevent="handleSubmit">
-          <div class="input-group">
-            <input id="user" v-model="user" type="text" required placeholder=" " />
-            <label for="user">用户名</label>
-          </div>
-
-          <div class="input-group">
-            <input id="email" v-model="email" type="email" required placeholder=" " />
-            <label for="email">邮箱</label>
-          </div>
-
-          <div class="input-group">
-            <input
-              id="pwd"
-              v-model="pwd"
-              :type="showPwd ? 'text' : 'password'"
-              required
-              placeholder=" "
-            />
-            <label for="pwd">密码</label>
-            <button type="button" class="eye" @click="toggleEye">
-              <svg viewBox="0 0 24 24" width="20">
-                <path
-                  v-if="!showPwd"
-                  d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5C21.27 7.61 17 4.5 12 4.5zm0 12c-2.48 0-4.5-2.02-4.5-4.5S9.52 7.5 12 7.5s4.5 2.02 4.5 4.5-2.02 4.5-4.5 4.5z"
-                />
-                <path
-                  v-else
-                  d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L21.73 22 20.46 20.73 4.27 4.5 2 4.27z"
-                />
-              </svg>
-            </button>
-          </div>
-
-          <!-- 可选：确认密码 -->
-          <div class="input-group">
-            <input
-              id="confirmPwd"
-              v-model="confirmPwd"
-              :type="showConfirmPwd ? 'text' : 'password'"
-              required
-              placeholder=" "
-            />
-            <label for="confirmPwd">确认密码</label>
-            <button type="button" class="eye" @click="toggleConfirmEye">
-              <svg viewBox="0 0 24 24" width="20">
-                <!-- 和上面一样的眼睛图标，略 -->
-                <path
-                  v-if="!showConfirmPwd"
-                  d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5C21.27 7.61 17 4.5 12 4.5zm0 12c-2.48 0-4.5-2.02-4.5-4.5S9.52 7.5 12 7.5s4.5 2.02 4.5 4.5-2.02 4.5-4.5 4.5z"
-                />
-                <path
-                  v-else
-                  d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L21.73 22 20.46 20.73 4.27 4.5 2 4.27z"
-                />
-              </svg>
-            </button>
-          </div>
-
-          <button class="submit" type="submit">
-            <span class="txt">注册</span>
-            <!-- 修改按钮文字 -->
-            <svg class="arrow" viewBox="0 0 24 24">
-              <path d="M16 12l-6-6v5H4v2h6v5z" />
-            </svg>
-          </button>
-        </form>
-
-        <!-- 底部辅助链接（改为注册相关） -->
-        <div class="extras">
-          <a @click="switchLoginRegister">已有账号？去登录</a>
-          <!-- 修改链接文字 -->
-          <a @click="$emit('toReset')">忘记密码</a>
-        </div>
+        </button>
       </div>
-    </transition>
+
+      <button class="submit" type="submit">
+        <span class="txt">登录</span>
+        <svg class="arrow" viewBox="0 0 24 24"><path d="M16 12l-6-6v5H4v2h6v5z" /></svg>
+      </button>
+    </form>
+
+    <!-- 底部辅助 -->
+    <div class="extras">
+      <a @click="switchLoginRegister">还没有账号？去注册</a>
+      <a @click="$emit('toReset')">忘记密码</a>
+    </div>
+    </div>
 
     <!-- 右侧动态粒子 -->
     <div class="particles" ref="particles"></div>
@@ -165,13 +73,14 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import gsap from "gsap";
+import { useRouter } from "vue-router";
 
 /* ===== 仅动效相关，接口逻辑留空 ===== */
 const user = ref("");
 const pwd = ref("");
 const showPwd = ref(false);
 const particles = ref<HTMLElement>();
-const loginregister = ref(true);
+const router = useRouter();
 function toggleEye() {
   showPwd.value = !showPwd.value;
   gsap.from(".eye path", { scale: 0.6, duration: 0.2, transformOrigin: "center" });
@@ -184,26 +93,13 @@ function handleSubmit() {
 
 // 表单字段
 
-const email = ref("");
-
-const confirmPwd = ref("");
-
 const showConfirmPwd = ref(false);
 
 // 切换密码可见性
 const toggleConfirmEye = () => (showConfirmPwd.value = !showConfirmPwd.value);
 
-// 提交表单（示例，可接入 API）
-const handleRegister = () => {
-  if (pwd.value !== confirmPwd.value) {
-    alert("两次密码输入不一致！");
-    return;
-  }
-  console.log("注册数据：", { user: user.value, email: email.value, pwd: pwd.value });
-  // TODO: 调用注册接口
-};
 const switchLoginRegister = () => {
-  loginregister.value = !loginregister.value;
+  router.push("/register")
 };
 /* 粒子背景 */
 onMounted(() => {
@@ -243,7 +139,7 @@ onMounted(() => {
   overflow: hidden;
   position: relative;
   /* 主题色 */
-  --c-brand: #3b82f6;
+  --c-brand: #abcbff;
   --c-bg: #f3f4f6;
   --c-text: #1f2937;
 }
@@ -384,7 +280,7 @@ onMounted(() => {
   transition: background 0.3s;
 }
 .submit:hover {
-  background: #2563eb;
+  background: #a6c2fd;
 }
 .arrow {
   width: 20px;

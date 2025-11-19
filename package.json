@@ -16,8 +16,10 @@
     "lint": "eslint . --fix --cache"
   },
   "dependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
     "@ricky0123/vad-web": "^0.0.29",
     "buffer": "^6.0.3",
+    "element-plus": "^2.11.8",
     "gasp": "^0.0.2",
     "gsap": "^3.13.0",
     "pinia": "^3.0.3",
