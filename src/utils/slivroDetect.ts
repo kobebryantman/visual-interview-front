@@ -36,12 +36,12 @@ export function useVADRecorder(opts: VADRecorderOptions) {
       positiveSpeechThreshold: vadPositiveThreshold,
       onSpeechStart: () => {
         isSpeaking.value = true;
-        console.log("Speech start");
+        // console.log("Speech start");
       },
       onVADMisfire: () => console.warn("VAD misfire"),
       onSpeechEnd: () => {
         isSpeaking.value = false;
-        console.log("Speech End");
+        // console.log("Speech End");
       },
       onFrameProcessed: (
         probabilities: SpeechProbabilities,

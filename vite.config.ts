@@ -51,5 +51,19 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url))
     },
   },
+  server: {
+    port: 5173, // 可修改为你需要的端口
+    strictPort: true,
+    open: true,
+    cors: true, // 开启 CORS
+    proxy: {
+      // 将 /api 的请求代理到后端服务（解决跨域）
+      '/api': {
+        target: 'http://localhost:8000', // 你的 FastAPI 后端地址
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, ''), // 去掉 /api 前缀
+      },
+    },
+  },
 })
 

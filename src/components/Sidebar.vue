@@ -1,99 +1,193 @@
 <template>
-  <el-menu
-    default-active="1"
-    class="sidebar-menu"
-    background-color="#fafbfc"         
-    text-color="#495057"               
-    active-text-color="#1976d2"        
-    router                             
-  >
-    <!-- 一级菜单：首页 -->
-    <el-menu-item index="/">
-      <el-icon><House /></el-icon>
-      <span>首页</span>
-    </el-menu-item>
+  <aside class="user-sidebar">
+    <div
+      v-for="item in menuItems"
+      :key="item.id"
+      class="menu-item"
+    >
+      <!-- 一级菜单 -->
+      <div
+        class="menu-title"
+        :class="{ active: isActive(item.path) }"
+        @click="toggleSubMenu(item.id, item.path)"
+      >
+        {{ item.label }}
+        <span v-if="item.children" class="arrow" :class="{ open: openSubMenu === item.id }">▾</span>
+      </div>
 
-    <!-- 一级菜单：用户管理（含二级菜单） -->
-    <el-sub-menu index="/user">
-      <template #title>
-        <el-icon><User /></el-icon>
-        <span>用户管理</span>
-      </template>
-      <el-menu-item index="/user/list">用户列表</el-menu-item>
-      <el-menu-item index="/user/roles">用户角色</el-menu-item>
-      <el-menu-item index="/user/permissions">用户权限</el-menu-item>
-    </el-sub-menu>
-
-    <!-- 一级菜单：角色管理（含二级菜单） -->
-    <el-sub-menu index="/roles">
-      <template #title>
-        <el-icon><UserFilled /></el-icon>
-        <span>角色管理</span>
-      </template>
-      <el-menu-item index="/roles/list">角色列表</el-menu-item>
-      <el-menu-item index="/roles/permissions">角色权限</el-menu-item>
-    </el-sub-menu>
-
-    <!-- 一级菜单：权限管理 -->
-    <el-menu-item index="/permissions">
-      <el-icon><Setting /></el-icon>
-      <span>权限管理</span>
-    </el-menu-item>
-
-    <!-- 一级菜单：系统设置 -->
-    <el-menu-item index="/settings">
-      <el-icon><Tools /></el-icon>
-      <span>系统设置</span>
-    </el-menu-item>
-  </el-menu>
+      <!-- 子菜单 -->
+      <transition name="submenu">
+        <div
+          v-if="item.children && openSubMenu === item.id"
+          class="submenu"
+        >
+          <div
+            v-for="child in item.children"
+            :key="child.id"
+            class="submenu-item"
+            :class="{ active: isActive(child.path) }"
+            @click="navigate(child.path)"
+          >
+            {{ child.label }}
+          </div>
+        </div>
+      </transition>
+    </div>
+  </aside>
 </template>
 
-<script lang="ts" setup>
-// 引入 Element Plus 图标（确保你已安装 @element-plus/icons-vue 并全局注册）
-import { House, User, UserFilled, Setting, Tools } from '@element-plus/icons-vue'
+<script setup lang="ts">
+import { ref } from "vue"
+import { useRouter, useRoute } from "vue-router"
+import gsap from "gsap"
+
+const router = useRouter()
+const route = useRoute()
+
+// 当前展开的子菜单id
+const openSubMenu = ref<number | null>(null)
+
+// 一级菜单 + 子菜单
+const menuItems = [
+  { id: 1, label: "首页", path: "/dashboard" },
+  {
+    id: 2,
+    label: "学习中心",
+    path: "/learning",
+    children: [
+      { id: 21, label: "知识文章", path: "/learning/articles" },
+      { id: 22, label: "课程视频", path: "/learning/courses" },
+      { id: 23, label: "笔记与收藏", path: "/learning/notes" },
+    ],
+  },
+  {
+    id: 3,
+    label: "简历工具",
+    path: "/resume",
+    children: [
+      { id: 31, label: "创建简历", path: "/resume/create" },
+      { id: 32, label: "简历模板", path: "/resume/templates" },
+      { id: 33, label: "历史简历", path: "/resume/history" },
+    ],
+  },
+  {
+    id: 4,
+    label: "AI 面试",
+    path: "/ai-interview",
+    children: [
+      { id: 41, label: "模拟面试", path: "/ai-interview/mock" },
+      { id: 42, label: "面试反馈", path: "/ai-interview/feedback" },
+    ],
+  },
+  { id: 5, label: "面试记录", path: "/records" },
+  { id: 6, label: "个人中心", path: "/profile" },
+]
+
+// 展开/收起子菜单
+const toggleSubMenu = (id: number, path: string) => {
+  if (!menuItems.find(item => item.id === id)?.children) {
+    navigate(path)
+    return
+  }
+  openSubMenu.value = openSubMenu.value === id ? null : id
+}
+
+// 路由跳转
+const navigate = (path: string) => {
+  router.push(path)
+}
+
+// 判断当前路由是否匹配菜单或子菜单
+const isActive = (path: string) => {
+  return route.path.startsWith(path)
+}
 </script>
 
 <style scoped>
-/* ===== 侧边栏菜单容器样式 ===== */
-.sidebar-menu {
-  height: 100vh;             /* 侧边栏占满整个视口高度 */
-  border-right: none;        /* 去掉右边框 */
+.user-sidebar {
+  width: 220px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  user-select: none; /* 禁止选中 */
 }
 
-/* ===== 一级和二级菜单项的 hover 效果 ===== */
-.sidebar-menu :deep(.el-menu-item),
-.sidebar-menu :deep(.el-sub-menu__title) {
-  transition: all 0.2s ease-in-out; /* 平滑过渡动画 */
+.menu-item {
+  display: flex;
+  flex-direction: column;
 }
 
-.sidebar-menu :deep(.el-menu-item:hover),
-.sidebar-menu :deep(.el-sub-menu__title:hover) {
-  background-color: #e3f2fd !important; /* hover 背景色（浅蓝） */
-  color: #1976d2 !important;           /* hover 文字颜色（蓝色） */
+.menu-title {
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  color: #333;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: all 0.2s ease;
 }
 
-/* ===== 激活的菜单项样式（当前路由高亮） ===== */
-.sidebar-menu :deep(.el-menu-item.is-active),
-.sidebar-menu :deep(.el-sub-menu.is-active > .el-sub-menu__title) {
-  background-color: #e1f5fe !important; /* 激活项背景（更浅的蓝） */
-  color: #0d47a1 !important;            /* 激活项文字（深蓝） */
+.menu-title:hover {
+  background-color: #f0f4ff;
+  color: #409eff;
 }
 
-/* ===== 二级菜单展开动画（Element Plus 默认自带，无需额外写） ===== */
-/* 如果你想自定义二级菜单背景，可以添加如下（可选）： */
-.sidebar-menu :deep(.el-menu-item-group__title) {
-  padding: 0;
-  background-color: transparent;
-  color: #6c757d;
+.menu-title.active {
+  background-color: #e0f0ff;
+  color: #409eff;
+  font-weight: 600;
+}
+
+.arrow {
   font-size: 12px;
+  transition: transform 0.2s ease;
 }
 
-.sidebar-menu :deep(.el-sub-menu .el-menu-item) {
-  background-color: #ffffff !important; /* 二级菜单项背景（纯白） */
-  padding-left: 40px !important;        /* 二级菜单缩进，区别于一级 */
+.arrow.open {
+  transform: rotate(180deg);
 }
 
-.sidebar-menu :deep(.el-sub-menu .el-menu-item:hover) {
-  background-color: #f0f8ff !important; /* 二级菜单 hover 背景 */
+.submenu {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+  margin-left: 8px;
+}
+
+.submenu-item {
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #555;
+  font-weight: 400;
+  transition: all 0.2s ease;
+}
+
+.submenu-item:hover {
+  background-color: #f0f4ff;
+  color: #409eff;
+}
+
+.submenu-item.active {
+  background-color: #d8ebff;
+  color: #1976d2;
+  font-weight: 600;
+}
+
+/* 子菜单展开动画 */
+.submenu-enter-from,
+.submenu-leave-to {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+.submenu-enter-active,
+.submenu-leave-active {
+  transition: all 0.25s ease;
 }
 </style>

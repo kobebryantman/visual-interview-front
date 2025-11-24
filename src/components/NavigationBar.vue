@@ -42,9 +42,10 @@ import { useRouter } from 'vue-router';
 
 const router = useRouter();
 const userStore = useUserStore()
+userStore.checkLoginStatus();
 const navItems: Map<string, string> = new Map<string, string>([
-  ['首页', ''],         
-  ['产品', 'layout'],     
+  ['首页', 'layout'],         
+  ['核心产品', 'ai-interview/mock'],     
   ['解决方案', 'solutions'], 
   ['关于', 'about'],        
   ['联系', 'contact'],      

@@ -1,0 +1,69 @@
+// src/api/HttpClient.ts
+import axios,{ type AxiosInstance,type  AxiosRequestConfig } from "axios";
+
+export interface HttpClientOptions {
+  baseURL?: string;
+  timeout?: number;
+  getToken?: () => string | null;  // 动态获取 token 的函数
+}
+
+export default class HttpClient {
+  instance: AxiosInstance;
+  getToken?: () => string | null;
+
+  constructor(options: HttpClientOptions = {}) {
+    this.getToken = options.getToken;
+
+    this.instance = axios.create({
+      baseURL: options.baseURL || "",
+      timeout: options.timeout || 10000,
+    });
+
+    // 请求拦截器
+    this.instance.interceptors.request.use(
+      (config) => {
+        if (this.getToken) {
+          const token = this.getToken();
+          if (token) {
+            config.headers.Authorization = `Bearer ${token}`;
+          }
+        }
+        return config;
+      },
+      (error) => Promise.reject(error)
+    );
+
+    // 响应拦截器
+    this.instance.interceptors.response.use(
+      (res) => res,
+      (err) => {
+        const status = err.response?.status;
+
+        if (status === 401) {
+          // token 失效
+          localStorage.removeItem("access_token");
+          window.location.href = "/login";
+        }
+
+        return Promise.reject(err.response?.data || err);
+      }
+    );
+  }
+
+  // 封装 get/post...
+  get(url: string, config?: AxiosRequestConfig) {
+    return this.instance.get(url, config);
+  }
+
+  post(url: string, data?: any, config?: AxiosRequestConfig) {
+    return this.instance.post(url, data, config);
+  }
+
+  put(url: string, data?: any, config?: AxiosRequestConfig) {
+    return this.instance.put(url, data, config);
+  }
+
+  delete(url: string, config?: AxiosRequestConfig) {
+    return this.instance.delete(url, config);
+  }
+}

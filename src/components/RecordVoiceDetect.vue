@@ -1,20 +1,18 @@
 <script setup lang="ts">
-import { useVADRecorder } from '@/utils/slivroDetect'
-import { log } from 'console';
+import { useUserStore } from "@/stores/user";
+import { useAudioWS } from "@/utils/audioWs";
 
-const VAD = useVADRecorder({
-  onPCM: (pcmBuffer) => {
-    // 直接发给 ASR WebSocket
-    //ws.send(pcmBuffer)
-    console.log(VAD.isSpeaking.value)
-  },
-  onError: (msg) => console.error('VADRecorder:', msg),
-})
+const userStore = useUserStore();
+const audioWS = useAudioWS({
+  wsUrl: `ws://localhost:8000/ws/audio/${userStore.$state.user?.id}`,
+  vadPositiveThreshold: 0.3,
+});
+const startRecord = () => audioWS.start();
+const stopRecord = () => audioWS.stop();
 </script>
 
 <template>
-  <button @click="VAD.start">开始实时语音</button>
-  <button @click="VAD.stop">停止</button>
-  <div>{{ VAD.prob }}</div>
-  <span v-if="VAD.isSpeaking.value">🎤 正在说话… </span>
+  <button @click="startRecord">开始实时语音</button>
+  <button @click="stopRecord">停止</button>
+  <span v-if="audioWS.isSpeaking.value">🎤 正在说话…</span>
 </template>

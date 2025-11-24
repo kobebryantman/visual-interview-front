@@ -14,6 +14,7 @@ registerProcessor('recorder-worklet', class extends AudioWorkletProcessor {
       const chunk = input[0]
       const old = this.buffer
       this.buffer = new Float32Array(old.length + chunk.length)
+      // console.log("音频采样率",this.buffer.sampleRate);
       this.buffer.set(old)
       this.buffer.set(chunk, old.length)
       if (this.buffer.length >= this.samplesPerBuffer) {

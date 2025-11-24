@@ -74,21 +74,30 @@
 import { onMounted, ref } from "vue";
 import gsap from "gsap";
 import { useRouter } from "vue-router";
-
+import { api } from "@/utils/user"
+import { useUserStore } from "@/stores/user"
 /* ===== 仅动效相关，接口逻辑留空 ===== */
 const user = ref("");
 const pwd = ref("");
 const showPwd = ref(false);
 const particles = ref<HTMLElement>();
 const router = useRouter();
+const userStore = useUserStore()
 function toggleEye() {
   showPwd.value = !showPwd.value;
   gsap.from(".eye path", { scale: 0.6, duration: 0.2, transformOrigin: "center" });
 }
 
-function handleSubmit() {
+async function handleSubmit() {
   // TODO: 你的登录接口调用
   console.log("submit →", { user: user.value, pwd: pwd.value });
+  const payload = { "email": user.value, "password": pwd.value};
+  const res = await api.post("/login/",payload)
+  console.log("res",res.data.access_token);
+  const userData =await api.get("/users/me")
+  userStore.login( userData.data);
+
+  router.push("/layout")
 }
 
 // 表单字段
