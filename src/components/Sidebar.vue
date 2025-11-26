@@ -1,5 +1,5 @@
 <template>
-  <aside class="user-sidebar">
+  <aside class="sidebar">
     <div
       v-for="item in menuItems"
       :key="item.id"
@@ -11,43 +11,41 @@
         :class="{ active: isActive(item.path) }"
         @click="toggleSubMenu(item.id, item.path)"
       >
-        {{ item.label }}
-        <span v-if="item.children" class="arrow" :class="{ open: openSubMenu === item.id }">▾</span>
+        <span>{{ item.label }}</span>
+        <span v-if="item.children" class="arrow" :class="{ open: openSubMenus.includes(item.id) }">➤</span>
       </div>
 
       <!-- 子菜单 -->
-      <transition name="submenu">
+      <div
+        v-if="item.children"
+        ref="submenuRefs"
+        class="submenu"
+        :data-id="item.id"
+      >
         <div
-          v-if="item.children && openSubMenu === item.id"
-          class="submenu"
+          v-for="child in item.children"
+          :key="child.id"
+          class="submenu-item"
+          :class="{ active: isActive(child.path) }"
+          @click="navigate(child.path)"
         >
-          <div
-            v-for="child in item.children"
-            :key="child.id"
-            class="submenu-item"
-            :class="{ active: isActive(child.path) }"
-            @click="navigate(child.path)"
-          >
-            {{ child.label }}
-          </div>
+          {{ child.label }}
         </div>
-      </transition>
+      </div>
     </div>
   </aside>
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue"
+import { ref, nextTick } from "vue"
 import { useRouter, useRoute } from "vue-router"
 import gsap from "gsap"
 
 const router = useRouter()
 const route = useRoute()
 
-// 当前展开的子菜单id
-const openSubMenu = ref<number | null>(null)
+const openSubMenus = ref<number[]>([])
 
-// 一级菜单 + 子菜单
 const menuItems = [
   { id: 1, label: "首页", path: "/dashboard" },
   {
@@ -55,9 +53,9 @@ const menuItems = [
     label: "学习中心",
     path: "/learning",
     children: [
-      { id: 21, label: "知识文章", path: "/learning/articles" },
-      { id: 22, label: "课程视频", path: "/learning/courses" },
-      { id: 23, label: "笔记与收藏", path: "/learning/notes" },
+      { id: 21, label: "题库总览", path: "/learning/questions" },
+      { id: 22, label: "收藏题目", path: "/learning/shoucang" },
+      { id: 23, label: "做题记录", path: "/learning/practqueshistory" },
     ],
   },
   {
@@ -65,7 +63,7 @@ const menuItems = [
     label: "简历工具",
     path: "/resume",
     children: [
-      { id: 31, label: "创建简历", path: "/resume/create" },
+      { id: 31, label: "简历优化", path: "/resume/help" },
       { id: 32, label: "简历模板", path: "/resume/templates" },
       { id: 33, label: "历史简历", path: "/resume/history" },
     ],
@@ -76,44 +74,60 @@ const menuItems = [
     path: "/ai-interview",
     children: [
       { id: 41, label: "模拟面试", path: "/ai-interview/mock" },
-      { id: 42, label: "面试反馈", path: "/ai-interview/feedback" },
     ],
   },
   { id: 5, label: "面试记录", path: "/records" },
   { id: 6, label: "个人中心", path: "/profile" },
 ]
 
-// 展开/收起子菜单
-const toggleSubMenu = (id: number, path: string) => {
-  if (!menuItems.find(item => item.id === id)?.children) {
+const navigate = (path: string) => router.push(path)
+const isActive = (path: string) => route.path.startsWith(path)
+
+const toggleSubMenu = async (id: number, path: string) => {
+  const item = menuItems.find(i => i.id === id)
+  if (!item?.children) {
     navigate(path)
     return
   }
-  openSubMenu.value = openSubMenu.value === id ? null : id
-}
 
-// 路由跳转
-const navigate = (path: string) => {
-  router.push(path)
-}
+  const submenuEl = document.querySelector(`.submenu[data-id="${id}"]`) as HTMLElement
+  if (!submenuEl) return
 
-// 判断当前路由是否匹配菜单或子菜单
-const isActive = (path: string) => {
-  return route.path.startsWith(path)
+  if (openSubMenus.value.includes(id)) {
+    gsap.to(submenuEl, {
+      height: 0,
+      duration: 0.4,
+      ease: "power2.inOut",
+      onComplete: () => {
+        openSubMenus.value = openSubMenus.value.filter(i => i !== id)
+      }
+    })
+  } else {
+    openSubMenus.value.push(id)
+    await nextTick()
+    const height = submenuEl.scrollHeight
+    gsap.fromTo(
+      submenuEl,
+      { height: 0 },
+      { height, duration: 0.5, ease: "power2.out" }
+    )
+  }
 }
 </script>
 
 <style scoped>
-.user-sidebar {
-  width: 220px;
-  background: #fff;
+.sidebar {
+  height: 100%;
+  width: 180px;
+  background-color: #f9f9f9;
   border-radius: 12px;
-  box-shadow: 0 6px 16px rgba(0,0,0,0.08);
   padding: 16px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  user-select: none; /* 禁止选中 */
+  gap: 10px;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  overflow-y: hidden;
 }
 
 .menu-item {
@@ -122,7 +136,7 @@ const isActive = (path: string) => {
 }
 
 .menu-title {
-  padding: 10px 14px;
+  padding: 12px 16px;
   border-radius: 8px;
   cursor: pointer;
   font-weight: 500;
@@ -130,34 +144,38 @@ const isActive = (path: string) => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  transition: all 0.2s ease;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 0 rgba(0,0,0,0);
 }
 
 .menu-title:hover {
-  background-color: #f0f4ff;
-  color: #409eff;
+  background-color: #eaeaea;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
 }
 
 .menu-title.active {
-  background-color: #e0f0ff;
-  color: #409eff;
+  background-color: #ddd;
   font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
 }
 
 .arrow {
   font-size: 12px;
-  transition: transform 0.2s ease;
+  transition: transform 0.3s ease;
 }
 
 .arrow.open {
-  transform: rotate(180deg);
+  transform: rotate(90deg);
 }
 
 .submenu {
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   margin-top: 4px;
   margin-left: 8px;
+  height: 0;
 }
 
 .submenu-item {
@@ -166,28 +184,20 @@ const isActive = (path: string) => {
   cursor: pointer;
   color: #555;
   font-weight: 400;
-  transition: all 0.2s ease;
+  transition: all 0.25s ease;
+  background-color: #f9f9f9;
 }
 
 .submenu-item:hover {
-  background-color: #f0f4ff;
-  color: #409eff;
+  background-color: #e2e2e2;
+  color: #222;
+  transform: translateX(4px);
 }
 
 .submenu-item.active {
-  background-color: #d8ebff;
-  color: #1976d2;
+  background-color: #d0d0d0;
   font-weight: 600;
-}
-
-/* 子菜单展开动画 */
-.submenu-enter-from,
-.submenu-leave-to {
-  opacity: 0;
-  transform: translateY(-10px);
-}
-.submenu-enter-active,
-.submenu-leave-active {
-  transition: all 0.25s ease;
+  color: #111;
+  transform: translateX(2px);
 }
 </style>

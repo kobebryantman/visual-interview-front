@@ -21,7 +21,7 @@
     <!-- 右侧按钮 -->
     <button class="action-btn" @click="onAction">
       <span v-if="!userStore.isLoggedIn" >登录注册</span>
-      <span v-if="userStore.isLoggedIn">{{ userStore.user?.name }}</span>
+      <span v-if="userStore.isLoggedIn">{{ userStore.user?.nickname }}</span>
       <svg class="btn-ring" viewBox="0 0 60 60">
         <circle cx="30" cy="30" r="28" fill="none" stroke="#fff" stroke-width="1"/>
       </svg>

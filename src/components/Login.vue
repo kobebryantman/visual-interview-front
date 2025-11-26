@@ -35,6 +35,7 @@
           :type="showPwd ? 'text' : 'password'"
           required
           placeholder=" "
+          autocomplete="current-password"
         />
         <label for="pwd">密码</label>
         <!-- 显隐密码 -->
@@ -94,8 +95,10 @@ async function handleSubmit() {
   const payload = { "email": user.value, "password": pwd.value};
   const res = await api.post("/login/",payload)
   console.log("res",res.data.access_token);
-  const userData =await api.get("/users/me")
-  userStore.login( userData.data);
+  const userData =await api.get("/users/me",{
+  headers: { Authorization: "Bearer " + res.data.access_token }
+})//TODO, 目前还需手动传入token
+  userStore.login( userData.data,res.data.access_token);
 
   router.push("/layout")
 }

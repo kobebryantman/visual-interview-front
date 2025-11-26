@@ -32,13 +32,13 @@
           </svg>
 
           <img
-            :src="user?.avatar || '/default-avatar.png'"
+            :src="user?.avatar_url || '/default-avatar.png'"
             alt="avatar"
             class="avatar-img"
           />
         </div>
 
-        <h2 class="username">{{ user?.username }}</h2>
+        <h2 class="username">{{ user?.nickname }}</h2>
         <p class="email">{{ user?.email }}</p>
 
         <button class="edit-profile-btn" @click="editProfile">
@@ -66,7 +66,7 @@
           </div>
 
           <div class="info-row">
-            <label>用户名</label><span>{{ user?.username }}</span>
+            <label>用户名</label><span>{{ user?.nickname }}</span>
           </div>
 
           <div class="info-row">
@@ -74,12 +74,12 @@
           </div>
 
           <div class="info-row">
-            <label>手机号</label><span>{{ user?.phone || "未绑定" }}</span>
+            <label>手机号</label><span>{{ user?.email || "未绑定" }}</span>
           </div>
 
           <div class="info-row">
             <label>注册时间</label>
-            <span>{{ formatDate(user?.createdAt) }}</span>
+            <span></span>
           </div>
         </section>
 
@@ -89,8 +89,8 @@
 
           <div class="info-row">
             <label>账户状态</label>
-            <span :class="['status', user?.isActive ? 'active' : 'inactive']">
-              {{ user?.isActive ? "正常" : "已禁用" }}
+            <span :class="['status', user?.bio ? 'active' : 'inactive']">
+              {{ user?.bio ? "正常" : "已禁用" }}
             </span>
           </div>
 
@@ -115,33 +115,28 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import gsap from "gsap";
+import { useUserStore } from "@/stores/user";
 
+const userStore = useUserStore();
 interface UserInfo {
   id: number;
-  username: string;
   email: string;
-  phone?: string;
-  avatar?: string;
-  isActive: boolean;
-  createdAt: string;
+  nickname: string | null;
+  bio: string | null;
+  avatar_url: string;
+  role: string;
+  is_verified: boolean;
 }
 
-const user = ref<UserInfo | null>(null);
+const user = ref<UserInfo|null >(userStore.user);
 
 const sidebarRef = ref();
 const avatarRef = ref();
 const contentRef = ref();
 
 const fetchUser = () => {
-  user.value = {
-    id: 1,
-    username: "张三",
-    email: "zhangsan@example.com",
-    phone: "13800001111",
-    avatar: "",
-    isActive: true,
-    createdAt: "2024-01-01T10:00:00Z",
-  };
+  user.value = userStore.user
+ 
 };
 
 const formatDate = (d: string) =>
@@ -190,6 +185,7 @@ onMounted(() => {
   background: white;
   position: relative;
   padding-top: 40px;
+  width: 100vh;
 }
 
 .bg-glow {

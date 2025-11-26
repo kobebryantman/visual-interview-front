@@ -9,6 +9,9 @@
 </template>
 <script setup lang="ts">
 import { NavigationBarVue, LoginVue } from "@/components";
+import { useUserStore } from "@/stores/user";
+const userStore = useUserStore();
+console.log(userStore.token,userStore.isLoggedIn)
 </script>
 <style lang="css" scoped>
 .botton-box{

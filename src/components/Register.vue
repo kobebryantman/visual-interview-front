@@ -40,6 +40,7 @@
             :type="showPwd ? 'text' : 'password'"
             required
             placeholder=" "
+             autocomplete="current-password"
           />
           <label for="pwd">密码</label>
           <button type="button" class="eye" @click="toggleEye">
@@ -63,6 +64,7 @@
             :type="showConfirmPwd ? 'text' : 'password'"
             required
             placeholder=" "
+             autocomplete="current-password"
           />
           <label for="confirmPwd">确认密码</label>
           <button type="button" class="eye" @click="toggleConfirmEye">
