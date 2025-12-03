@@ -11,18 +11,16 @@
 </template>
 
 <script setup lang="ts">
-
-
-import VideoCard from './VideoCard2.vue'
-import type { VideoItem } from './VideoCard2.vue';
+import VideoCard from "./VideoCard2.vue";
+import type { VideoItem } from "./VideoCard2.vue";
 interface Props {
-  list: VideoItem[]
+  list: VideoItem[];
 }
-defineProps<Props>()
+defineProps<Props>();
 
 const emit = defineEmits<{
-  click: [item: VideoItem]
-}>()
+  click: [item: VideoItem];
+}>();
 </script>
 
 <style scoped>

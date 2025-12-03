@@ -9,7 +9,7 @@
       </el-aside>
 
       <!-- 右侧主内容 -->
-      <el-main>
+      <el-main class="main-content">
         <router-view /> <!-- 动态渲染路由页面 -->
       </el-main>
 
@@ -23,11 +23,14 @@ import SidebarVue from '@/components/Sidebar.vue'
 <style scoped>
 /* 可根据需要添加自定义样式 */
 .app-container{
-  height: 100vh;
+  height: 98vh;
 }
 .side-bar{
   overflow-y: hidden;
   overflow-x: auto;
   width: 300px;
+}
+.main-content{
+  height: 98vh;
 }
 </style>
