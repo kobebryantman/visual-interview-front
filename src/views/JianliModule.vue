@@ -2,19 +2,7 @@
   <h3>题库分页 Demo（暂无数据，仅翻页）</h3>
 
 
-  <!-- 浮动块核心：v-for 循环 -->
-  <div class="float-grid">
-    <div
-      v-for="(item, idx) in list"
-      :key="idx"
-      class="float-card"
-    >
-      <!-- 封面 -->
-      <img :src="item" class="cover" />
-      <!-- 标题 -->
-      <h3 class="title">{{ item }}</h3>
-    </div>
-  </div>
+  <VideoScrollVue2/>
 
 
   <!-- 分页器 -->
@@ -28,6 +16,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import QuestionPagination, { type PageRange } from '@/components/ShowQuestionsTitle.vue'
+import { VideoScrollVue2 } from '@/components/index'
 
 // 假总条数（后续换成真实接口返回）
 const total = ref<number>(127)
