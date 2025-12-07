@@ -1,37 +1,88 @@
 <!-- VideoCard.vue -->
 <template>
   <div class="video-card" @click="handleClick">
-    <img class="cover" :src="cover" />
-    <span class="duration">{{ duration }}</span>
-    <h3 class="title">{{ title }}</h3>
-    <p class="meta">{{ author }} · {{ formatView(viewCount) }}</p>
+    <h3 class="title">{{ props.item.title }}</h3>
+    <p class="meta">{{ props.item.category }} · {{ props.item.difficulty }}</p>
+    <p class="views">{{ props.item?.description }}</p>
+    <p class="time">{{ props.item.tags }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
 export interface VideoItem {
-  id: string | number
-  title: string
-  cover: string
-  duration: string
-  viewCount: number
-  author: string
+  id: number;
+  title: string;
+  description?: string;
+  difficulty: string;
+  category: string;
+  tags: string;
 }
 
-interface Props extends VideoItem {}
-const props = defineProps<Props>()
+
+const props = defineProps<{
+  item:VideoItem,
+}>();
 
 const emit = defineEmits<{
-  click: [item: VideoItem]
-}>()
+  click: [item: VideoItem];
+}>();
 
-const handleClick = () => emit('click', props)
+const handleClick = () => emit("click", props.item);
 
-const formatView = (n: number) =>
-  n > 10_000 ? `${(n / 10_000).toFixed(1)}万` : String(n)
+const formatView = (n: number) => (n > 10_000 ? `${(n / 10_000).toFixed(1)}万` : String(n));
 </script>
 
 <style scoped>
-.video-card { width: 200px; cursor: pointer; }
-.cover { width: 100%; height: 120px; object-fit: cover; border-radius: 4px; }
+.video-card {
+  width: 260px;
+  cursor: pointer;
+  padding: 12px;
+  border-radius: 8px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: all 0.2s ease;
+  overflow: hidden;
+}
+
+.video-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  transform: translateY(-2px);
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333333;
+  margin: 0 0 8px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meta {
+  font-size: 12px;
+  color: #666666;
+  margin: 0 0 8px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.views {
+  font-size: 13px;
+  color: #888888;
+  margin: 0 0 8px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.time {
+  font-size: 12px;
+  color: #999999;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 </style>

@@ -22,6 +22,7 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: "/", component: HomeView },
+    // { path: "/", component: TestView },
     { path: "/test", component: TestView },
     { path: "/login", component: LoginView },
     { path: "/register", component: RegisterView },

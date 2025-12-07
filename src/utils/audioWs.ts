@@ -6,10 +6,11 @@ import { useVADRecorder } from "@/utils/slivroDetect";
 export interface AudioWSOptions {
   wsUrl: string; // ws://localhost:8000/ws/audio/<userId>
   vadPositiveThreshold?: number;
+  sendEvent?: (event: any) => void;
 }
 
 export function useAudioWS(opts: AudioWSOptions) {
-  const { wsUrl, vadPositiveThreshold } = opts;
+  const { wsUrl, vadPositiveThreshold, sendEvent } = opts;
 
   let ws: WebSocket | null = null;
 
@@ -40,7 +41,8 @@ export function useAudioWS(opts: AudioWSOptions) {
       };
       ws.onerror = (e) => console.error("WS error:", e);
       ws.onmessage =(event)=>{
-        console.log(event);
+        // console.log(event.data);
+        sendEvent?.(event.data);
       }
     }
 

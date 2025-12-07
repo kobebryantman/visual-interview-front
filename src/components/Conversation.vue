@@ -45,7 +45,7 @@ const formatTime = (date: Date): string => {
   gap: 12px;
   padding: 10px;
   height: 100%;
-  overflow-y: auto;
+  overflow-y: scroll;
 }
 
 .message {

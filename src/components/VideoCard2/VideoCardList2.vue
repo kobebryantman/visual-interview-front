@@ -2,6 +2,7 @@
 <template>
   <div class="video-card-list">
     <VideoCard
+      :item="video"
       v-for="video in list"
       :key="video.id"
       v-bind="video"

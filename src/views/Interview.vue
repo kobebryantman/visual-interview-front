@@ -62,13 +62,13 @@
       <!-- 中间区域：对话和问题 -->
       <div class="center-panel">
         <div class="current-question card">
-          <CurrentQuestionVue :messages="messages" />
+          <CurrentQuestionVue  :messages="messages" />
         </div>
 
         <div class="conversation-section card">
           <h2>实时对话</h2>
           <div class="chat-container">
-            <ConversationVue :messages="messages" />
+            <ConversationVue class="question-content" :messages="messages" />
           </div>
         </div>
       </div>
@@ -77,19 +77,8 @@
       <div class="right-panel">
         <div class="input-section card">
           <h2>回答输入</h2>
-          <textarea 
-            class="response-input" 
-            placeholder="在此输入你的回答..."
-            rows="4"
-          ></textarea>
-          <div class="input-footer">
-            <span class="char-count">0/500</span>
-            <button class="submit-btn">提交回答</button>
-          </div>
+          <ChatBoxVue />
         </div>
-
-       
-
         <div class="voice-section card">
           <h2>语音输入</h2>
           <div class="waveform-display">
@@ -102,26 +91,26 @@
             <div class="wave-bar" style="height: 70%"></div>
             <div class="wave-bar" style="height: 40%"></div>
             <div class="wave-bar" style="height: 30%"></div>
-             <div class="wave-bar" style="height: 30%"></div>
+            <div class="wave-bar" style="height: 30%"></div>
             <div class="wave-bar" style="height: 50%"></div>
             <div class="wave-bar" style="height: 70%"></div>
             <div class="wave-bar" style="height: 40%"></div>
             <div class="wave-bar" style="height: 30%"></div>
             <div class="wave-bar" style="height: 60%"></div>
-             <div class="wave-bar" style="height: 30%"></div>
+            <div class="wave-bar" style="height: 30%"></div>
             <div class="wave-bar" style="height: 50%"></div>
             <div class="wave-bar" style="height: 70%"></div>
             <div class="wave-bar" style="height: 40%"></div>
             <div class="wave-bar" style="height: 30%"></div>
             <div class="wave-bar" style="height: 60%"></div>
-             <div class="wave-bar" style="height: 30%"></div>
+            <div class="wave-bar" style="height: 30%"></div>
             <div class="wave-bar" style="height: 50%"></div>
             <div class="wave-bar" style="height: 70%"></div>
             <div class="wave-bar" style="height: 40%"></div>
             <div class="wave-bar" style="height: 30%"></div>
             <div class="wave-bar" style="height: 60%"></div>
           </div>
-          <TestView />
+          <RecordVoiceDetectVue />
         </div>
       </div>
     </div>
@@ -131,6 +120,8 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { TestView } from ".";
+import { ChatBoxVue } from "@/components";
+import { RecordVoiceDetectVue } from "@/components";
 import { GetCaremaVue, ConversationVue, CurrentQuestionVue } from "@/components";
 import type { Message } from "@/components/Conversation.vue";
 
@@ -151,27 +142,27 @@ const charCount = ref(0);
 // 模拟对话数据
 const messages = ref<Array<Message>>([
   {
-    role: 'ai',
-    content: '你好！欢迎参加今天的面试。我是你的面试官AI，让我们开始吧。',
-    time: '10:30'
+    role: "ai",
+    content: "你好！欢迎参加今天的面试。我是你的面试官,根据你简历上的项目经验,我会先问你在项目中遇到的技术挑战以及你是如何解决的。你准备好了吗？",
+    time: "10:30",
   },
   {
-    role: 'user',
-    content: '你好！我很高兴能参加这次面试。',
-    time: '10:31'
+    role: "user",
+    content: "你好！我很高兴能参加这次面试。随时可以开始。",
+    time: "10:30",
   },
   {
-    role: 'ai',
-    content: '请介绍一下你在项目中遇到的技术挑战以及你是如何解决的？',
-    time: '10:31'
-  }
+    role: "ai",
+    content: "请介绍一下你的电商管理平台是怎么处理用户订单的？",
+    time: "10:31",
+  },
 ]);
 
 // 格式化时间显示
 const formatTime = (seconds: number) => {
   const mins = Math.floor(seconds / 60);
   const secs = seconds % 60;
-  return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
 };
 </script>
 
@@ -181,7 +172,7 @@ const formatTime = (seconds: number) => {
   background: linear-gradient(135deg, #f5f7fa 0%, #f6f6f6 100%);
   border-radius: 16px;
   padding: 10px;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   overflow: hidden;
 }
 
@@ -391,6 +382,9 @@ const formatTime = (seconds: number) => {
   margin-bottom: 16px;
 }
 
+.question-content {
+  height: 30vh;
+}
 .question-text {
   font-size: 16px;
   line-height: 1.6;
@@ -477,6 +471,8 @@ const formatTime = (seconds: number) => {
 
 .input-section {
   flex: 0 0 auto;
+
+  height: 30%;
 }
 
 .input-section h2 {
@@ -603,11 +599,11 @@ const formatTime = (seconds: number) => {
   .main-content {
     grid-template-columns: 1fr 1fr 1fr;
   }
-  
+
   .camera-feed {
     min-height: 220px;
   }
-  
+
   .chat-container {
     min-height: 280px;
   }
@@ -619,8 +615,10 @@ const formatTime = (seconds: number) => {
     grid-template-rows: auto auto auto;
     height: auto;
   }
-  
-  .left-panel, .center-panel, .right-panel {
+
+  .left-panel,
+  .center-panel,
+  .right-panel {
     grid-column: 1;
   }
 }

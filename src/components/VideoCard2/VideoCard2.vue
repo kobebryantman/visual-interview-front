@@ -1,7 +1,7 @@
 <!-- VideoCard.vue -->
 <template>
   <div class="video-card" @click="handleClick">
-    <img class="cover" :src="cover" />
+    <img class="cover" :src="props.item.cover" />
     <!-- <span class="duration">{{ duration }}</span>
     <h3 class="title">{{ title }}</h3>
     <p class="meta">{{ author }} · {{ formatView(viewCount) }}</p> -->
@@ -18,14 +18,16 @@ export interface VideoItem {
   author: string
 }
 
-interface Props extends VideoItem {}
-const props = defineProps<Props>()
+
+const props = defineProps<{
+  item: VideoItem
+}>()
 
 const emit = defineEmits<{
   click: [item: VideoItem]
 }>()
 
-const handleClick = () => emit('click', props)
+const handleClick = () => emit('click', props.item)
 
 const formatView = (n: number) =>
   n > 10_000 ? `${(n / 10_000).toFixed(1)}万` : String(n)

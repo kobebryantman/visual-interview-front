@@ -1,31 +1,36 @@
 <template>
   <h3>题库分页 Demo（暂无数据，仅翻页）</h3>
+  <div class="video-scroll-container">
+    <VideoScrollVue2 :list="list" @click="handleClick" />
+  </div>
+  <div class="pagination-container">
+    <QuestionPagination :total="total" @page-change="onPageChange" />
+  </div>
 
-
-  <VideoScrollVue2/>
-
-
-  <!-- 分页器 -->
-  <QuestionPagination :total="total" @page-change="onPageChange" />
-
-  <!-- 当前区间提示 -->
-  <p>当前区间：{{ range.start }} - {{ range.end }}</p>
+  <!-- <p>当前区间：{{ range.start }} - {{ range.end }}</p> -->
 </template>
 
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed,onMounted } from 'vue'
 import QuestionPagination, { type PageRange } from '@/components/ShowQuestionsTitle.vue'
 import { VideoScrollVue2 } from '@/components/index'
+import type { VideoItem } from '@/components/VideoCard2/VideoCard2.vue'
 
-// 假总条数（后续换成真实接口返回）
 const total = ref<number>(127)
+const data = ref<VideoItem[]> ([]);
 
-const list=[1,2,3,4,5,6,7,8,9,0,1,2,3,4,5,6,7,8,9,1,2,2,3,3,4,4,5,5,6,7,9] as any
+const list = computed(() => {
+  const start = range.value.start-1;
+  const end = start + 20;
+  return data.value.slice(start, end);
+});
 
 // 当前区间
 const range = ref<PageRange>({ start: 1, end: 20 })
-
+const handleClick = (item: VideoItem) => {
+  console.log(item)
+}
 // 翻页事件
 function onPageChange(newRange: PageRange) {
   range.value = newRange
@@ -62,5 +67,15 @@ function onPageChange(newRange: PageRange) {
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.video-scroll-container {
+  height: 85%;
+  overflow: auto;
+}
+.pagination-container{
+  height: 5%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 </style>

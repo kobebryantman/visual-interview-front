@@ -74,6 +74,7 @@ const menuItems = [
     path: "/ai-interview",
     children: [
       { id: 41, label: "模拟面试", path: "/ai-interview/mock" },
+      { id: 42, label: "沉浸面试", path: "/ai-interview/deepmock" },
     ],
   },
   { id: 5, label: "面试记录", path: "/records" },

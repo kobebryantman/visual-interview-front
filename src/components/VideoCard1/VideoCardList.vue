@@ -2,6 +2,7 @@
 <template>
   <div class="video-card-list">
     <VideoCard
+      :item="video"
       v-for="video in list"
       :key="video.id"
       v-bind="video"
@@ -28,7 +29,8 @@ const emit = defineEmits<{
 <style scoped>
 .video-card-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 16px;
 }
 </style>
