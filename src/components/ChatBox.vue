@@ -39,34 +39,45 @@
 <script setup lang="ts">
 import { ref, nextTick } from "vue";
 import { ElInput, ElButton } from "element-plus";
-import type { Message } from "@/components/Conversation.vue";
+import type { Message } from "./Conversation.vue";
+import { useUserStore } from "@/stores/user";
+import { StreamParser } from "@/utils/streamParser";
 
+const userStore = useUserStore();
 // 组件属性
 const props = defineProps<{
-  onSendMessage?: (content: string) => Promise<void>;
-  inputMessage2?: string;
+  messageHistory: Message[];
 }>();
 
 // 组件事件
-const emit = defineEmits<{
-  send: [message: Message];
-}>();
+const emit = defineEmits<{}>();
 
-// 响应式数据
-const messages = ref<Message[]>([]);
+interface MessageContent {
+  text: string;
+}
+interface MessageCreate {
+  role: "user" | "assistant";
+  content: MessageContent;
+  token_in: number;
+  token_out: number;
+  finish_reason: string | null;
+}
+export interface SendMessageRequest {
+  session_id: number;
+  message: MessageCreate;
+}
+
 const inputMessage = ref("");
 const isFocused = ref(false);
 const isSending = ref(false);
 const inputRef = ref<InstanceType<typeof ElInput>>();
 
-// 格式化时间函数
 const formatTime = (date: Date): string => {
   const hours = date.getHours().toString().padStart(2, "0");
   const minutes = date.getMinutes().toString().padStart(2, "0");
   return `${hours}:${minutes}`;
 };
 
-// 焦点处理
 const handleFocus = () => {
   isFocused.value = true;
 };
@@ -78,37 +89,49 @@ const handleBlur = () => {
 // 发送消息处理函数
 const handleSendMessage = async () => {
   if (!inputMessage.value.trim() || isSending.value) return;
-
   isSending.value = true;
-
   try {
-    const messageContent = inputMessage.value.trim();
-
-    // 添加到本地消息列表
-    const newMessage: Message = {
-      role: "user",
-      content: messageContent,
-      time: formatTime(new Date()),
-    };
-
-    messages.value.push(newMessage);
-    emit("send", newMessage);
-
-    // 如果提供了外部发送函数，则调用
-    if (props.onSendMessage) {
-      await props.onSendMessage(messageContent);
-    }
-
+    const response = await fetch("http://localhost:8000/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + userStore.token },
+      body: JSON.stringify(formatSendMessageData(inputMessage.value.trim())),
+    });
     // 清空输入框
+    props.messageHistory.push({
+      role: "user",
+      content: inputMessage.value.trim(),
+      time: formatTime(new Date()),
+    });
     inputMessage.value = "";
-
     // 触发成功动画
     triggerSuccessAnimation();
+    handleStreamResponse(response);
   } catch (error) {
     console.error("发送消息失败:", error);
   } finally {
     isSending.value = false;
   }
+};
+
+const handleStreamResponse = async (response: any) => {
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  const aiMessage = ref<Message>({
+    role: "ai",
+    content: "",
+    time: formatTime(new Date()),
+  });
+  props.messageHistory.push(aiMessage.value);
+  const parser = new StreamParser((text) => {
+    aiMessage.value.content = text; // 响应式更新
+  });
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    const chunk = decoder.decode(value);
+    parser.feed(chunk);
+  }
+  parser.end();
 };
 
 // 成功动画触发
@@ -122,6 +145,22 @@ const triggerSuccessAnimation = () => {
       }, 600);
     }
   });
+};
+
+const formatSendMessageData = (input: string): SendMessageRequest => {
+  const sendMessage: SendMessageRequest = {
+    session_id: 5,
+    message: {
+      role: "user",
+      content: {
+        text: input,
+      },
+      token_in: 0,
+      token_out: 0,
+      finish_reason: null,
+    },
+  };
+  return sendMessage;
 };
 </script>
 <style scoped>

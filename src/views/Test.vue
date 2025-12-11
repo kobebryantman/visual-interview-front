@@ -12,7 +12,7 @@ import { FloatingBallsVue, RecordVoiceVue } from '@/components';
     <ConversationVue class="conversation" :messages="messages" />
   </div>
   <ChatBoxVue
-  @send="handleSendMessage" 
+    :messageHistory="messages"
   />
   <RecordVoiceDetectVue @responseText="handleResponseText" />
 </template>
@@ -61,78 +61,7 @@ const dealTextBuffer = (currentText: string, message: any): any => {
 // const message1 = {"data":{"seg_id":4,"cn":{"st":{"rt":[{"ws":[{"cw":[{"sc":0.0,"w":"，","wp":"p","rl":"0","wb":1,"wc":0.0,"we":1}],"wb":1,"we":1},{"cw":[{"sc":0.0,"w":"柔情","wp":"n","rl":"0","wb":1,"wc":0.0,"we":51}],"wb":1,"we":51},{"cw":[{"sc":0.0,"w":"绰","wp":"n","rl":"0","wb":51,"wc":0.0,"we":101}],"wb":51,"we":101},{"cw":[{"sc":0.0,"w":"态","wp":"n","rl":"0","wb":101,"wc":0.0,"we":151}],"wb":101,"we":151},{"cw":[{"sc":0.0,"w":"未","wp":"n","rl":"0","wb":157,"wc":0.0,"we":188}],"wb":157,"we":188},{"cw":[{"sc":0.0,"w":"余","wp":"n","rl":"0","wb":189,"wc":0.0,"we":208}],"wb":189,"we":208},{"cw":[{"sc":0.0,"w":"余","wp":"n","rl":"0","wb":209,"wc":0.0,"we":248}],"wb":209,"we":248}]}],"type":"0","bg":1760,"ed":4430}},"ls":false},"msg_type":"result","res_type":"asr"};
 // texts.value=dealTextBuffer(texts.value, message1)
 // console.log( texts.value);
-const messages = ref<Array<Message>>([
-  {
-    role: "ai",
-    content: "你好！欢迎参加今天的面试。我是你的面试官AI，让我们开始吧。",
-    time: "10:30",
-  },
-  {
-    role: "user",
-    content: "你好！我很高兴能参加这次面试。",
-    time: "10:31",
-  },
-  {
-    role: "ai",
-    content: "请介绍一下你在项目中遇到的技术挑战以及你是如何解决的？",
-    time: "10:31",
-  },
-  {
-    role: "ai",
-    content: "你好！欢迎参加今天的面试。我是你的面试官AI，让我们开始吧。",
-    time: "10:30",
-  },
-  {
-    role: "user",
-    content: "你好！我很高兴能参加这次面试。",
-    time: "10:31",
-  },
-  {
-    role: "ai",
-    content: "请介绍一下你在项目中遇到的技术挑战以及你是如何解决的？",
-    time: "10:31",
-  },
-  {
-    role: "ai",
-    content: "你好！欢迎参加今天的面试。我是你的面试官AI，让我们开始吧。",
-    time: "10:30",
-  },
-  {
-    role: "user",
-    content: "你好！我很高兴能参加这次面试。",
-    time: "10:31",
-  },
-  {
-    role: "ai",
-    content: "请介绍一下你在项目中遇到的技术挑战以及你是如何解决的？",
-    time: "10:31",
-  },
-  {
-    role: "user",
-    content: "你好！我很高兴能参加这次面试。",
-    time: "10:31",
-  },
-  {
-    role: "ai",
-    content: "请介绍一下你在项目中遇到的技术挑战以及你是如何解决的？",
-    time: "10:31",
-  },
-  {
-    role: "ai",
-    content: "你好！欢迎参加今天的面试。我是你的面试官AI，让我们开始吧。",
-    time: "10:30",
-  },
-  {
-    role: "user",
-    content: "你好！我很高兴能参加这次面试。",
-    time: "10:31",
-  },
-  {
-    role: "ai",
-    content: "请介绍一下你在项目中遇到的技术挑战以及你是如何解决的？",
-    time: "10:31",
-  },
-]);
+const messages = ref<Array<Message>>([]);
 </script>
 <style scoped>
 .container {

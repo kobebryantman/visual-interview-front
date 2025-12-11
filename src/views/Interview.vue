@@ -77,7 +77,7 @@
       <div class="right-panel">
         <div class="input-section card">
           <h2>回答输入</h2>
-          <ChatBoxVue />
+          <ChatBoxVue :messages="messages" />
         </div>
         <div class="voice-section card">
           <h2>语音输入</h2>

@@ -16,7 +16,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-
+import { ref, nextTick, watchEffect } from 'vue';
 // 定义消息类型
 export interface Message {
   role: 'user' | 'ai';
@@ -24,7 +24,8 @@ export interface Message {
   time?: string;
   [key: string]: any;
 }
-
+// 创建容器引用
+const conversationContainer = ref<HTMLElement>();
 // 接收messages数组作为props
 const props = defineProps<{
   messages: Message[];
@@ -36,6 +37,24 @@ const formatTime = (date: Date): string => {
   const minutes = date.getMinutes().toString().padStart(2, '0');
   return `${hours}:${minutes}`;
 };
+
+// 滚动到底部的函数 TODO
+const scrollToBottom = () => {
+  nextTick(() => {
+    if (conversationContainer.value) {
+      conversationContainer.value.scrollTop = conversationContainer.value.scrollHeight;
+    }
+  });
+};
+
+// 监听消息变化，自动滚动到底部
+watchEffect(() => {
+  // 当消息数量变化时自动滚动
+  if (props.messages.length > 0) {
+    scrollToBottom();
+  }
+});
+
 </script>
 
 <style scoped>
