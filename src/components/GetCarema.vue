@@ -1,5 +1,5 @@
 <template>
-  <video ref="localVideo" autoplay muted></video>
+  <video ref="localVideo" autoplay muted class="fill"></video>
 </template>
 
 <script setup lang="ts">
@@ -28,3 +28,10 @@ onMounted(async () => {
   }
 })
 </script>
+
+<style scoped>
+.fill {
+  height: 100%;
+  width: 100%;
+}
+</style>

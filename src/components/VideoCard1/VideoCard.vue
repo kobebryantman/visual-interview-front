@@ -5,10 +5,12 @@
     <p class="meta">{{ props.item.category }} · {{ props.item.difficulty }}</p>
     <p class="views">{{ props.item?.description }}</p>
     <p class="time">{{ props.item.tags }}</p>
+    <QuestionFavorite :item="props.item" />
   </div>
 </template>
 
 <script setup lang="ts">
+import { QuestionFavorite } from "@/components/index"
 export interface VideoItem {
   id: number;
   title: string;

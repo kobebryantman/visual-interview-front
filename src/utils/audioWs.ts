@@ -7,11 +7,11 @@ export interface AudioWSOptions {
   wsUrl: string; // ws://localhost:8000/ws/audio/<userId>
   vadPositiveThreshold?: number;
   sendEvent?: (event: any) => void;
+  onElseEvent?: () => Promise<void>;
 }
 
 export function useAudioWS(opts: AudioWSOptions) {
-  const { wsUrl, vadPositiveThreshold, sendEvent } = opts;
-
+  const { wsUrl, vadPositiveThreshold, sendEvent,onElseEvent } = opts;
   let ws: WebSocket | null = null;
 
   const isConnected = ref(false);
@@ -24,6 +24,7 @@ export function useAudioWS(opts: AudioWSOptions) {
       }
     },
     onError: (err) => console.error("VAD error:", err),
+    onElse:onElseEvent
   });
   
   const start = () => {

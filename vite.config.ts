@@ -52,7 +52,7 @@ export default defineConfig({
     },
   },
   server: {
-    port: 5173, // 可修改为你需要的端口
+    port: 5174, // 可修改为你需要的端口
     strictPort: true,
     open: true,
     cors: true, // 开启 CORS

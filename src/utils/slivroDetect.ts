@@ -1,5 +1,5 @@
 import { MicVAD } from "@ricky0123/vad-web";
-import { readonly, ref, type Ref } from "vue"; 
+import { readonly, ref, type Ref } from "vue";
 import { type SpeechProbabilities } from "@ricky0123/vad-web/dist/models";
 import { useRecorder, type AudioStreamChunkCallback } from "./useRecorder";
 
@@ -8,13 +8,14 @@ interface VADRecorderOptions {
   onError?: (msg: string) => void;
   // VAD 参数可选透传
   vadPositiveThreshold?: number;
+  onElse?: () => Promise<void>;
 }
 
 export function useVADRecorder(opts: VADRecorderOptions) {
   const isSpeaking = ref(false);
   let vad: MicVAD | null = null;
   const prob = ref(0);
-  const { onPCM, onError, vadPositiveThreshold = 0.3 } = opts
+  const { onPCM, onError, vadPositiveThreshold = 0.3, onElse } = opts;
 
   const { startStream, stop, isRecording, error } = useRecorder();
   const start = async () => {
@@ -24,7 +25,7 @@ export function useVADRecorder(opts: VADRecorderOptions) {
     await startStream(
       (chunk) => {
         // 2. 只有 VAD 确认在说话期间才往外吐
-        if (isSpeaking.value) onPCM(chunk)
+        if (isSpeaking.value) onPCM(chunk);
       },
       () => {}
     );
@@ -41,6 +42,9 @@ export function useVADRecorder(opts: VADRecorderOptions) {
       onVADMisfire: () => console.warn("VAD misfire"),
       onSpeechEnd: () => {
         isSpeaking.value = false;
+        onElse?.()
+          .then(() => console.log("ok"))
+          .catch((e) => console.error(e));
         console.log("Speech End");
       },
       onFrameProcessed: (

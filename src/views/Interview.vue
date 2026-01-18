@@ -1,625 +1,271 @@
 <template>
   <div class="interview-container">
-    <!-- 顶部区域：标题和计时器 -->
-    <div class="header-section">
-      <h1 class="page-title">多模态面试系统</h1>
-      <div class="timer-container">
-        <div class="timer-display">
-          <span class="time-label">剩余时间</span>
-          <span class="time-value">29:58</span>
+    <!-- 左侧区域 -->
+    <div class="left-panel">
+      <!-- 摄像头区域 -->
+      <div class="camera-container">
+        <div class="panel-title">我的面试</div>
+        <div class="camera-wrapper">
+          <GetCaremaVue class="camera-placeholder" />
         </div>
+      </div>
+      
+      <!-- 聊天区域 -->
+      <div class="chat-container">
+        <ChatBoxVue :messageHistory="messages" />
       </div>
     </div>
-
-    <!-- 主内容区域 -->
-    <div class="main-content">
-      <!-- 左侧区域：摄像头和情绪检测 -->
-      <div class="left-panel">
-        <div class="camera-section card">
-          <div class="section-header">
-            <h2>摄像头反馈</h2>
-            <div class="controls">
-              <button class="control-btn">📷</button>
-              <button class="control-btn">🔇</button>
+    
+    <!-- 右侧区域 -->
+    <div class="right-panel">
+      <!-- 评分区域 -->
+      <div class="score-container">
+        <div class="panel-title">面试评分</div>
+        <div class="score-content">
+          <div class="score-item">
+            <div class="score-label">回答质量</div>
+            <div class="score-bar">
+              <div class="score-progress" style="width: 85%"></div>
             </div>
+            <div class="score-value">8.5</div>
           </div>
-          <div class="camera-feed">
-            <GetCaremaVue class="camera-view" />
+          <div class="score-item">
+            <div class="score-label">语言表达</div>
+            <div class="score-bar">
+              <div class="score-progress" style="width: 82%"></div>
+            </div>
+            <div class="score-value">8.2</div>
           </div>
-        </div>
-
-        <div class="scoring-section card">
-          <h2>实时评分</h2>
-          <div class="score-grid">
-            <div class="score-item">
-              <div class="score-label">综合评分</div>
-              <div class="score-value">86</div>
+          <div class="score-item">
+            <div class="score-label">逻辑思维</div>
+            <div class="score-bar">
+              <div class="score-progress" style="width: 88%"></div>
             </div>
-            <div class="score-item">
-              <div class="score-label">完成度</div>
-              <div class="score-value">90%</div>
+            <div class="score-value">8.8</div>
+          </div>
+          <div class="score-item">
+            <div class="score-label">专业知识</div>
+            <div class="score-bar">
+              <div class="score-progress" style="width: 86%"></div>
             </div>
-            <div class="score-item">
-              <div class="score-label">情绪稳定</div>
-              <div class="score-value">75%</div>
-            </div>
-            <div class="score-item">
-              <div class="score-label">流畅度</div>
-              <div class="score-value">88</div>
-            </div>
-            <div class="score-item">
-              <div class="score-label">内容质量</div>
-              <div class="score-value">82</div>
-            </div>
-            <div class="score-item">
-              <div class="score-label">逻辑性</div>
-              <div class="score-value">91</div>
-            </div>
+            <div class="score-value">8.6</div>
           </div>
         </div>
       </div>
-
-      <!-- 中间区域：对话和问题 -->
-      <div class="center-panel">
-        <div class="current-question card">
-          <CurrentQuestionVue  :messages="messages" />
-        </div>
-
-        <div class="conversation-section card">
-          <h2>实时对话</h2>
-          <div class="chat-container">
-            <ConversationVue class="question-content" :messages="messages" />
-          </div>
-        </div>
-      </div>
-
-      <!-- 右侧区域：输入和评分 -->
-      <div class="right-panel">
-        <div class="input-section card">
-          <h2>回答输入</h2>
-          <ChatBoxVue :messages="messages" />
-        </div>
-        <div class="voice-section card">
-          <h2>语音输入</h2>
-          <div class="waveform-display">
-            <div class="wave-bar" style="height: 20%"></div>
-            <div class="wave-bar" style="height: 60%"></div>
-            <div class="wave-bar" style="height: 40%"></div>
-            <div class="wave-bar" style="height: 80%"></div>
-            <div class="wave-bar" style="height: 30%"></div>
-            <div class="wave-bar" style="height: 50%"></div>
-            <div class="wave-bar" style="height: 70%"></div>
-            <div class="wave-bar" style="height: 40%"></div>
-            <div class="wave-bar" style="height: 30%"></div>
-            <div class="wave-bar" style="height: 30%"></div>
-            <div class="wave-bar" style="height: 50%"></div>
-            <div class="wave-bar" style="height: 70%"></div>
-            <div class="wave-bar" style="height: 40%"></div>
-            <div class="wave-bar" style="height: 30%"></div>
-            <div class="wave-bar" style="height: 60%"></div>
-            <div class="wave-bar" style="height: 30%"></div>
-            <div class="wave-bar" style="height: 50%"></div>
-            <div class="wave-bar" style="height: 70%"></div>
-            <div class="wave-bar" style="height: 40%"></div>
-            <div class="wave-bar" style="height: 30%"></div>
-            <div class="wave-bar" style="height: 60%"></div>
-            <div class="wave-bar" style="height: 30%"></div>
-            <div class="wave-bar" style="height: 50%"></div>
-            <div class="wave-bar" style="height: 70%"></div>
-            <div class="wave-bar" style="height: 40%"></div>
-            <div class="wave-bar" style="height: 30%"></div>
-            <div class="wave-bar" style="height: 60%"></div>
-          </div>
-          <RecordVoiceDetectVue />
+      
+      <!-- 对话历史 -->
+      <div class="conversation-container">
+        <div class="panel-title">对话历史</div>
+        <div class="conversation-wrapper">
+          <ConversationVue :messages="messages" class="conversation-placeholder" />
         </div>
       </div>
     </div>
   </div>
 </template>
-
-<script setup lang="ts">
+<script lang="ts" setup>
 import { ref } from "vue";
-import { TestView } from ".";
 import { ChatBoxVue } from "@/components";
-import { RecordVoiceDetectVue } from "@/components";
-import { GetCaremaVue, ConversationVue, CurrentQuestionVue } from "@/components";
+import { ConversationVue } from "@/components";
 import type { Message } from "@/components/Conversation.vue";
-
-// 模板页面，数据和逻辑后续可接真实接口
-const audioData = ref(null);
-const cameraData = ref(null);
-const textData = ref([]);
-const emotionData = ref({
-  happy: 0.75,
-  neutral: 0.2,
-  nervous: 0.05,
-});
-const remainingTime = ref("29:58");
-const currentQuestion = ref("请介绍一下你在项目中遇到的技术挑战以及你是如何解决的？");
-const userResponse = ref("");
-const charCount = ref(0);
-
-// 模拟对话数据
-const messages = ref<Array<Message>>([
-  {
-    role: "ai",
-    content: "你好！欢迎参加今天的面试。我是你的面试官,根据你简历上的项目经验,我会先问你在项目中遇到的技术挑战以及你是如何解决的。你准备好了吗？",
-    time: "10:30",
-  },
-  {
-    role: "user",
-    content: "你好！我很高兴能参加这次面试。随时可以开始。",
-    time: "10:30",
-  },
-  {
-    role: "ai",
-    content: "请介绍一下你的电商管理平台是怎么处理用户订单的？",
-    time: "10:31",
-  },
-]);
-
-// 格式化时间显示
-const formatTime = (seconds: number) => {
-  const mins = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-  return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
-};
+import GetCaremaVue from "@/components/GetCarema.vue";
+const messages = ref<Array<Message>>([]);
 </script>
-
 <style scoped>
+/* 整体容器 */
 .interview-container {
-  max-height: 90vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #f6f6f6 100%);
-  border-radius: 16px;
-  padding: 10px;
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  background-color: #f5f7fa;
+  box-sizing: border-box;
   overflow: hidden;
 }
 
-.header-section {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  padding: 0 10px;
-}
-
-.page-title {
-  font-size: 25px;
-  font-weight: 700;
-  color: #2d3748;
-  margin: 0;
-}
-
-.timer-container {
-  background: white;
-  border-radius: 12px;
-  padding: 12px 24px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-}
-
-.timer-display {
+/* 左侧面板 */
+.left-panel {
+  flex: 10;
   display: flex;
   flex-direction: column;
-  align-items: center;
-}
-
-.time-label {
-  font-size: 14px;
-  color: #718096;
-  margin-bottom: 4px;
-}
-
-.time-value {
-  font-size: 20px;
-  font-weight: 700;
-  color: #e53e3e;
-}
-
-.main-content {
-  display: grid;
-  grid-template-columns: 1fr 1.5fr 1fr;
-  grid-template-rows: 1fr auto;
-  gap: 20px;
-  height: calc(100vh - 150px);
-  overflow-y: hidden;
-}
-
-.left-panel,
-.center-panel,
-.right-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+  gap: 16px;
   height: 100%;
+  min-width: 0;
 }
 
-.card {
-  background: rgb(255, 255, 255);
-  border-radius: 10px;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
-  padding: 10px;
-  transition: all 0.3s ease;
-}
-
-.card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
-}
-
-.section-header {
+/* 摄像头容器 */
+.camera-container {
+  flex: 1;
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
+  flex-direction: column;
+  min-height: 0;
 }
 
-.section-header h2 {
-  font-size: 18px;
+/* 面板标题 */
+.panel-title {
+  font-size: 16px;
   font-weight: 600;
-  color: #2d3748;
-  margin: 0;
+  color: #333333;
+  margin-bottom: 12px;
 }
 
-.controls {
+/* 摄像头包装器 */
+.camera-wrapper {
+  flex: 1;
+  border-radius: 6px;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* 摄像头占位符 */
+.camera-placeholder {
+  width: 100%;
+  height: 100%;
+  background-color: #f0f2f5;
+  border: 1px solid #e4e7ed;
+  box-sizing: border-box;
+}
+
+/* 聊天容器 */
+.chat-container {
+  height: 200px;
+  min-height: 200px;
+  max-height: 200px;
+}
+
+/* 右侧面板 */
+.right-panel {
+  flex: 4;
+  width: 360px;
   display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* 评分容器 */
+.score-container {
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  flex-shrink: 0;
+}
+
+/* 评分内容 */
+.score-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 评分项 */
+.score-item {
+  display: flex;
+  align-items: center;
   gap: 8px;
 }
 
-.control-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: #f7fafc;
-  border: 1px solid #e2e8f0;
-  cursor: pointer;
+/* 评分标签 */
+.score-label {
+  width: 80px;
   font-size: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s;
+  color: #606266;
+  flex-shrink: 0;
 }
 
-.control-btn:hover {
-  background: #ebf8ff;
-  border-color: #bee3f8;
-}
-
-.camera-feed {
-  min-height: 0;
-  height: 40%;
-  background: #f0f4f8;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* 评分条 */
+.score-bar {
+  flex: 1;
+  height: 8px;
+  background-color: #f0f2f5;
+  border-radius: 4px;
   overflow: hidden;
 }
 
-.camera-section {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  height: 40vh;
-}
-
-.camera-section .camera-feed {
-  flex: 1;
-  min-height: 0;
-}
-
-.camera-view {
-  width: 100%;
+/* 评分进度 */
+.score-progress {
   height: 100%;
-  object-fit: cover;
+  background-color: #409eff;
+  border-radius: 4px;
 }
 
-.emotion-section h2 {
-  margin-bottom: 20px;
-}
-
-.emotion-meter {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.emotion-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.emotion-icon {
-  font-size: 24px;
-  width: 40px;
-  text-align: center;
-}
-
-.emotion-info {
-  flex: 1;
-}
-
-.emotion-name {
+/* 评分值 */
+.score-value {
+  width: 30px;
   font-size: 14px;
   font-weight: 500;
-  color: #4a5568;
-  display: block;
-  margin-bottom: 6px;
+  color: #303133;
+  text-align: right;
+  flex-shrink: 0;
 }
 
-.progress-bar {
-  height: 8px;
-  background: #e2e8f0;
-  border-radius: 4px;
+/* 对话历史容器 */
+.conversation-container {
+  flex: 1;
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
 }
 
-.progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #48bb78, #38a169);
-  border-radius: 4px;
-}
-
-.progress-fill.neutral {
-  background: linear-gradient(90deg, #ecc94b, #d69e2e);
-}
-
-.progress-fill.nervous {
-  background: linear-gradient(90deg, #e53e3e, #c53030);
-}
-
-.emotion-percent {
-  font-size: 14px;
-  font-weight: 600;
-  color: #2d3748;
-  width: 40px;
-  text-align: right;
-}
-
-.current-question h2 {
-  margin-bottom: 16px;
-}
-
-.question-content {
-  height: 30vh;
-}
-.question-text {
-  font-size: 16px;
-  line-height: 1.6;
-  color: #4a5568;
-  margin: 0;
-  padding: 16px;
-  background: #f7fafc;
-  border-radius: 12px;
-  border-left: 4px solid #4299e1;
-}
-
-.conversation-section {
+/* 对话包装器 */
+.conversation-wrapper {
   flex: 1;
-  display: flex;
-  flex-direction: column;
+  overflow: hidden;
   min-height: 0;
 }
 
-.conversation-section h2 {
-  margin-bottom: 16px;
-}
-
-.chat-container {
-  flex: 1;
-  overflow-y: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  background: #f7fafc;
-  border-radius: 12px;
-  min-height: 0;
-}
-
-.message {
-  display: flex;
-  gap: 12px;
-  max-width: 90%;
-}
-
-.ai-message {
-  align-self: flex-start;
-}
-
-.user-message {
-  align-self: flex-end;
-}
-
-.avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #4299e1;
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.user-message .avatar {
-  background: #48bb78;
-}
-
-.message-content {
-  padding: 12px 16px;
-  border-radius: 18px;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.ai-message .message-content {
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-top-left-radius: 4px;
-}
-
-.user-message .message-content {
-  background: #ebf8ff;
-  border: 1px solid #bee3f8;
-  border-top-right-radius: 4px;
-}
-
-.input-section {
-  flex: 0 0 auto;
-
-  height: 30%;
-}
-
-.input-section h2 {
-  margin-bottom: 16px;
-}
-
-.response-input {
+/* 对话占位符 */
+.conversation-placeholder {
   width: 100%;
-  padding: 16px;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  font-family: inherit;
-  font-size: 14px;
-  resize: none;
-  margin-bottom: 16px;
-  transition: border-color 0.2s;
-}
-
-.response-input:focus {
-  outline: none;
-  border-color: #4299e1;
-  box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
-}
-
-.input-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.char-count {
-  font-size: 14px;
-  color: #718096;
-}
-
-.submit-btn {
-  background: #4299e1;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  padding: 10px 24px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.submit-btn:hover {
-  background: #3182ce;
-}
-
-.scoring-section {
-  flex: 1;
-  height: 70%;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.scoring-section h2 {
-  margin-bottom: 16px;
-}
-
-.scoring-section .score-grid {
-  flex: 1;
+  height: 100%;
   overflow-y: auto;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
+  box-sizing: border-box;
 }
 
-.score-item {
-  background: #f7fafc;
-  border-radius: 12px;
-  padding: 16px;
-  text-align: center;
-  transition: transform 0.2s;
-}
-
-.score-item:hover {
-  transform: scale(1.03);
-}
-
-.score-label {
-  font-size: 13px;
-  color: #718096;
-  margin-bottom: 8px;
-}
-
-.score-value {
-  font-size: 20px;
-  font-weight: 700;
-  color: #2d3748;
-}
-
-.voice-section {
-  flex: 0 0 auto;
-}
-
-.voice-section h2 {
-  margin-bottom: 16px;
-}
-
-.waveform-display {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 4px;
-  height: 80px;
-  background: #f0f4f8;
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 16px;
-}
-
-.wave-bar {
-  width: 6px;
-  background: linear-gradient(to top, #4299e1, #63b3ed);
-  border-radius: 3px;
-  transition: height 0.2s ease;
-}
-
-@media (max-width: 1400px) {
-  .main-content {
-    grid-template-columns: 1fr 1fr 1fr;
+/* 响应式设计 */
+@media (max-width: 1024px) {
+  .interview-container {
+    flex-direction: column;
   }
-
-  .camera-feed {
-    min-height: 220px;
-  }
-
-  .chat-container {
-    min-height: 280px;
-  }
-}
-
-@media (max-width: 1200px) {
-  .main-content {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto auto;
-    height: auto;
-  }
-
-  .left-panel,
-  .center-panel,
+  
   .right-panel {
-    grid-column: 1;
+    width: 100%;
+    height: 400px;
+  }
+  
+  .left-panel {
+    height: calc(100vh - 432px);
+  }
+}
+
+@media (max-width: 768px) {
+  .interview-container {
+    padding: 8px;
+    gap: 8px;
+  }
+  
+  .right-panel {
+    height: 300px;
+  }
+  
+  .left-panel {
+    height: calc(100vh - 316px);
+  }
+  
+  .chat-container {
+    height: 150px;
+    max-height: 150px;
   }
 }
 </style>

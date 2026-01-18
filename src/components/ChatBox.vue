@@ -14,17 +14,22 @@
         class="message-input"
         ref="inputRef"
       ></el-input>
-
-      <el-button
-        type="primary"
-        @click="handleSendMessage"
-        :disabled="!inputMessage.trim() || isSending"
-        class="send-button"
-        :class="{ 'is-loading': isSending }"
-      >
-        <span v-if="!isSending">发送</span>
-        <span v-else class="loading-text">发送中...</span>
-      </el-button>
+      <div class="button-container">
+        <RecordVoiceDetectVue 
+        @responseText="handleResponseText"
+        />
+        <div style="width: 10px;"></div>
+        <el-button
+          type="primary"
+          @click="handleSendMessage"
+          :disabled="!inputMessage.trim() || isSending"
+          class="send-button"
+          :class="{ 'is-loading': isSending }"
+        >
+          <span v-if="!isSending">发</span>
+          <span v-else class="loading-text">发送中...</span>
+        </el-button>
+      </div>
     </div>
 
     <!-- 装饰性SVG波纹 -->
@@ -42,14 +47,20 @@ import { ElInput, ElButton } from "element-plus";
 import type { Message } from "./Conversation.vue";
 import { useUserStore } from "@/stores/user";
 import { StreamParser } from "@/utils/streamParser";
+import RecordVoiceDetectVue from "@/components/RecordVoiceDetect.vue";
 
+const RecordVoiceDetectRef = ref<InstanceType<typeof RecordVoiceDetectVue>>()
 const userStore = useUserStore();
 // 组件属性
 const props = defineProps<{
   messageHistory: Message[];
 }>();
 
-// 组件事件
+defineExpose({
+  startRecord: RecordVoiceDetectRef.value?.startRecord,
+  stopRecord: RecordVoiceDetectRef.value?.stopRecord
+}) 
+// 组]件事件
 const emit = defineEmits<{}>();
 
 interface MessageContent {
@@ -65,6 +76,27 @@ interface MessageCreate {
 export interface SendMessageRequest {
   session_id: number;
   message: MessageCreate;
+}
+
+export interface WordItem {
+  w: string;   // 文字
+  wp: string;  // 词性
+  rl: number;  // 置信度
+  lg: string;  // 语言
+}
+
+export interface CwItem {
+  cw: WordItem[];
+  wb: number;  // 起始字节
+  we: number;  // 结束字节
+}
+
+export interface WsItem {
+  ws: CwItem[];
+}
+
+export interface RtRoot {
+  rt: WsItem[];
 }
 
 const inputMessage = ref("");
@@ -84,6 +116,35 @@ const handleFocus = () => {
 
 const handleBlur = () => {
   isFocused.value = false;
+};
+
+// 成功动画触发
+const triggerSuccessAnimation = () => {
+  nextTick(() => {
+    const button = document.querySelector(".send-button") as HTMLElement;
+    if (button) {
+      button.classList.add("success-animation");
+      setTimeout(() => {
+        button.classList.remove("success-animation");
+      }, 600);
+    }
+  });
+};
+
+const formatSendMessageData = (input: string): SendMessageRequest => {
+  const sendMessage: SendMessageRequest = {
+    session_id: 5,
+    message: {
+      role: "user",
+      content: {
+        text: input,
+      },
+      token_in: 0,
+      token_out: 0,
+      finish_reason: null,
+    },
+  };
+  return sendMessage;
 };
 
 // 发送消息处理函数
@@ -134,33 +195,39 @@ const handleStreamResponse = async (response: any) => {
   parser.end();
 };
 
-// 成功动画触发
-const triggerSuccessAnimation = () => {
-  nextTick(() => {
-    const button = document.querySelector(".send-button") as HTMLElement;
-    if (button) {
-      button.classList.add("success-animation");
-      setTimeout(() => {
-        button.classList.remove("success-animation");
-      }, 600);
-    }
-  });
+// const texts = ref("");
+const handleResponseText = (message: any) => {
+  console.log(typeof message);
+  inputMessage.value  = dealTextBuffer(inputMessage.value, JSON.parse(message));
+  // texts.value = dealTextBuffer(texts.value, JSON.parse(message));
+  console.log(inputMessage.value);
 };
-
-const formatSendMessageData = (input: string): SendMessageRequest => {
-  const sendMessage: SendMessageRequest = {
-    session_id: 5,
-    message: {
-      role: "user",
-      content: {
-        text: input,
-      },
-      token_in: 0,
-      token_out: 0,
-      finish_reason: null,
-    },
-  };
-  return sendMessage;
+const dealTextBuffer = (currentText: string, message: any): any => {
+  const data = message.data;
+  // console.log(data);
+  const isEnd = data.cn.st.ed;
+  // console.log(isEnd);
+  const words = data.cn.st.rt.flatMap((rt:WsItem) => rt.ws.flatMap((ws) => ws.cw.map((cw) => cw.w)));
+  // console.log(words);
+  // 如果是新的句子或者上一个句子已经结束，则替换文本后面加空格表示结束
+  if (isEnd) {
+    const lastPeriodIndex = currentText.lastIndexOf(" ");
+    const lastSentenceStart = currentText.lastIndexOf(" ", lastPeriodIndex);
+    if (lastSentenceStart !== -1) {
+      return currentText.substring(0, lastSentenceStart + 1) + words.join("") + " ";
+    } else {
+      return words.join("") + " ";
+    }
+  } else {
+    //不加空格
+    const lastPeriodIndex = currentText.lastIndexOf(" ");
+    const lastSentenceStart = currentText.lastIndexOf(" ", lastPeriodIndex);
+    if (lastSentenceStart !== -1) {
+      return currentText.substring(0, lastSentenceStart + 1) + words.join("");
+    } else {
+      return words.join("");
+    }
+  }
 };
 </script>
 <style scoped>
@@ -177,9 +244,11 @@ const formatSendMessageData = (input: string): SendMessageRequest => {
   --radius: 24px;
   --fast: 0.2s ease;
   width: 100%;
-  max-width: 800px;
+  height: 100%;
+  max-height: 250px;
+  min-height: 120px;
+  border: 1px solid black;
   margin: 0 auto;
-  padding: 16px;
   box-sizing: border-box;
 }
 
@@ -201,14 +270,16 @@ const formatSendMessageData = (input: string): SendMessageRequest => {
 /* ---------- 输入条 ---------- */
 .chat-input-area {
   display: flex;
-  align-items: flex-end;
-  gap: 10px;
+  align-items: center;
+  flex-direction: column;
   background: var(--bg-chat);
-  padding: 8px;
   border-radius: var(--radius);
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
   transition: border-color var(--fast);
+  height: 100%;
+  width: 100%;
+  background: var(--bg);
 }
 /* .chat-input-area.is-focused {
   border-color: var(--primary);
@@ -220,15 +291,19 @@ const formatSendMessageData = (input: string): SendMessageRequest => {
   font-size: 15px;
   line-height: 1.5;
   min-height: 44px;
-  max-height: 120px;
-  padding: 10px 14px;
-  border-radius: 20px;
+  border-radius: 20px 20px 0 0;
   border: 1px solid transparent;
   background: var(--bg);
   color: var(--text);
   transition: box-shadow var(--fast);
+  height: 100%;
+  width: 100%;
+  padding: 10px;
+  box-sizing: border-box; /* 关键：把padding算在内部，不再额外撑大 */
 }
 .message-input :deep(.el-textarea__inner) {
+  height: 100%;
+  width: 100%;
   border: none !important;
   box-shadow: none !important;
   background: transparent;
@@ -240,16 +315,20 @@ const formatSendMessageData = (input: string): SendMessageRequest => {
 .message-input :deep(.el-textarea__inner::placeholder) {
   color: var(--text-sub);
 }
-.message-input:focus-within {
-  box-shadow: 0 0 0 3px var(--primary-light);
-}
 
 /* ---------- 发送按钮 ---------- */
+.button-container {
+  width: 95%; 
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+}
 .send-button {
   flex-shrink: 0;
-  height: 44px;
-  padding: 0 24px;
-  border-radius: 22px;
+  height: 35px;
+  width: 35px;
+  /* padding: 0 24px; */
+  border-radius: 50px;
   font-size: 14px;
   font-weight: 600;
   border: none;

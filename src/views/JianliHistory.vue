@@ -4,12 +4,9 @@
 
    <!-- <VideoScrollVue2/> -->
 
-
-  <!-- 分页器 -->
-  <QuestionPagination :total="total" @page-change="onPageChange" />
-
-  <!-- 当前区间提示 -->
-  <p>当前区间：{{ range.start }} - {{ range.end }}</p>
+  <div class="pagination-container">
+    <QuestionPagination :total="total" @page-change="onPageChange" />
+  </div>
 </template>
 
 

@@ -6,10 +6,12 @@
     <p class="tags">{{ props.item.question.tags }}</p>
     <p class="description">{{ props.item.question.description }}</p>
     <p class="created-at">{{ props.item.created_at }}</p>
+    <QuestionCancelFavorite :item="props.item.question" />
   </div>
 </template>
 
 <script setup lang="ts">
+import { QuestionCancelFavorite } from "@/components/index"
 export interface VideoItem {
   id: number;
   created_at: string;

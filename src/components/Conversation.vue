@@ -64,7 +64,9 @@ watchEffect(() => {
   gap: 12px;
   padding: 10px;
   height: 100%;
+  width: 100%;
   overflow-y: scroll;
+  box-sizing: border-box;
 }
 
 .message {

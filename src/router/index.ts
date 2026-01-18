@@ -16,14 +16,35 @@ import {
   JianliModuleView,
   JianliHistoryView,
   JianliProgressView,
+  DeepInterviewView,
 } from "@/views/index";
+
+import {ResumeVue, ResumeModuleVue } from "@/components/Resume/ResumeGenerater/index"
+
+
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    { path: "/", component: HomeView },
+    {
+      path: "/",
+      component: HomeView,
+      /**
+       * @param to  the destnation router
+       * @param from source router 
+       * @params next (可选参数，新版本用return代替ne系统（）)
+       * @returns 
+       */
+      // beforeEnter: (to, from, next) => {
+      //   next("/login");
+      // },
+      // beforeEnter:(to)=>{
+      //   return "/login"
+      // }
+    },
     // { path: "/", component: TestView },
     { path: "/test", component: TestView },
+    { path: "/te", component: ResumeVue },
     { path: "/login", component: LoginView },
     { path: "/register", component: RegisterView },
     {
@@ -42,6 +63,7 @@ const router = createRouter({
         { path: "/resume/templates", component: JianliModuleView },
         { path: "/resume/history", component: JianliHistoryView },
         { path: "/resume/help", component: JianliProgressView },
+        { path: "/ai-interview/deepmock", component: DeepInterviewView },
       ],
     },
   ],

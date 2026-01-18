@@ -1,7 +1,6 @@
 <template>
-  <h3>题库分页 Demo（暂无数据，仅翻页）</h3>
   <div class="video-scroll-container">
-    <VideoScrollVue2 :list="list" @click="handleClick" />
+    <ModuleCardDemoVue :list="list" @click="handleClick" />
   </div>
   <div class="pagination-container">
     <QuestionPagination :total="total" @page-change="onPageChange" />
@@ -14,7 +13,7 @@
 <script setup lang="ts">
 import { ref, computed,onMounted } from 'vue'
 import QuestionPagination, { type PageRange } from '@/components/ShowQuestionsTitle.vue'
-import { VideoScrollVue2 } from '@/components/index'
+import { ModuleCardDemoVue } from '@/components/index'
 import type { VideoItem } from '@/components/VideoCard2/VideoCard2.vue'
 
 const total = ref<number>(127)
@@ -69,8 +68,9 @@ function onPageChange(newRange: PageRange) {
   text-overflow: ellipsis;
 }
 .video-scroll-container {
+  padding: 10px;
   height: 85%;
-  overflow: auto;
+  overflow-x: hidden;
 }
 .pagination-container{
   height: 5%;
