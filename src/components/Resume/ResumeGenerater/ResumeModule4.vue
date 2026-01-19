@@ -59,10 +59,29 @@
                   class="content-row"
                 >
                   <span class="content-bullet">•</span>
-                  <div v-html="JSON.stringify(content)"></div>
+                  <!-- 更好的内容显示 -->
+                  <div class="content-content">
+                    <div v-if="content && content.length > 0">
+                      <div v-for="(contentRow, rowIndex) in content" :key="`row-${rowIndex}`" class="content-subrow">
+                        <div v-for="(contentCol, colIndex) in contentRow" :key="`col-${colIndex}`" class="content-col">
+                          <div v-for="(contentText, textIndex) in contentCol" :key="`text-${textIndex}`">
+                            <div v-if="contentText" v-html="contentText" class="content-text"></div>
+                            <div v-else class="placeholder-text">请输入内容</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div v-else class="placeholder-text">请输入内容</div>
+                  </div>
                 </div>
               </div>
-            </div>
+              <div v-else class="item-contents placeholder-contents">
+                <div class="content-row">
+                  <span class="content-bullet">•</span>
+                  <div class="placeholder-text">请输入内容</div>
+                </div>
+              </div>
+          </div>
           </div>
         </section>
       </div>
@@ -71,38 +90,69 @@
 </template>
 
 <script setup lang="ts">
-interface Contact {
-  alt: string;
-  text: string;
-  link?: string;
-}
-
-interface Identity {
-  name?: string;
-  note?: string;
-  contents?: Contact[];
-}
-
-interface SectionItem {
-  headers?: string[];
-  contents?: any[];
-}
-
-interface Section {
-  title?: string;
-  items?: SectionItem[];
-}
-
-interface ResumeInfo {
-  identity?: Identity;
-  sections?: Section[];
-}
+import { computed, onMounted, defineEmits } from 'vue';
+import type { ResumeInfo, Section } from './types';
 
 const props = defineProps<{
   info: ResumeInfo;
 }>();
 
-const contacts = props.info?.identity?.contents?.filter((c: any) => c.alt) || [];
+// 定义emit事件
+const emit = defineEmits<{
+  // 发送默认模板配置
+  (e: 'default-config', config: { sections: Section[] }): void;
+}>();
+
+const contacts = computed(() => {
+  return props.info?.identity?.contents?.filter((c: any) => c.alt) || [];
+});
+
+// 模板4的默认配置
+const defaultConfig = {
+  sections: [
+    {
+      title: "简介",
+      items: [
+        {
+          headers: [],
+          contents: [[["请输入个人简介"]]],
+        },
+      ],
+    },
+    {
+      title: "工作经历",
+      items: [
+        {
+          headers: ["公司", "职位", "时间"],
+          contents: [[["请输入工作内容"]]],
+        },
+      ],
+    },
+    {
+      title: "教育",
+      items: [
+        {
+          headers: ["学校", "专业", "时间"],
+          contents: [[["请输入教育详情"]]],
+        },
+      ],
+    },
+    {
+      title: "技能",
+      items: [
+        {
+          headers: ["技能"],
+          contents: [[["请输入技能详情"]]],
+        },
+      ],
+    },
+  ]
+};
+
+// 组件挂载时发送默认配置
+onMounted(() => {
+  emit('default-config', defaultConfig);
+});
 </script>
 
 <style scoped>
@@ -274,6 +324,39 @@ const contacts = props.info?.identity?.contents?.filter((c: any) => c.alt) || []
   font-size: 16px;
   margin-top: 2px;
   flex-shrink: 0;
+}
+
+.content-content {
+  flex: 1;
+}
+
+.content-subrow {
+  margin-bottom: 8px;
+}
+
+.content-col {
+  margin-bottom: 8px;
+}
+
+.content-text {
+  font-size: 14px;
+  color: #4a5568;
+  line-height: 1.7;
+}
+
+.placeholder-text {
+  font-size: 14px;
+  color: #a0aec0;
+  font-style: italic;
+  background-color: #edf2f7;
+  padding: 4px 8px;
+  border-radius: 4px;
+  display: inline-block;
+  margin: 2px 0;
+}
+
+.placeholder-contents {
+  margin-top: 20px;
 }
 
 @media (max-width: 768px) {

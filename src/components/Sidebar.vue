@@ -66,6 +66,7 @@ const menuItems = [
       { id: 31, label: "简历优化", path: "/resume/help" },
       { id: 32, label: "简历模板", path: "/resume/templates" },
       { id: 33, label: "历史简历", path: "/resume/history" },
+      { id: 34, label: "简历生成", path: "/resume/generater" },
     ],
   },
   {

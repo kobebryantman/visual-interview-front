@@ -16,7 +16,7 @@ import ResumeModule5 from "./ResumeModule5.vue";
 const info = {
   identity: {
     photoUrl: "",
-    name: "",
+    name: "zhd",
     note: "2025届",
     contents: [
       {

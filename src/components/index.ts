@@ -27,3 +27,7 @@ export { default as ChatBoxVue } from "./ChatBox.vue"
 export { default as ModuleCardDemoVue } from "./Resume/ModuleCard/ModuleCardDemo.vue"
 export { default as QuestionFavorite } from "./QuestionFavorite.vue"
 export { default as QuestionCancelFavorite } from "./QuestionCancelFavorite.vue"
+export { default as CummunitySidebar } from "./CummunitySidebar.vue"
+export { default as ResumeScrollerVue } from "./Resume/ResumePage/ResumeScroll.vue"
+export { default as ControlResume } from "./Resume/ControlResume.vue"
+

@@ -56,9 +56,21 @@
                 :key="`content-${contentIndex}`"
                 class="content-row"
               >
-                <div v-html="JSON.stringify(content)"></div>
+                <!-- 更好的内容显示 -->
+                <div v-if="content && content.length > 0">
+                  <div v-for="(contentRow, rowIndex) in content" :key="`row-${rowIndex}`" class="content-subrow">
+                    <div v-for="(contentCol, colIndex) in contentRow" :key="`col-${colIndex}`" class="content-col">
+                      <div v-for="(contentText, textIndex) in contentCol" :key="`text-${textIndex}`">
+                        <div v-if="contentText" v-html="contentText" class="content-text"></div>
+                        <div v-else class="placeholder-text">请输入内容</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div v-else class="placeholder-text">请输入内容</div>
               </div>
             </div>
+            <div v-else class="placeholder-text">请输入内容</div>
           </div>
         </div>
       </section>
@@ -67,38 +79,78 @@
 </template>
 
 <script setup lang="ts">
-interface Contact {
-  alt: string;
-  text: string;
-  link?: string;
-}
-
-interface Identity {
-  name?: string;
-  note?: string;
-  contents?: Contact[];
-}
-
-interface SectionItem {
-  headers?: string[];
-  contents?: any[];
-}
-
-interface Section {
-  title?: string;
-  items?: SectionItem[];
-}
-
-interface ResumeInfo {
-  identity?: Identity;
-  sections?: Section[];
-}
+import { computed, onMounted, defineEmits } from 'vue';
+import type { ResumeInfo, Section } from './types';
 
 const props = defineProps<{
   info: ResumeInfo;
 }>();
 
-const contacts = props.info?.identity?.contents?.filter((c: any) => c.alt) || [];
+// 定义emit事件
+const emit = defineEmits<{
+  // 发送默认模板配置
+  (e: 'default-config', config: { sections: Section[] }): void;
+}>();
+
+const contacts = computed(() => {
+  return props.info?.identity?.contents?.filter((c: any) => c.alt) || [];
+});
+
+// 模板3的默认配置
+const defaultConfig = {
+  sections: [
+    {
+      title: "设计理念",
+      items: [
+        {
+          headers: [],
+          contents: [[["请输入您的设计理念"]]],
+        },
+      ],
+    },
+    {
+      title: "项目经验",
+      items: [
+        {
+          headers: ["项目名称", "角色", "时间"],
+          contents: [[["<b>项目描述</b>"], ["请输入项目描述"]]],
+        },
+      ],
+    },
+    {
+      title: "教育经历",
+      items: [
+        {
+          headers: ["学校名称", "专业", "时间"],
+          contents: [[["<b>主修课程</b>"], ["请输入主修课程"]]],
+        },
+      ],
+    },
+    {
+      title: "技术能力",
+      items: [
+        {
+          headers: ["软件/工具", "熟练度"],
+          contents: [[["请输入使用经验"]]],
+        },
+      ],
+    },
+    {
+      title: "奖项与荣誉",
+      items: [
+        {
+          headers: ["奖项名称", "颁发机构", "时间"],
+          contents: [[["请输入获奖描述"]]],
+        },
+      ],
+    },
+  ]
+};
+
+// 组件挂载时发送默认配置
+onMounted(() => {
+  emit('default-config', defaultConfig);
+});
 </script>
 
 <style scoped>
@@ -252,5 +304,30 @@ const contacts = props.info?.identity?.contents?.filter((c: any) => c.alt) || []
   font-size: 14px;
   color: #555;
   line-height: 1.6;
+}
+
+.content-subrow {
+  margin-bottom: 8px;
+}
+
+.content-col {
+  margin-bottom: 8px;
+}
+
+.content-text {
+  font-size: 14px;
+  color: #555;
+  line-height: 1.6;
+}
+
+.placeholder-text {
+  font-size: 14px;
+  color: #999;
+  font-style: italic;
+  background-color: rgba(102, 126, 234, 0.1);
+  padding: 4px 8px;
+  border-radius: 4px;
+  display: inline-block;
+  margin: 2px 0;
 }
 </style>
