@@ -8,7 +8,6 @@
       </svg>
       <span class="logo-text">启智</span>
     </div>
-
     <!-- 中间导航 -->
     <ul class="nav-list">
       <li v-for="[key, path] in navItems" :key="key" class="nav-item ">
@@ -17,17 +16,30 @@
         
       </li>
     </ul>
-
-    <!-- 右侧按钮 -->
-    <button class="action-btn" @click="onAction">
-      <span v-if="!userStore.isLoggedIn" >登录注册</span>
-      <span v-if="userStore.isLoggedIn">{{ userStore.user?.nickname }}</span>
-      <svg class="btn-ring" viewBox="0 0 60 60">
-        <circle cx="30" cy="30" r="28" fill="none" stroke="#fff" stroke-width="1"/>
-      </svg>
-    </button>
-
-    <!-- 背景装饰 -->
+    <!-- 右侧用户信息 -->
+    <div class="user-section">
+      <template v-if="!userStore.isLoggedIn">
+        <button class="action-btn" @click="onAction">
+          <span>登录注册</span>
+          <svg class="btn-ring" viewBox="0 0 60 60">
+            <circle cx="30" cy="30" r="28" fill="none" stroke="#fff" stroke-width="1"/>
+          </svg>
+        </button>
+      </template>
+      <template v-else>
+        <div class="user-info" @click="goToProfile">
+          <span class="user-name">{{ userStore.user?.username || userStore.user?.email }}</span>
+          <img 
+            :src="userStore.user?.avatar_url || '/default-avatar.png'" 
+            alt="avatar" 
+            class="user-avatar"
+          />
+          <svg class="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+      </template>
+    </div>
     <svg class="bg-decor" viewBox="0 0 100 100" preserveAspectRatio="none">
       <path d="M0 0L50 100L100 0" fill="rgba(255,255,255,.03)"/>
     </svg>
@@ -37,12 +49,12 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import gsap from 'gsap'
-import { useUserStore } from "@/stores/user";
+import { useUserStore } from "@/stores/api";
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
 const userStore = useUserStore()
-userStore.checkLoginStatus();
+
 const navItems: Map<string, string> = new Map<string, string>([
   ['首页', 'layout'],         
   ['核心产品', 'ai-interview/mock'],     
@@ -63,36 +75,48 @@ function onAction() {
   router.push("/login")
 }
 
+function goToProfile() {
+  router.push("/profile")
+}
+
 onMounted(() => {
+  userStore.checkLoginStatus();
   gsap.from('.nav-bar > *', { y: -40, opacity: 0, stagger: 0.08, duration: 0.8, ease: 'power3.out' })
 })
 </script>
 
 <style scoped>
 .nav-bar {
+  width: 100%;
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   padding: 16px 32px;
   background: #fff;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   overflow: hidden;
+  box-sizing: border-box;
 }
+
 .logo {
   display: flex;
   align-items: center;
   gap: 8px;
   cursor: pointer;
+  flex-shrink: 0;
+  margin-right: 40px;
 }
+
 .logo-svg {
   width: 32px;
   height: 32px;
   transition: transform 0.3s;
 }
+
 .logo:hover .logo-svg {
   transform: rotate(135deg);
 }
+
 .logo-text {
   font-size: 18px;
   font-weight: 600;
@@ -106,6 +130,9 @@ onMounted(() => {
   list-style: none;
   margin: 0;
   padding: 0;
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
 }
 .nav-item {
   position: relative;
@@ -154,7 +181,14 @@ onMounted(() => {
   transform: scaleX(1);
 }
 
-/* 右侧按钮 */
+/* 右侧用户区域 */
+.user-section {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: 40px;
+}
+
 .action-btn {
   position: relative;
   border: 1px solid #ddd;
@@ -171,6 +205,54 @@ onMounted(() => {
   border-color: #aaa;
   background: rgba(255, 255, 255, 0.6);
 }
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 24px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  max-width: 280px;
+}
+
+.user-info:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(0, 0, 0, 0.08);
+  flex-shrink: 0;
+}
+
+.user-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #222;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dropdown-arrow {
+  width: 16px;
+  height: 16px;
+  color: #6b7280;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.user-info:hover .dropdown-arrow {
+  transform: rotate(180deg);
+}
+
 .btn-ring {
   position: absolute;
   left: 50%;

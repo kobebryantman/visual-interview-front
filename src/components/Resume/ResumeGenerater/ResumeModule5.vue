@@ -58,10 +58,6 @@
                   <div v-if="content && content.length > 0">
                     <div v-for="(contentRow, rowIndex) in content" :key="`row-${rowIndex}`" class="content-subrow">
                       <div v-for="(contentCol, colIndex) in contentRow" :key="`col-${colIndex}`" class="content-col">
-                        <div v-for="(contentText, textIndex) in contentCol" :key="`text-${textIndex}`">
-                          <div v-if="contentText" v-html="contentText" class="content-text"></div>
-                          <div v-else class="placeholder-text">请输入内容</div>
-                        </div>
                       </div>
                     </div>
                   </div>
@@ -151,7 +147,6 @@ const defaultConfig = {
   ]
 };
 
-// 组件挂载时发送默认配置
 onMounted(() => {
   emit('default-config', defaultConfig);
 });

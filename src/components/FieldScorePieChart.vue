@@ -87,11 +87,11 @@ const pieData = computed(() => {
   
   // 定义不同领域的颜色
   const fieldColors: Record<string, string> = {
-    '技术': '#4f46e5',
-    '沟通': '#22c55e',
-    '逻辑': '#f59e0b',
-    '团队': '#ef4444',
-    '学习': '#ec4899'
+    '技术': '#000000',
+    '沟通': '#333333',
+    '逻辑': '#666666',
+    '团队': '#999999',
+    '学习': '#cccccc'
   };
   
   return Object.entries(latest).map(([field, score]) => {

@@ -192,7 +192,7 @@ const messages = ref<Array<Message>>([]);
 /* 评分进度 */
 .score-progress {
   height: 100%;
-  background-color: #409eff;
+  background-color: #000000;
   border-radius: 4px;
 }
 

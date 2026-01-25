@@ -77,7 +77,7 @@ const formatView = (n: number) => (n > 10_000 ? `${(n / 10_000).toFixed(1)}万` 
 
 .tags {
   font-size: 12px;
-  color: #0066cc;
+  color: #333333;
   margin: 0 0 6px 0;
   white-space: nowrap;
   overflow: hidden;

@@ -1,229 +1,233 @@
 <template>
-  <div class="resume-generator-container">
-    <h1 class="page-title">简历生成器</h1>
+  <div class="page-wrapper">
+    <div class="resume-generator-container">
+      <h1 class="page-title">简历生成器</h1>
 
-    <!-- 模板选择 -->
-    <div class="template-selector">
-      <h2 class="section-title">选择模板</h2>
-      <div class="templates">
-        <div
-          v-for="template in templates"
-          :key="template.id"
-          class="template-card"
-          :class="{ active: selectedTemplateId === template.id }"
-          @click="selectTemplate(template.id)"
-        >
-          <div class="template-thumbnail">
-            <!-- 这里可以添加模板预览图 -->
-            <div class="template-name">{{ template.name }}</div>
+      <!-- 模板选择 -->
+      <div class="template-selector">
+        <h2 class="section-title">选择模板</h2>
+        <div class="templates">
+          <div
+            v-for="template in templates"
+            :key="template.id"
+            class="template-card"
+            :class="{ active: selectedTemplateId === template.id }"
+            @click="selectTemplate(template.id)"
+          >
+            <div class="template-thumbnail">
+              <!-- 这里可以添加模板预览图 -->
+              <div class="template-name">{{ template.name }}</div>
+            </div>
+            <p class="template-description">{{ template.description }}</p>
           </div>
-          <p class="template-description">{{ template.description }}</p>
         </div>
       </div>
-    </div>
 
-    <div class="main-content">
-      <!-- 左侧表单 -->
-      <aside class="form-container">
-        <h2 class="section-title">编辑内容</h2>
+      <div class="main-content">
+        <!-- 左侧表单 -->
+        <aside class="form-container">
+          <h2 class="section-title">编辑内容</h2>
 
-        <!-- 基本信息 -->
-        <div class="form-section">
-          <h3 class="section-subtitle">基本信息</h3>
-          <div class="form-group">
-            <label for="name">姓名</label>
-            <input
-              id="name"
-              v-model="resumeData.identity.name"
-              placeholder="请输入姓名"
-              class="form-input"
-            />
-          </div>
-
-          <div class="form-group">
-            <label for="note">简介</label>
-            <textarea
-              id="note"
-              v-model="resumeData.identity.note"
-              placeholder="请输入个人简介"
-              class="form-textarea"
-            ></textarea>
-          </div>
-
-          <!-- 联系方式 -->
-          <div class="form-group">
-            <div class="form-label-row">
-              <label>联系方式</label>
-              <button class="add-button" @click="addContact">+ 添加联系方式</button>
-            </div>
-            <div
-              v-for="(contact, idx) in resumeData.identity.contents"
-              :key="idx"
-              class="contact-item"
-            >
-              <select
-                v-model="contact.alt"
-                @input="setContact(idx, 'alt', $event.target.value)"
+          <!-- 基本信息 -->
+          <div class="form-section">
+            <h3 class="section-subtitle">基本信息</h3>
+            <div class="form-group">
+              <label for="name">姓名</label>
+              <input
+                id="name"
+                v-model="resumeData.identity.name"
+                placeholder="请输入姓名"
                 class="form-input"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="note">简介</label>
+              <textarea
+                id="note"
+                v-model="resumeData.identity.note"
+                placeholder="请输入个人简介"
+                class="form-textarea"
+              ></textarea>
+            </div>
+
+            <!-- 联系方式 -->
+            <div class="form-group">
+              <div class="form-label-row">
+                <label>联系方式</label>
+                <button class="add-button" @click="addContact">+ 添加联系方式</button>
+              </div>
+              <div
+                v-for="(contact, idx) in resumeData.identity.contents"
+                :key="idx"
+                class="contact-item"
               >
-                <option value="电话">电话</option>
-                <option value="邮箱">邮箱</option>
-                <option value="地址">地址</option>
-                <option value="网站">网站</option>
-                <option value="LinkedIn">LinkedIn</option>
-                <option value="GitHub">GitHub</option>
+                <select
+                  v-model="contact.alt"
+                  @input="setContact(idx, 'alt', ($event.target as HTMLSelectElement).value)"
+                  class="form-input"
+                >
+                  <option value="电话">电话</option>
+                  <option value="邮箱">邮箱</option>
+                  <option value="地址">地址</option>
+                  <option value="网站">网站</option>
+                  <option value="LinkedIn">LinkedIn</option>
+                  <option value="GitHub">GitHub</option>
+                </select>
+                <input
+                  v-model="contact.text"
+                  @input="setContact(idx, 'text', ($event.target as HTMLInputElement).value)"
+                  placeholder="请输入联系方式"
+                  class="form-input"
+                />
+                <input
+                  v-model="contact.link"
+                  @input="setContact(idx, 'link', ($event.target as HTMLInputElement).value)"
+                  placeholder="链接（可选）"
+                  class="form-input"
+                />
+                <button class="delete-button" @click="deleteContact(idx)">删除</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 章节列表 -->
+          <div v-for="(sec, secIdx) in resumeData.sections" :key="secIdx" class="form-section">
+            <!-- 章节标题 -->
+            <div class="section-header">
+              <select
+                v-model="sec.title"
+                @change="handleSectionTitleChange(secIdx, $event)"
+                class="form-input section-title-select"
+              >
+                <option value="个人优势">个人优势</option>
+                <option value="教育经历">教育经历</option>
+                <option value="工作经历">工作经历</option>
+                <option value="项目经历">项目经历</option>
+                <option value="技能">技能</option>
+                <option value="获奖经历">获奖经历</option>
+                <option value="其他">其他</option>
               </select>
               <input
-                v-model="contact.text"
-                @input="setContact(idx, 'text', $event.target.value)"
-                placeholder="请输入联系方式"
-                class="form-input"
+                v-if="sec.title === '其他'"
+                v-model="customSectionTitles[secIdx]"
+                @input="updateCustomSectionTitle(secIdx)"
+                placeholder="请输入自定义标题"
+                class="custom-title-input"
               />
-              <input
-                v-model="contact.link"
-                @input="setContact(idx, 'link', $event.target.value)"
-                placeholder="链接（可选）"
-                class="form-input"
-              />
-              <button class="delete-button" @click="deleteContact(idx)">删除</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 章节列表 -->
-        <div v-for="(sec, secIdx) in resumeData.sections" :key="secIdx" class="form-section">
-          <!-- 章节标题 -->
-          <div class="section-header">
-            <select
-              v-model="sec.title"
-              @change="handleSectionTitleChange(secIdx, $event)"
-              class="form-input section-title-select"
-            >
-              <option value="个人优势">个人优势</option>
-              <option value="教育经历">教育经历</option>
-              <option value="工作经历">工作经历</option>
-              <option value="项目经历">项目经历</option>
-              <option value="技能">技能</option>
-              <option value="获奖经历">获奖经历</option>
-              <option value="其他">其他</option>
-            </select>
-            <input
-              v-if="sec.title === '其他'"
-              v-model="customSectionTitles[secIdx]"
-              @input="updateCustomSectionTitle(secIdx)"
-              placeholder="请输入自定义标题"
-              class="custom-title-input"
-            />
-            <button class="delete-button section-delete" @click="deleteSection(secIdx)">
-              删除章节
-            </button>
-          </div>
-
-          <!-- 项目列表 -->
-          <div v-for="(item, itemIdx) in sec.items" :key="itemIdx" class="content-group">
-            <!-- headers 输入 -->
-            <div class="item-headers-container">
-              <div class="item-subtitle">标题字段</div>
-              <div v-for="(_, hIdx) in item.headers ?? []" :key="hIdx" class="header-input-group">
-                <input
-                  v-model="item.headers![hIdx]"
-                  placeholder="标题字段（如公司/职位/时间）"
-                  class="form-input"
-                />
-                <button class="delete-button small" @click="deleteHeader(secIdx, itemIdx, hIdx)">
-                  删除
-                </button>
-              </div>
-              <button class="add-button small" @click="addHeader(secIdx, itemIdx)">
-                + 添加标题字段
+              <button class="delete-button section-delete" @click="deleteSection(secIdx)">
+                删除章节
               </button>
             </div>
 
-            <!-- 三维 contents：group -> row -> cell -->
-            <div class="item-subtitle">内容</div>
-            <div
-              v-for="(group, gIdx) in item.contents"
-              :key="gIdx"
-              class="content-block content-group"
-            >
-              <div class="item-subtitle">组 {{ gIdx + 1 }}</div>
-              <div v-for="(row, rIdx) in group" :key="rIdx" class="content-row">
-                <input
-                  v-for="(_, cIdx) in row"
-                  :key="cIdx"
-                  v-model="row[cIdx]"
-                  placeholder="内容"
-                  class="form-input"
-                  type="text"
-                />
+            <!-- 项目列表 -->
+            <div v-for="(item, itemIdx) in sec.items" :key="itemIdx" class="content-group">
+              <!-- headers 输入 -->
+              <div class="item-headers-container">
+                <div class="item-subtitle">标题字段</div>
+                <div v-for="(_, hIdx) in item.headers ?? []" :key="hIdx" class="header-input-group">
+                  <input
+                    v-model="item.headers![hIdx]"
+                    placeholder="标题字段（如公司/职位/时间）"
+                    class="form-input"
+                  />
+                  <button class="delete-button small" @click="deleteHeader(secIdx, itemIdx, hIdx)">
+                    删除
+                  </button>
+                </div>
+                <button class="add-button small" @click="addHeader(secIdx, itemIdx)">
+                  + 添加标题字段
+                </button>
+              </div>
+
+              <!-- 三维 contents：group -> row -> cell -->
+              <div class="item-subtitle">内容</div>
+              <div
+                v-for="(group, gIdx) in item.contents"
+                :key="gIdx"
+                class="content-block content-group"
+              >
+                <div class="item-subtitle">组 {{ gIdx + 1 }}</div>
+                <div v-for="(row, rIdx) in group" :key="rIdx" class="content-row">
+                  <input
+                    v-for="(_, cIdx) in row"
+                    :key="cIdx"
+                    v-model="row[cIdx]"
+                    placeholder="内容"
+                    class="form-input"
+                    type="text"
+                  />
+                  <button
+                    class="delete-button small"
+                    @click="deleteContentRow(secIdx, itemIdx, gIdx, rIdx)"
+                  >
+                    删行
+                  </button>
+                </div>
+                <button class="add-button small" @click="addContentRow(secIdx, itemIdx, gIdx)">
+                  + 添加行
+                </button>
+              </div>
+
+              <div style="margin-top: 8px">
+                <button class="add-button small" @click="addGroup(secIdx, itemIdx)">
+                  + 添加组
+                </button>
                 <button
                   class="delete-button small"
-                  @click="deleteContentRow(secIdx, itemIdx, gIdx, rIdx)"
+                  style="margin-left: 10px"
+                  @click="deleteItem(secIdx, itemIdx)"
                 >
-                  删行
+                  删项目
                 </button>
               </div>
-              <button class="add-button small" @click="addContentRow(secIdx, itemIdx, gIdx)">
-                + 添加行
-              </button>
             </div>
 
-            <div style="margin-top: 8px">
-              <button class="add-button small" @click="addGroup(secIdx, itemIdx)">+ 添加组</button>
-              <button
-                class="delete-button small"
-                style="margin-left: 10px"
-                @click="deleteItem(secIdx, itemIdx)"
-              >
-                删项目
-              </button>
+            <button class="add-button" @click="addItem(secIdx)">+ 添加项目</button>
+          </div>
+
+          <!-- 新增章节 -->
+          <button class="add-button large" @click="addSection">+ 添加新章节</button>
+        </aside>
+
+        <!-- 右侧预览 -->
+        <section class="template-preview">
+          <div class="resume-preview-container">
+            <div style="display: flex; flex-direction: row">
+              <h2 class="section-title">实时预览</h2>
+              <button @click="storeResume">保存</button>
+            </div>
+
+            <div class="resume-frame">
+              <ResumeModule
+                v-if="selectedTemplateId === 1"
+                :info="resumeData"
+                @default-config="handleDefaultConfig"
+              />
+              <ResumeModule2
+                v-else-if="selectedTemplateId === 2"
+                :info="resumeData"
+                @default-config="handleDefaultConfig"
+              />
+              <ResumeModule3
+                v-else-if="selectedTemplateId === 3"
+                :info="resumeData"
+                @default-config="handleDefaultConfig"
+              />
+              <ResumeModule4
+                v-else-if="selectedTemplateId === 4"
+                :info="resumeData"
+                @default-config="handleDefaultConfig"
+              />
+              <ResumeModule5
+                v-else-if="selectedTemplateId === 5"
+                :info="resumeData"
+                @default-config="handleDefaultConfig"
+              />
             </div>
           </div>
-
-          <button class="add-button" @click="addItem(secIdx)">+ 添加项目</button>
-        </div>
-
-        <!-- 新增章节 -->
-        <button class="add-button large" @click="addSection">+ 添加新章节</button>
-      </aside>
-
-      <!-- 右侧预览 -->
-      <section class="template-preview">
-        <div class="resume-preview-container">
-          <div style="display: flex;flex-direction: row;">
-            <h2 class="section-title">实时预览</h2>
-            <button @click="storeResume">保存</button>
-          </div>
-
-          <div class="resume-frame">
-            <ResumeModule
-              v-if="selectedTemplateId === 1"
-              :info="resumeData"
-              @default-config="handleDefaultConfig"
-            />
-            <ResumeModule2
-              v-else-if="selectedTemplateId === 2"
-              :info="resumeData"
-              @default-config="handleDefaultConfig"
-            />
-            <ResumeModule3
-              v-else-if="selectedTemplateId === 3"
-              :info="resumeData"
-              @default-config="handleDefaultConfig"
-            />
-            <ResumeModule4
-              v-else-if="selectedTemplateId === 4"
-              :info="resumeData"
-              @default-config="handleDefaultConfig"
-            />
-            <ResumeModule5
-              v-else-if="selectedTemplateId === 5"
-              :info="resumeData"
-              @default-config="handleDefaultConfig"
-            />
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   </div>
 </template>
@@ -357,7 +361,7 @@ watch(
 /* ---------------- 方法 ---------------- */
 
 // 设置联系方式
-const setContact = (idx: number, key: "alt" | "text", val: string) => {
+const setContact = (idx: number, key: "alt" | "text" | "link", val: string) => {
   if (!resumeData.identity.contents[idx]) {
     resumeData.identity.contents[idx] = EmptyContact();
   }
@@ -405,34 +409,45 @@ const handleSectionTitleChange = (idx: number, event: any) => {
 
 const updateCustomSectionTitle = (idx: number) => {
   if (resumeData.sections[idx]?.title === "其他") {
-    // 使用自定义标题
-    resumeData.sections[idx].title = customSectionTitles.value[idx];
+    if (customSectionTitles.value[idx]) {
+      resumeData.sections[idx].title = customSectionTitles.value[idx];
+    } else {
+      ElMessage.warning("请输入自定义标题");
+    }
   }
 };
 
 /* 项目 */
 const addItem = (secIdx: number) => {
-  if (!resumeData.sections[secIdx].items) {
-    resumeData.sections[secIdx].items = [];
+  if (!resumeData?.sections[secIdx]?.items) {
+    if (resumeData?.sections[secIdx]?.items) {
+      resumeData.sections[secIdx].items = [];
+      resumeData.sections[secIdx].items.push(EmptyItem());
+    }
   }
-  resumeData.sections[secIdx].items.push(EmptyItem());
 };
 
 const deleteItem = (secIdx: number, itemIdx: number) => {
-  resumeData.sections[secIdx].items.splice(itemIdx, 1);
+  if (resumeData?.sections[secIdx]?.items) {
+    resumeData.sections[secIdx].items.splice(itemIdx, 1);
+  }
 };
 
 /* 标题字段 */
 const addHeader = (secIdx: number, itemIdx: number) => {
-  const item = resumeData.sections[secIdx].items[itemIdx];
-  if (!item.headers) {
-    item.headers = [];
+  if (resumeData?.sections[secIdx]?.items) {
+    const item = resumeData?.sections[secIdx]?.items[itemIdx];
+    if (!item?.headers) {
+      if (item?.headers) {
+        item.headers = [];
+        item?.headers.push("");
+      }
+    }
   }
-  item.headers.push("");
 };
 
 const deleteHeader = (secIdx: number, itemIdx: number, hIdx: number) => {
-  const headers = resumeData.sections[secIdx].items[itemIdx].headers;
+  const headers = resumeData?.sections[secIdx]?.items[itemIdx]?.headers;
   if (headers && headers.length > 1) {
     headers.splice(hIdx, 1);
   } else {
@@ -442,22 +457,22 @@ const deleteHeader = (secIdx: number, itemIdx: number, hIdx: number) => {
 
 /* 内容 */
 const addGroup = (secIdx: number, itemIdx: number) => {
-  const item = resumeData.sections[secIdx].items[itemIdx];
-  if (!item.contents) {
-    item.contents = [];
+  const item = resumeData?.sections[secIdx]?.items[itemIdx];
+  if (!item?.contents) {
+    if (item?.contents) item.contents = [];
   }
-  item.contents.push([[""]]);
+  item?.contents.push([[""]]);
 };
 
 const addContentRow = (secIdx: number, itemIdx: number, gIdx: number) => {
-  const group = resumeData.sections[secIdx].items[itemIdx].contents[gIdx];
-  group.push([""]);
+  const group = resumeData?.sections[secIdx]?.items[itemIdx]?.contents[gIdx];
+  group?.push([""]);
 };
 
 const deleteContentRow = (secIdx: number, itemIdx: number, gIdx: number, rIdx: number) => {
-  const group = resumeData.sections[secIdx].items[itemIdx].contents[gIdx];
-  if (group.length > 1) {
-    group.splice(rIdx, 1);
+  const group = resumeData?.sections[secIdx]?.items[itemIdx]?.contents[gIdx];
+  if (group?.length && group?.length > 1) {
+    group?.splice(rIdx, 1);
   } else {
     ElMessage.warning("至少需要保留一行内容");
   }
@@ -480,6 +495,14 @@ const storeResume = async () => {
 </script>
 
 <style scoped>
+.page-wrapper {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
 .resume-generator-container {
   max-width: 1400px;
   margin: 0 auto;

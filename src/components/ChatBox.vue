@@ -15,10 +15,8 @@
         ref="inputRef"
       ></el-input>
       <div class="button-container">
-        <RecordVoiceDetectVue 
-        @responseText="handleResponseText"
-        />
-        <div style="width: 10px;"></div>
+        <RecordVoiceDetectVue @responseText="handleResponseText" />
+        <div style="width: 10px"></div>
         <el-button
           type="primary"
           @click="handleSendMessage"
@@ -45,11 +43,12 @@
 import { ref, nextTick } from "vue";
 import { ElInput, ElButton } from "element-plus";
 import type { Message } from "./Conversation.vue";
-import { useUserStore } from "@/stores/user";
+import { useUserStore } from "@/stores/api";
 import { StreamParser } from "@/utils/streamParser";
 import RecordVoiceDetectVue from "@/components/RecordVoiceDetect.vue";
+import { api } from "@/utils/user";
 
-const RecordVoiceDetectRef = ref<InstanceType<typeof RecordVoiceDetectVue>>()
+const RecordVoiceDetectRef = ref<InstanceType<typeof RecordVoiceDetectVue>>();
 const userStore = useUserStore();
 // 组件属性
 const props = defineProps<{
@@ -58,8 +57,8 @@ const props = defineProps<{
 
 defineExpose({
   startRecord: RecordVoiceDetectRef.value?.startRecord,
-  stopRecord: RecordVoiceDetectRef.value?.stopRecord
-}) 
+  stopRecord: RecordVoiceDetectRef.value?.stopRecord,
+});
 // 组]件事件
 const emit = defineEmits<{}>();
 
@@ -79,16 +78,16 @@ export interface SendMessageRequest {
 }
 
 export interface WordItem {
-  w: string;   // 文字
-  wp: string;  // 词性
-  rl: number;  // 置信度
-  lg: string;  // 语言
+  w: string; // 文字
+  wp: string; // 词性
+  rl: number; // 置信度
+  lg: string; // 语言
 }
 
 export interface CwItem {
   cw: WordItem[];
-  wb: number;  // 起始字节
-  we: number;  // 结束字节
+  wb: number; // 起始字节
+  we: number; // 结束字节
 }
 
 export interface WsItem {
@@ -103,6 +102,7 @@ const inputMessage = ref("");
 const isFocused = ref(false);
 const isSending = ref(false);
 const inputRef = ref<InstanceType<typeof ElInput>>();
+const currentSessionId = ref<number | null>(null);
 
 const formatTime = (date: Date): string => {
   const hours = date.getHours().toString().padStart(2, "0");
@@ -131,9 +131,23 @@ const triggerSuccessAnimation = () => {
   });
 };
 
-const formatSendMessageData = (input: string): SendMessageRequest => {
+const createSession = async (title: string) => {
+  const response = await api.post("/sessions", { title });
+  return response.data.id;
+};
+
+const getCurrentOrCreateSession = async (title: string) => {
+  if (currentSessionId.value === null) {
+    currentSessionId.value = await createSession(title);
+    console.log("创建新会话，ID:", currentSessionId.value);
+  } else {
+    console.log("使用现有会话，ID:", currentSessionId.value);
+  }
+  return currentSessionId.value;
+};
+const formatSendMessageData = (session_id: number, input: string): SendMessageRequest => {
   const sendMessage: SendMessageRequest = {
-    session_id: 5,
+    session_id: session_id,
     message: {
       role: "user",
       content: {
@@ -152,25 +166,37 @@ const handleSendMessage = async () => {
   if (!inputMessage.value.trim() || isSending.value) return;
   isSending.value = true;
   try {
-    const response = await fetch("http://localhost:8000/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + userStore.token },
-      body: JSON.stringify(formatSendMessageData(inputMessage.value.trim())),
-    });
-    // 清空输入框
-    props.messageHistory.push({
-      role: "user",
-      content: inputMessage.value.trim(),
-      time: formatTime(new Date()),
-    });
-    inputMessage.value = "";
-    // 触发成功动画
-    triggerSuccessAnimation();
-    handleStreamResponse(response);
+    const session_id = await getCurrentOrCreateSession(inputMessage.value.trim());
+    try {
+      const response = await fetch("http://localhost:8000/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + userStore.token },
+        body: JSON.stringify(formatSendMessageData(Number(session_id), inputMessage.value.trim())),
+      });
+      // 清空输入框
+      props.messageHistory.push({
+        role: "user",
+        content: inputMessage.value.trim(),
+        time: formatTime(new Date()),
+      });
+      inputMessage.value = "";
+      // 触发成功动画
+      triggerSuccessAnimation();
+      handleStreamResponse(response);
+    } catch (error) {
+      console.error("发送消息失败:", error);
+    } finally {
+      isSending.value = false;
+    }
   } catch (error) {
-    console.error("发送消息失败:", error);
-  } finally {
+    console.error("获取会话失败:", error);
+    // if (error instanceof Error && error.message === "未登录，请先登录") {
+    //   ElMessage.error("请先登录后再使用聊天功能");
+    // } else {
+    //   ElMessage.error("获取会话失败，请重试");
+    // }
     isSending.value = false;
+    return;
   }
 };
 
@@ -198,7 +224,7 @@ const handleStreamResponse = async (response: any) => {
 // const texts = ref("");
 const handleResponseText = (message: any) => {
   console.log(typeof message);
-  inputMessage.value  = dealTextBuffer(inputMessage.value, JSON.parse(message));
+  inputMessage.value = dealTextBuffer(inputMessage.value, JSON.parse(message));
   // texts.value = dealTextBuffer(texts.value, JSON.parse(message));
   console.log(inputMessage.value);
 };
@@ -207,7 +233,9 @@ const dealTextBuffer = (currentText: string, message: any): any => {
   // console.log(data);
   const isEnd = data.cn.st.ed;
   // console.log(isEnd);
-  const words = data.cn.st.rt.flatMap((rt:WsItem) => rt.ws.flatMap((ws) => ws.cw.map((cw) => cw.w)));
+  const words = data.cn.st.rt.flatMap((rt: WsItem) =>
+    rt.ws.flatMap((ws) => ws.cw.map((cw) => cw.w))
+  );
   // console.log(words);
   // 如果是新的句子或者上一个句子已经结束，则替换文本后面加空格表示结束
   if (isEnd) {
@@ -318,7 +346,7 @@ const dealTextBuffer = (currentText: string, message: any): any => {
 
 /* ---------- 发送按钮 ---------- */
 .button-container {
-  width: 95%; 
+  width: 95%;
   display: flex;
   flex-direction: row;
   justify-content: flex-end;
@@ -338,7 +366,7 @@ const dealTextBuffer = (currentText: string, message: any): any => {
   transition: background var(--fast), transform var(--fast);
 }
 .send-button:hover:not(:disabled) {
-  background: #4338ca;
+  background: #333333;
   transform: translateY(-1px);
 }
 .send-button:active:not(:disabled) {

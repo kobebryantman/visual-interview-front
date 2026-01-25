@@ -1,73 +1,57 @@
-<!-- LoginPage.vue  只负责颜值与动效，接口逻辑留空等你来 -->
 <template>
   <div class="login-wrap">
-    <!-- 左侧装饰 -->
-    <div class="deco-left">
-      <svg viewBox="0 0 200 200" class="blob">
-        <path
-          d="M40,-60C50,-45 55,-25 55,0C55,25 50,50 35,65C20,80 -5,85 -30,75C-55,65 -80,45 -85,20C-90,-5 -75,-35 -55,-50C-35,-65 -10,-65 10,-55C30,-45 45,-25 40,-60Z"
-        />
-      </svg>
-    </div>
-<div class="login-card">
-    <h1 class="title">Welcome !</h1>
+    <div class="login-bg"></div>
+    
+    <div class="login-container">
+      <div class="login-card">
+        <div class="card-header">
+          <h1 class="title">欢迎回来</h1>
+          <p class="subtitle">登录你的账户</p>
+        </div>
 
-    <!-- 头像占位 -->
-    <div class="avatar">
-      <svg viewBox="0 0 100 100">
-        <circle cx="50" cy="50" r="48" fill="none" stroke="var(--c-brand)" stroke-width="2" />
-        <circle cx="50" cy="38" r="12" fill="var(--c-brand)" />
-        <path d="M50 58c-18 0-28 12-28 24h56c0-12-10-24-28-24z" fill="var(--c-brand)" />
-      </svg>
-    </div>
+        <form class="login-form" @submit.prevent="handleSubmit">
+          <div class="input-group">
+            <input id="user" v-model="user" type="text" required placeholder=" " />
+            <label for="user">用户名 / 邮箱</label>
+          </div>
 
-    <!-- 表单区域（接口留空） -->
-    <form class="form" @submit.prevent="handleSubmit">
-      <div class="input-group">
-        <input id="user" v-model="user" type="text" required placeholder=" " />
-        <label for="user">用户名 / 邮箱</label>
-      </div>
-
-      <div class="input-group">
-        <input
-          id="pwd"
-          v-model="pwd"
-          :type="showPwd ? 'text' : 'password'"
-          required
-          placeholder=" "
-          autocomplete="current-password"
-        />
-        <label for="pwd">密码</label>
-        <!-- 显隐密码 -->
-        <button type="button" class="eye" @click="toggleEye">
-          <svg viewBox="0 0 24 24" width="20">
-            <path
-              v-if="!showPwd"
-              d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5C21.27 7.61 17 4.5 12 4.5zm0 12c-2.48 0-4.5-2.02-4.5-4.5S9.52 7.5 12 7.5s4.5 2.02 4.5 4.5-2.02 4.5-4.5 4.5z"
+          <div class="input-group">
+            <input
+              id="pwd"
+              v-model="pwd"
+              :type="showPwd ? 'text' : 'password'"
+              required
+              placeholder=" "
+              autocomplete="current-password"
             />
-            <path
-              v-else
-              d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L21.73 22 20.46 20.73 4.27 4.5 2 4.27z"
-            />
-          </svg>
-        </button>
+            <label for="pwd">密码</label>
+            <button type="button" class="eye-btn" @click="toggleEye">
+              <svg v-if="!showPwd" viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4-8-11-8-11 8-11 8 4 8 11 8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg v-else viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+
+          <button class="submit-btn" type="submit">
+            <span>登录</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </form>
+
+        <div class="card-footer">
+          <a @click="switchLoginRegister">还没有账号？去注册</a>
+          <a @click="$emit('toReset')">忘记密码</a>
+        </div>
       </div>
-
-      <button class="submit" type="submit">
-        <span class="txt">登录</span>
-        <svg class="arrow" viewBox="0 0 24 24"><path d="M16 12l-6-6v5H4v2h6v5z" /></svg>
-      </button>
-    </form>
-
-    <!-- 底部辅助 -->
-    <div class="extras">
-      <a @click="switchLoginRegister">还没有账号？去注册</a>
-      <a @click="$emit('toReset')">忘记密码</a>
     </div>
-    </div>
-
-    <!-- 右侧动态粒子 -->
-    <div class="particles" ref="particles"></div>
   </div>
 </template>
 
@@ -76,192 +60,187 @@ import { onMounted, ref } from "vue";
 import gsap from "gsap";
 import { useRouter } from "vue-router";
 import { api } from "@/utils/user"
-import { useUserStore } from "@/stores/user"
-/* ===== 仅动效相关，接口逻辑留空 ===== */
+import { useUserStore } from "@/stores/api"
+
 const user = ref("");
 const pwd = ref("");
 const showPwd = ref(false);
-const particles = ref<HTMLElement>();
+
 const router = useRouter();
-const userStore = useUserStore()
-function toggleEye() {
+const userStore = useUserStore();
+
+const toggleEye = () => {
   showPwd.value = !showPwd.value;
-  gsap.from(".eye path", { scale: 0.6, duration: 0.2, transformOrigin: "center" });
-}
+};
 
 async function handleSubmit() {
-  // TODO: 你的登录接口调用
-  console.log("submit →", { user: user.value, pwd: pwd.value });
-  const payload = { "email": user.value, "password": pwd.value};
-  const res = await api.post("/login/",payload)
-  console.log("res",res.data.access_token);
-  const userData =await api.get("/users/me",{
-  headers: { Authorization: "Bearer " + res.data.access_token }
-})//TODO, 目前还需手动传入token
-  userStore.login( userData.data,res.data.access_token);
-
-  router.push("/layout")
+  try {
+    const payload = { "email": user.value, "password": pwd.value};
+    const res = await api.post("/login/", payload);
+    console.log("登录响应:", res.data);
+    
+    const token = res.data.access_token;
+    console.log("获取到的token:", token);
+    
+    localStorage.setItem("token", token);
+    console.log("Token已存储到localStorage:", localStorage.getItem("token"));
+    
+    const userData = await api.get("/users/me");
+    console.log("用户数据:", userData.data);
+    
+    userStore.login(userData.data, token);
+    console.log("UserStore状态:", {
+      isLoggedIn: userStore.isLoggedIn,
+      token: userStore.token,
+      user: userStore.user
+    });
+    
+    if (userData.data.role === 'admin') {
+      router.push("/admin/dashboard");
+    } else {
+      router.push("/layout");
+    }
+  } catch (error) {
+    console.error("登录失败:", error);
+    alert("登录失败，请检查邮箱和密码");
+  }
 }
-
-// 表单字段
-
-const showConfirmPwd = ref(false);
-
-// 切换密码可见性
-const toggleConfirmEye = () => (showConfirmPwd.value = !showConfirmPwd.value);
 
 const switchLoginRegister = () => {
   router.push("/register")
 };
-/* 粒子背景 */
-onMounted(() => {
-  const p = particles.value!;
-  for (let i = 0; i < 60; i++) {
-    const dot = document.createElement("div");
-    dot.className = "dot";
-    p.appendChild(dot);
-    gsap.set(dot, {
-      x: gsap.utils.random(0, p.offsetWidth),
-      y: gsap.utils.random(0, p.offsetHeight),
-      scale: gsap.utils.random(0.4, 1.2),
-      opacity: gsap.utils.random(0.2, 0.8),
-    });
-    gsap.to(dot, {
-      y: "+=20",
-      opacity: 0,
-      duration: gsap.utils.random(2, 4),
-      repeat: -1,
-      yoyo: true,
-      ease: "sine.inOut",
-    });
-  }
 
-  /* 卡片入场 */
-  gsap.from(".login-card", { y: 60, opacity: 0, scale: 0.95, duration: 1, ease: "power3.out" });
+onMounted(() => {
+  gsap.from(".login-card", {
+    y: 40,
+    opacity: 0,
+    duration: 0.8,
+    ease: "power3.out"
+  });
 });
 </script>
 
-<style scoped lang="css">
+<style scoped>
 .login-wrap {
+  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 100vh;
-  background: var(--c-bg);
+  background: linear-gradient(135deg, #fafbfc 0%, #f0f2f5 100%);
+  position: relative;
   overflow: hidden;
-  position: relative;
-  /* 主题色 */
-  --c-brand: #abcbff;
-  --c-bg: #f3f4f6;
-  --c-text: #1f2937;
+  padding: 20px;
+  box-sizing: border-box;
 }
 
-/* 左侧装饰 blob */
-.deco-left {
+.login-bg {
   position: absolute;
-  left: -50px;
-  top: 10%;
-  width: 300px;
-  height: 300px;
-  animation: float 6s ease-in-out infinite;
+  inset: 0;
+  background: radial-gradient(circle at 30% 40%, rgba(0, 0, 0, 0.03) 0%, transparent 50%),
+              radial-gradient(circle at 70% 60%, rgba(0, 0, 0, 0.02) 0%, transparent 50%);
+  pointer-events: none;
 }
-.blob {
+
+.login-container {
+  position: relative;
+  z-index: 10;
   width: 100%;
-  height: 100%;
-  fill: var(--c-brand);
-  opacity: 0.08;
-}
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-20px) rotate(8deg);
-  }
+  max-width: 440px;
+  box-sizing: border-box;
 }
 
-.login-register {
-  position: relative;
-  z-index: 2;
-  width: 380px;
-  padding: 48px 40px;
-  background: #fff;
-  border-radius: 24px;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
-}
-/* 登录卡片 */
 .login-card {
-  position: absolute;
-  z-index: 2;
-  width: 380px;
-  padding: 48px 40px;
-  background: #fff;
-  border-radius: 24px;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 20px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  padding: 40px 32px;
+  box-sizing: border-box;
 }
 
-.title {
+.card-header {
   text-align: center;
-  font-size: 28px;
-  font-weight: 700;
-  color: var(--c-text);
   margin-bottom: 32px;
 }
 
-.avatar {
-  margin: 0 auto 24px;
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: rgba(59, 130, 246, 0.05);
-}
-.avatar svg {
-  width: 60px;
-  height: 60px;
-  --c-brand: #3b82f6;
+.title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #000000;
+  margin: 0 0 8px 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
 }
 
-/* 输入组 */
+.subtitle {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
 .input-group {
   position: relative;
-  margin-bottom: 24px;
+  width: 100%;
+  box-sizing: border-box;
 }
+
 .input-group input {
   width: 100%;
-  padding: 14px 12px 6px;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  font-size: 15px;
-  background: #fff;
-  transition: border-color 0.3s, box-shadow 0.3s;
+  padding: 14px 44px 14px 14px;
+  background: rgba(0, 0, 0, 0.03);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 10px;
+  font-size: 14px;
+  color: #000000;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  box-sizing: border-box;
 }
+
+.input-group input::placeholder {
+  color: #9ca3af;
+}
+
 .input-group input:focus {
   outline: none;
-  border-color: var(--c-brand);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  background: rgba(255, 255, 255, 0.95);
+  border-color: #000000;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
 }
+
 .input-group label {
   position: absolute;
-  left: 12px;
+  left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  background: #fff;
+  background: transparent;
   padding: 0 4px;
   font-size: 14px;
   color: #9ca3af;
   pointer-events: none;
-  transition: all 0.2s;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
 }
+
 .input-group input:not(:placeholder-shown) + label,
-.input-group input:focus + label {
+.input-group input:focus + label,
+.input-group input:-webkit-autofill + label {
   top: 0;
+  transform: translateY(-50%) scale(0.85);
+  background: rgba(255, 255, 255, 0.95);
   font-size: 12px;
-  color: var(--c-brand);
+  color: #000000;
 }
-.eye {
+
+.eye-btn {
   position: absolute;
   right: 12px;
   top: 50%;
@@ -270,86 +249,101 @@ onMounted(() => {
   border: none;
   cursor: pointer;
   padding: 4px;
-  transition: transform 0.2s;
-}
-.eye:hover {
-  transform: translateY(-50%) scale(1.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6b7280;
+  transition: all 0.2s ease;
 }
 
-/* 登录按钮 */
-.submit {
+.eye-btn:hover {
+  color: #000000;
+  transform: translateY(-50%) scale(1.1);
+}
+
+.eye-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.submit-btn {
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   width: 100%;
   padding: 14px;
+  background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+  color: #ffffff;
   border: none;
-  border-radius: 8px;
-  font-size: 16px;
+  border-radius: 10px;
+  font-size: 15px;
   font-weight: 600;
-  color: #fff;
-  background: var(--c-brand);
   cursor: pointer;
-  overflow: hidden;
-  transition: background 0.3s;
-}
-.submit:hover {
-  background: #a6c2fd;
-}
-.arrow {
-  width: 20px;
-  height: 20px;
-  fill: #fff;
-  position: absolute;
-  right: 16px;
-  top: 50%;
-  transform: translateY(-50%);
-  transition: transform 0.3s;
-}
-.submit:hover .arrow {
-  transform: translate(4px, -50%);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
-/* 底部链接 */
-.extras {
-  margin-top: 20px;
+.submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.submit-btn:active {
+  transform: translateY(0);
+}
+
+.submit-btn svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.3s ease;
+}
+
+.submit-btn:hover svg {
+  transform: translateX(4px);
+}
+
+.card-footer {
+  margin-top: 24px;
   display: flex;
   justify-content: space-between;
-  font-size: 13px;
+  align-items: center;
+  font-size: 14px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
 }
-.extras a {
-  color: #6b7280;
+
+.card-footer a {
+  color: #000000;
+  font-weight: 500;
   cursor: pointer;
-  transition: color 0.2s;
-}
-.extras a:hover {
-  color: var(--c-brand);
+  text-decoration: none;
+  transition: color 0.2s ease;
 }
 
-/* 右侧粒子 */
-.particles {
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 40%;
-  height: 100%;
-  pointer-events: none;
-}
-::v-deep .dot {
-  position: absolute;
-  width: 4px;
-  height: 4px;
-  background: var(--c-brand);
-  border-radius: 50%;
-  opacity: 0;
+.card-footer a:hover {
+  color: #374151;
+  text-decoration: underline;
 }
 
-/* 淡入淡出动画 */
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.5s ease;
-}
+@media (max-width: 480px) {
+  .login-wrap {
+    padding: 12px;
+  }
 
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
+  .login-card {
+    padding: 28px 20px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  .card-footer {
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+  }
 }
 </style>

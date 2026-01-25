@@ -216,7 +216,7 @@ onMounted(() => {
 
 .contact-link {
   font-size: 12px;
-  color: #0066cc;
+  color: #000000;
   text-decoration: none;
   opacity: 0.8;
   transition: opacity 0.3s ease;

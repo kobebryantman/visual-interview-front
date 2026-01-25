@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useUserStore } from "@/stores/user";
+import { useUserStore } from "@/stores/api";
 import { useAudioWS } from "@/utils/audioWs";
 import { ref, watch } from "vue";
 

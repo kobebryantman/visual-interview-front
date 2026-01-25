@@ -92,9 +92,9 @@ const formatView = (n: number) =>
   border-radius: 4px;
   text-transform: uppercase;
 }
-.diff-badge.easy { background: #10b981; }
-.diff-badge.medium { background: #f59e0b; }
-.diff-badge.hard { background: #ef4444; }
+.diff-badge.easy { background: #666666; }
+.diff-badge.medium { background: #333333; }
+.diff-badge.hard { background: #000000; }
 
 /* 内容区 */
 .content { padding: 16px; }
@@ -155,7 +155,7 @@ const formatView = (n: number) =>
 /* --- 难度 --- */
 .meta span:nth-child(2) {
   color: #fff;
-  background: #10b981;   /* easy 绿色 */
+  background: #333333;
   text-transform: uppercase;
   font-weight: 600;
 }

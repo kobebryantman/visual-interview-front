@@ -170,7 +170,7 @@ onMounted(() => {
 }
 
 .resume-sidebar {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #333333 0%, #666666 100%);
   color: white;
   padding: 30px;
   border-radius: 10px;
@@ -257,7 +257,7 @@ onMounted(() => {
   transform: translateY(-50%);
   width: 8px;
   height: 30px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #333333 0%, #666666 100%);
   border-radius: 4px;
 }
 
@@ -270,7 +270,7 @@ onMounted(() => {
   padding: 20px;
   background-color: #f9f9f9;
   border-radius: 8px;
-  border-left: 4px solid #667eea;
+  border-left: 4px solid #333333;
   transition: all 0.3s ease;
 }
 

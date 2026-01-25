@@ -75,17 +75,17 @@ const features = [
   {
     title: 'AI 模拟面试',
     desc: '模拟真实场景，提供即时反馈',
-    icon: `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#4f46e5"><circle cx="12" cy="12" r="10" /></svg>`
+    icon: `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#000000"><circle cx="12" cy="12" r="10" /></svg>`
   },
   {
     title: '表现分析',
     desc: '通过数据分析你的面试表现',
-    icon: `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#4f46e5"><path d="M3 3v18h18" /></svg>`
+    icon: `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#000000"><path d="M3 3v18h18" /></svg>`
   },
   {
     title: '智能建议',
     desc: '帮助你针对性提升回答能力',
-    icon: `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#4f46e5"><path d="M12 2v20" /></svg>`
+    icon: `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#000000"><path d="M12 2v20" /></svg>`
   }
 ]
 
@@ -209,8 +209,8 @@ function initParticles() {
 .hero-cta {
   padding: 14px 34px;
   background: #ffffff;
-  border: 2px solid #4f46e5;
-  color: #4f46e5;
+  border: 2px solid #000000;
+  color: #000000;
   border-radius: 10px;
   font-size: 18px;
   cursor: pointer;
@@ -273,7 +273,7 @@ function initParticles() {
 .data-item .data-value {
   font-size: 36px;
   font-weight: 700;
-  color: #4f46e5;
+  color: #000000;
 }
 .data-item .data-label {
   margin-top: 8px;
@@ -300,7 +300,7 @@ function initParticles() {
 }
 .cta-btn {
   padding: 16px 40px;
-  background: #4f46e5;
+  background: #000000;
   color: #fff;
   border: none;
   border-radius: 14px;
@@ -311,7 +311,7 @@ function initParticles() {
 }
 .cta-btn:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 24px rgba(79,70,229,0.2);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.2);
 }
 
 @media(max-width:900px){

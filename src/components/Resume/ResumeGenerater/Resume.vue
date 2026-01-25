@@ -1,10 +1,6 @@
 <template>
   <div>
-    <ResumeModule :info="info" />
-    <ResumeModule2 :info="info"/>
-    <ResumeModule3 :info="info"/>
-    <ResumeModule4 :info="info"/>
-    <ResumeModule5 :info="info"/>
+    <ResumeModule7 :info="info"/>
   </div>
 </template>
 <script setup lang="ts">
@@ -13,6 +9,7 @@ import ResumeModule2 from "./ResumeModule2.vue";
 import ResumeModule3 from "./ResumeModule3.vue";
 import ResumeModule4 from "./ResumeModule4.vue";
 import ResumeModule5 from "./ResumeModule5.vue";
+import ResumeModule7 from "./ResumeModule7.vue";
 const info = {
   identity: {
     photoUrl: "",

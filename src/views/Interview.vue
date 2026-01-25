@@ -1,23 +1,24 @@
 <template>
-  <div class="interview-container">
-    <!-- 左侧区域 -->
-    <div class="left-panel">
-      <!-- 摄像头区域 -->
-      <div class="camera-container">
-        <div class="panel-title">我的面试</div>
-        <div class="camera-wrapper">
-          <GetCaremaVue class="camera-placeholder" />
+  <div class="page-wrapper">
+    <div class="interview-container">
+      <!-- 左侧区域 -->
+      <div class="left-panel">
+        <!-- 摄像头区域 -->
+        <div class="camera-container">
+          <div class="panel-title">我的面试</div>
+          <div class="camera-wrapper">
+            <GetCaremaVue class="camera-placeholder" />
+          </div>
+        </div>
+        
+        <!-- 聊天区域 -->
+        <div class="chat-container">
+          <ChatBoxVue :messageHistory="messages" />
         </div>
       </div>
       
-      <!-- 聊天区域 -->
-      <div class="chat-container">
-        <ChatBoxVue :messageHistory="messages" />
-      </div>
-    </div>
-    
-    <!-- 右侧区域 -->
-    <div class="right-panel">
+      <!-- 右侧区域 -->
+      <div class="right-panel">
       <!-- 评分区域 -->
       <div class="score-container">
         <div class="panel-title">面试评分</div>
@@ -61,6 +62,7 @@
         </div>
       </div>
     </div>
+    </div>
   </div>
 </template>
 <script lang="ts" setup>
@@ -72,6 +74,14 @@ import GetCaremaVue from "@/components/GetCarema.vue";
 const messages = ref<Array<Message>>([]);
 </script>
 <style scoped>
+.page-wrapper {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
 /* 整体容器 */
 .interview-container {
   height: 100%;
@@ -192,7 +202,7 @@ const messages = ref<Array<Message>>([]);
 /* 评分进度 */
 .score-progress {
   height: 100%;
-  background-color: #409eff;
+  background-color: #000000;
   border-radius: 4px;
 }
 

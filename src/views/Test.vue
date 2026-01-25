@@ -292,7 +292,6 @@
 import { ref, reactive, computed, onMounted } from 'vue';
 import gsap from 'gsap';
 import { api } from '@/utils/user';
-import { log } from 'console';
 
 // 表单数据类型
 interface AgricultureFormData {
@@ -586,8 +585,8 @@ const closeModal = () => {
 
 .form-input:focus, .form-select:focus {
   outline: none;
-  border-color: #3498DB;
-  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+  border-color: #000000;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
   transform: translateY(-2px);
 }
 
@@ -620,14 +619,14 @@ const closeModal = () => {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #27AE60, #2ECC71);
+  background: linear-gradient(135deg, #333333, #000000);
   color: white;
-  box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
 }
 
 .btn-primary:hover:not(:disabled) {
   transform: translateY(-3px);
-  box-shadow: 0 8px 25px rgba(39, 174, 96, 0.4);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
 }
 
 .btn-secondary {

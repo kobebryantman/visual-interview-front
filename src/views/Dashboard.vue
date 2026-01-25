@@ -1,7 +1,8 @@
 <template>
-  <div class="dashboard">
-    <!-- 1. 顶部导航 -->
-    <nav class="nav-bar">
+  <div class="page-wrapper">
+    <div class="dashboard">
+      <!-- 1. 顶部导航 -->
+      <nav class="nav-bar">
       <div class="text-xl font-bold">求职大模型</div>
       <div class="flex items-center gap-3">
         <span class="text-sm text-gray-500">Hi, {{ user.name }}</span>
@@ -194,6 +195,7 @@
       </div>
     </section>
   </div>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -209,6 +211,14 @@ const user = {
 </script>
 
 <style>
+.page-wrapper {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
 /* 全局变量 */
 :root {
   --c-bg: #ffffff;
@@ -216,8 +226,8 @@ const user = {
   --c-line: #e5e7eb;
   --c-text: #111827;
   --c-text-sub: #6b7280;
-  --c-primary: #4f46e5;
-  --c-primary-light: #e0e7ff;
+  --c-primary: #000000;
+  --c-primary-light: #e0e0e0;
   --radius: 16px;
   --fast: 0.2s ease;
 }
@@ -288,7 +298,7 @@ body {
   transition: background var(--fast);
 }
 .btn-primary:hover {
-  background: #4338ca;
+  background: #333333;
 }
 .btn-outline {
   padding: 10px 24px;

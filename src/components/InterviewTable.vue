@@ -74,7 +74,7 @@ const emit = defineEmits<{
   padding: 0.375rem 0.75rem;
   border-radius: 0.375rem;
   border: none;
-  background-color: #4f46e5;
+  background-color: #000000;
   color: white;
   font-weight: 500;
   font-size: 0.875rem;
@@ -83,7 +83,7 @@ const emit = defineEmits<{
 }
 
 .view-detail-btn:hover {
-  background-color: #4338ca;
+  background-color: #333333;
   transform: translateY(-1px);
 }
 

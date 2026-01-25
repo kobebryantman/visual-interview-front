@@ -90,9 +90,9 @@ const handleClick = () => emit('click', props)
   border-radius: 4px;
   text-transform: uppercase;
 }
-.diff-badge.easy { background: #10b981; }
-.diff-badge.medium { background: #f59e0b; }
-.diff-badge.hard { background: #ef4444; }
+.diff-badge.easy { background: #666666; }
+.diff-badge.medium { background: #333333; }
+.diff-badge.hard { background: #000000; }
 
 /* 内容区 */
 .content { padding: 16px; }

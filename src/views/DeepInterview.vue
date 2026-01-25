@@ -1,23 +1,24 @@
 <template>
-  <div class="deep-interview-container">
-    <!-- 主内容区域 -->
-    <div class="main-content">
-      <!-- 左侧摄像头区域 -->
-      <div class="camera-section">
-        <!-- 对面摄像头（预留虚拟形象位置） -->
-        <div class="camera-container remote-camera">
-          <div class="camera-placeholder">
-            <div class="camera-icon">📷</div>
-            <div class="camera-label">面试官</div>
+  <div class="page-wrapper">
+    <div class="deep-interview-container">
+      <!-- 主内容区域 -->
+      <div class="main-content">
+        <!-- 左侧摄像头区域 -->
+        <div class="camera-section">
+          <!-- 对面摄像头（预留虚拟形象位置） -->
+          <div class="camera-container remote-camera">
+            <div class="camera-placeholder">
+              <div class="camera-icon">📷</div>
+              <div class="camera-label">面试官</div>
+            </div>
+            <div class="camera-controls">
+              <span class="camera-status online">在线</span>
+            </div>
           </div>
-          <div class="camera-controls">
-            <span class="camera-status online">在线</span>
-          </div>
-        </div>
-        
-        <!-- 自己的摄像头 -->
-        <div class="camera-container local-camera">
-          <GetCaremaVue class="camera-video" />
+          
+          <!-- 自己的摄像头 -->
+          <div class="camera-container local-camera">
+            <GetCaremaVue class="camera-video" />
           <div class="camera-controls">
             <span class="camera-status online">我的摄像头</span>
             <button class="control-btn toggle-btn" @click="toggleCamera">
@@ -71,6 +72,7 @@
         📞 结束面试
       </button>
     </div>
+    </div>
   </div>
 </template>
 
@@ -105,6 +107,14 @@ const toggleMute = () => {
 </script>
 
 <style scoped>
+.page-wrapper {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
 .deep-interview-container {
   display: flex;
   flex-direction: column;
@@ -162,7 +172,7 @@ const toggleMute = () => {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #333333 0%, #666666 100%);
   color: white;
 }
 
@@ -196,7 +206,7 @@ const toggleMute = () => {
 }
 
 .camera-status.online {
-  color: #67c23a;
+  color: #000000;
 }
 
 .control-btn {
@@ -277,7 +287,7 @@ const toggleMute = () => {
 }
 
 .mic-status.muted {
-  color: #f56c6c;
+  color: #666666;
 }
 
 /* 底部工具栏 */
@@ -310,7 +320,7 @@ const toggleMute = () => {
 .toolbar-btn:hover {
   background-color: #e4e7ed;
   border-color: #c6e2ff;
-  color: #409eff;
+  color: #000000;
 }
 
 .toolbar-btn:active {
@@ -318,14 +328,14 @@ const toggleMute = () => {
 }
 
 .toolbar-btn.end-btn {
-  background-color: #f56c6c;
-  border-color: #f56c6c;
+  background-color: #000000;
+  border-color: #000000;
   color: white;
 }
 
 .toolbar-btn.end-btn:hover {
-  background-color: #f78989;
-  border-color: #f78989;
+  background-color: #333333;
+  border-color: #333333;
 }
 
 /* 响应式设计 */

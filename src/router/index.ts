@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from "vue-router";
+import { useUserStore } from "@/stores/api";
 import {
   HomeView,
   TestView,
@@ -7,6 +8,7 @@ import {
   LayoutView,
   UserView,
   ProfileView,
+  PersonalInfoView,
   RecordView,
   InterviewView,
   FeedBackView,
@@ -19,10 +21,13 @@ import {
   DeepInterviewView,
   ResumeGeneraterView,
   CummunityLayout,
+  AdminLayoutView,
+  AdminDashboardView,
+  UserManagementView,
 } from "@/views/index";
-
 import { ResumeVue, ResumeModuleVue } from "@/components/Resume/ResumeGenerater/index";
 import { ControlResume } from "@/components/index";
+import  ResumeModule7Vue  from "@/components/Resume/ResumeGenerater/Resume.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -44,18 +49,19 @@ const router = createRouter({
       // }
     },
     // { path: "/", component: TestView },
-    { path: "/test", component: TestView },
+    { path: "/test", component: ResumeModule7Vue },
     { path: "/te", component: ResumeVue },
     { path: "/login", component: LoginView },
     { path: "/register", component: RegisterView },
+    { path: "/profile", component: ProfileView },
     {
       path: "/layout",
       component: LayoutView, // ✅ 所有下面的子路由，都会在这个主布局中显示
       redirect: "/dashboard", // 默认跳转到首页
       children: [
-        { path: "/profile", component: ProfileView },
         { path: "/dashboard", component: UserView },
-        { path: "/records", component: RecordView },
+        { path: "/profile", component: ProfileView },
+        { path: "/personal-info", component: PersonalInfoView },
         { path: "/feedback", component: FeedBackView },
         { path: "/ai-interview/mock", component: InterviewView },
         { path: "/learning/questions", component: QuestionsView },
@@ -67,14 +73,47 @@ const router = createRouter({
         { path: "/resume/generater", component: ResumeGeneraterView },
         { path: "/resume/control", component: ControlResume },
         { path: "/ai-interview/deepmock", component: DeepInterviewView },
+        { path: "/record", component: RecordView },
       ],
     },
-    { path: "/community", component: CummunityLayout,
+    {
+      path: "/admin",
+      component: AdminLayoutView,
+      redirect: "/admin/dashboard",
       children: [
-        { path: "/community/question", component: QuestionsView },
-      ]
-     },
+        { path: "/admin/dashboard", component: AdminDashboardView },
+        { path: "/admin/users", component: UserManagementView },
+      ],
+    },
+    
   ],
+});
+
+router.beforeEach((to, from, next) => {
+  const userStore = useUserStore();
+  
+  const publicRoutes = ['/', '/login', '/register', '/test', '/te'];
+  const isPublicRoute = publicRoutes.includes(to.path);
+  
+  if (!isPublicRoute && !userStore.isLoggedIn) {
+    userStore.checkLoginStatus();
+    if (!userStore.isLoggedIn) {
+      next('/login');
+      return;
+    }
+  }
+  
+  next();
+});
+
+router.afterEach((to, from) => {
+  const userStore = useUserStore();
+  
+  if (userStore.isLoggedIn && userStore.user) {
+    if (userStore.user.role === 'admin' && to.path === '/layout') {
+      window.location.href = '/admin/dashboard';
+    }
+  }
 });
 
 export default router;

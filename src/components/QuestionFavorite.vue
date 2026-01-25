@@ -7,7 +7,7 @@
 <script setup lang="ts">
 import { api } from "@/utils/user";
 import { type VideoItem } from "./VideoCard1/VideoCard.vue";
-import { useUserStore } from "@/stores/user";
+import { useUserStore } from "@/stores/api";
 const props = defineProps<{
   item: VideoItem;
 }>();

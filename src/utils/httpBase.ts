@@ -41,8 +41,10 @@ export default class HttpClient {
 
         if (status === 401) {
           // token 失效
-          localStorage.removeItem("access_token");
-          window.location.href = "/login";
+          console.log('401 Unauthorized - Token may be expired or invalid');
+          // 暂时注释掉自动跳转，以便查看错误日志
+          // localStorage.removeItem("token");
+          // window.location.href = "/login";
         }
 
         return Promise.reject(err.response?.data || err);

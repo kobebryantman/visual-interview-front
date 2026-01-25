@@ -162,7 +162,7 @@ const toggleMute = () => {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #333333 0%, #666666 100%);
   color: white;
 }
 
@@ -196,7 +196,7 @@ const toggleMute = () => {
 }
 
 .camera-status.online {
-  color: #67c23a;
+  color: #000000;
 }
 
 .control-btn {
@@ -277,7 +277,7 @@ const toggleMute = () => {
 }
 
 .mic-status.muted {
-  color: #f56c6c;
+  color: #666666;
 }
 
 /* 底部工具栏 */
@@ -318,14 +318,14 @@ const toggleMute = () => {
 }
 
 .toolbar-btn.end-btn {
-  background-color: #f56c6c;
-  border-color: #f56c6c;
+  background-color: #000000;
+  border-color: #000000;
   color: white;
 }
 
 .toolbar-btn.end-btn:hover {
-  background-color: #f78989;
-  border-color: #f78989;
+  background-color: #333333;
+  border-color: #333333;
 }
 
 /* 响应式设计 */

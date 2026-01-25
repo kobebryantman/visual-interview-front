@@ -78,8 +78,8 @@ const menuItems = [
       { id: 42, label: "沉浸面试", path: "/ai-interview/deepmock" },
     ],
   },
-  { id: 5, label: "面试记录", path: "/records" },
-  { id: 6, label: "个人中心", path: "/profile" },
+  { id: 5, label: "面试记录", path: "/Record" },
+  { id: 6, label: "个人中心", path: "/personal-info" },
 ]
 
 const navigate = (path: string) => router.push(path)
@@ -120,10 +120,10 @@ const toggleSubMenu = async (id: number, path: string) => {
 <style scoped>
 .sidebar {
   height: 100%;
-  width: 180px;
+  width: 80%;
   background-color: #f9f9f9;
+  padding: 15px;
   border-radius: 12px;
-  padding: 16px;
   box-shadow: 0 6px 18px rgba(0,0,0,0.06);
   display: flex;
   flex-direction: column;

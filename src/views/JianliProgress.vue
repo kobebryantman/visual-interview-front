@@ -1,22 +1,23 @@
 <template>
-  <el-container class="optimize-page">
-    <!-- 顶部标题 -->
-    <el-header height="60px" class="page-header">
-      <h2>简历优化</h2>
-    </el-header>
+  <div class="page-wrapper">
+    <el-container class="optimize-page">
+      <!-- 顶部标题 -->
+      <el-header height="60px" class="page-header">
+        <h2>简历优化</h2>
+      </el-header>
 
-    <el-main class="page-main">
-      <el-row :gutter="16">
-        <!-- 左侧：简历预览（占位） -->
-        <el-col :span="12">
-          <el-card shadow="hover" class="resume-preview-card">
-            <template #header>
-              <span>简历预览</span>
-            </template>
-            <!-- 后续放 PdfViewer / HtmlPreview 组件 -->
-            <div class="placeholder-box">简历预览占位</div>
-          </el-card>
-        </el-col>
+      <el-main class="page-main">
+        <el-row :gutter="16">
+          <!-- 左侧：简历预览（占位） -->
+          <el-col :span="12">
+            <el-card shadow="hover" class="resume-preview-card">
+              <template #header>
+                <span>简历预览</span>
+              </template>
+              <!-- 后续放 PdfViewer / HtmlPreview 组件 -->
+              <div class="placeholder-box">简历预览占位</div>
+            </el-card>
+          </el-col>
 
         <!-- 右侧：优化面板（占位） -->
         <el-col :span="12">
@@ -40,7 +41,8 @@
         </el-col>
       </el-row>
     </el-main>
-  </el-container>
+    </el-container>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -48,6 +50,14 @@
 </script>
 
 <style scoped>
+.page-wrapper {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
 .optimize-page {
   height: 100vh;
   background: #f8f9fa;
@@ -143,14 +153,14 @@
 }
 
 :deep(.el-button--primary) {
-  background-color: #409eff;
-  border-color: #409eff;
+  background-color: #000000;
+  border-color: #000000;
 }
 
 :deep(.el-button--primary:hover) {
-  background-color: #66b1ff;
-  border-color: #66b1ff;
-  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.3);
+  background-color: #333333;
+  border-color: #333333;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 :deep(.el-button--default) {
@@ -162,7 +172,7 @@
 :deep(.el-button--default:hover) {
   background-color: #f5f7fa;
   border-color: #c0c4cc;
-  color: #409eff;
+  color: #000000;
 }
 
 /* 栅格间距调整 */

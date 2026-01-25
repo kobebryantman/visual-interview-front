@@ -12,7 +12,7 @@
         <!-- 折线 -->
         <polyline
           fill="none"
-          stroke="#4f46e5"
+          stroke="#000000"
           stroke-width="2"
           :points="linePoints"
           stroke-linecap="round"
@@ -25,7 +25,7 @@
           :cx="point.x"
           :cy="point.y"
           r="3"
-          fill="#4f46e5"
+          fill="#000000"
         />
       </svg>
     </div>
