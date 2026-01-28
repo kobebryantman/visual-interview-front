@@ -1,10 +1,7 @@
 <template>
   <div class="page-wrapper">
     <div class="resume-history-page">
-      <div class="page-header">
-        <h2 class="page-title">简历历史</h2>
-        <p class="page-subtitle">查看和管理你创建的简历</p>
-      </div>
+      <PageHeader title="简历历史" subtitle="查看和管理你创建的简历" />
       
       <div class="resume-container">
         <div v-if="loading" class="loading-container">
@@ -28,8 +25,8 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/api'
-import QuestionPagination, { type PageRange } from '@/components/ShowQuestionsTitle.vue'
-import { ResumeScrollerVue } from '@/components/index'
+import QuestionPagination, { type PageRange } from '@/components/QuestionPagination.vue'
+import { ResumeScrollerVue, PageHeader } from '@/components/index'
 import { type ResumeItem } from '@/components/Resume/ResumePage/ResumeCard.vue'
 import { api } from "@/utils/user"
 const userStore = useUserStore()
@@ -401,7 +398,7 @@ getResumeList()
 }
 
 .resume-history-page {
-  max-width: 1200px;
+  max-width: 1800px;
   margin: 0 auto;
   padding: 48px 32px;
   height: 100%;

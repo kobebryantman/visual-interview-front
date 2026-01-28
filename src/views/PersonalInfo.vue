@@ -171,7 +171,7 @@ onMounted(() => {
 .page-content {
   position: relative;
   z-index: 10;
-  max-width: 1400px;
+  max-width: 1800px;
   margin: 0 auto;
   padding: 48px 32px;
 }

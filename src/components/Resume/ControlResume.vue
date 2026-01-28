@@ -1,5 +1,20 @@
 <template>
     <Resumemoudle :info="info" />
+    
+    <div class="charts-section">
+      <h2 class="section-title">简历数据分析</h2>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <CombinedChart title="技能趋势分析" />
+        </div>
+        <div class="chart-card">
+          <RadarChart title="能力雷达图" subtext="基于简历内容分析" />
+        </div>
+        <div class="chart-card">
+          <AQIRadarChart title="AQI - 空气质量指数雷达图" />
+        </div>
+      </div>
+    </div>
 
 </template>
 
@@ -7,6 +22,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import  Resumemoudle  from '@/components/Resume/ResumeGenerater/ResumeModule.vue'
+import { CombinedChart, RadarChart, AQIRadarChart } from '@/components/index'
 import { api } from "@/utils/user"
   const info = {
   identity: {
@@ -302,5 +318,50 @@ import { api } from "@/utils/user"
 
 
 <style scoped>
+.charts-section {
+  margin: 40px 0;
+  padding: 20px;
+  background-color: #f9fafb;
+  border-radius: 12px;
+}
 
+.section-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 24px;
+}
+
+.chart-card {
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  height: 400px;
+}
+
+@media (max-width: 768px) {
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .chart-card {
+    height: 300px;
+  }
+  
+  .section-title {
+    font-size: 20px;
+  }
+  
+  .charts-section {
+    padding: 16px;
+  }
+}
 </style>

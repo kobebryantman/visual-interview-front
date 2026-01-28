@@ -170,7 +170,11 @@ const handleSendMessage = async () => {
     try {
       const response = await fetch("http://localhost:8000/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + userStore.token },
+        headers: { 
+          "Content-Type": "application/json", 
+          "Authorization": "Bearer " + userStore.token,
+          "Accept": "text/event-stream"
+        },
         body: JSON.stringify(formatSendMessageData(Number(session_id), inputMessage.value.trim())),
       });
       // 清空输入框
@@ -201,24 +205,44 @@ const handleSendMessage = async () => {
 };
 
 const handleStreamResponse = async (response: any) => {
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+  
   const reader = response.body.getReader();
-  const decoder = new TextDecoder();
+  const decoder = new TextDecoder('utf-8');
   const aiMessage = ref<Message>({
     role: "ai",
     content: "",
     time: formatTime(new Date()),
   });
   props.messageHistory.push(aiMessage.value);
+  
   const parser = new StreamParser((text) => {
-    aiMessage.value.content = text; // 响应式更新
+    console.log('StreamParser 更新:', text);
+    aiMessage.value.content = text;
   });
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    const chunk = decoder.decode(value);
-    parser.feed(chunk);
+  
+  let buffer = '';
+  
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      
+      const chunk = decoder.decode(value, { stream: true });
+      buffer += chunk;
+      
+      console.log('收到 chunk:', chunk);
+      console.log('当前 buffer:', buffer);
+      
+      parser.feed(buffer);
+    }
+    
+    parser.end();
+  } catch (error) {
+    console.error('流式处理错误:', error);
   }
-  parser.end();
 };
 
 // const texts = ref("");

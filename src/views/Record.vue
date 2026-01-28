@@ -8,7 +8,7 @@
 
       <div class="content-container">
         <div class="stats-section">
-          <InterviewStatsOverview 
+          <InterviewStatsOverview
             :total-interviews="totalInterviews"
             :average-score="averageScore"
             :highest-score="highestScore"
@@ -17,67 +17,77 @@
 
         <div class="charts-section">
           <div class="chart-card">
-            <InterviewTrendChart :records="records" />
+            <GradientLineChart
+              :chart-data="chartData"
+              title-top="面试得分趋势（沿Y轴渐变）"
+              title-bottom="面试得分趋势（沿X轴渐变）"
+            />
           </div>
-        <div class="chart-card">
-          <FieldScorePieChart :records="records" />
-        </div>
-      </div>
-
-      <div class="records-section">
-        <div class="section-header">
-          <h2 class="section-title">面试记录</h2>
-          <div class="section-actions">
-            <el-input
-              v-model="searchKeyword"
-              placeholder="搜索面试记录..."
-              class="search-input"
-              clearable
-            >
-              <template #prefix>
-                <el-icon><Search /></el-icon>
-              </template>
-            </el-input>
-            <el-select v-model="filterPosition" placeholder="筛选职位" clearable class="filter-select">
-              <el-option label="全部" value="" />
-              <el-option 
-                v-for="position in uniquePositions" 
-                :key="position" 
-                :label="position" 
-                :value="position"
-              />
-            </el-select>
+          <div class="chart-card">
+            <GradientPieChart :pie-data="pieData" title="面试职位分布" />
           </div>
         </div>
 
-        <div class="records-grid">
-          <InterviewRecordCard
-            v-for="record in filteredRecords"
-            :key="record.date"
-            :record="record"
-            @click="handleRecordClick"
-            @view-detail="handleViewDetail"
-          />
-        </div>
+        <div class="records-section">
+          <div class="section-header">
+            <h2 class="section-title">面试记录</h2>
+            <div class="section-actions">
+              <el-input
+                v-model="searchKeyword"
+                placeholder="搜索面试记录..."
+                class="search-input"
+                clearable
+              >
+                <template #prefix>
+                  <el-icon><Search /></el-icon>
+                </template>
+              </el-input>
+              <el-select
+                v-model="filterPosition"
+                placeholder="筛选职位"
+                clearable
+                class="filter-select"
+              >
+                <el-option label="全部" value="" />
+                <el-option
+                  v-for="position in uniquePositions"
+                  :key="position"
+                  :label="position"
+                  :value="position"
+                />
+              </el-select>
+            </div>
+          </div>
 
-        <div v-if="filteredRecords.length === 0" class="empty-state">
-          <el-empty description="暂无面试记录" />
+          <div class="records-grid">
+            <InterviewRecordCard
+              v-for="record in filteredRecords"
+              :key="record.date"
+              :record="record"
+              @click="handleRecordClick"
+              @view-detail="handleViewDetail"
+            />
+          </div>
+
+          <div v-if="filteredRecords.length === 0" class="empty-state">
+            <el-empty description="暂无面试记录" />
+          </div>
         </div>
       </div>
-    </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import { Search } from '@element-plus/icons-vue'
-import { 
+import { ref, computed } from "vue";
+import { useRouter } from "vue-router";
+import { Search } from "@element-plus/icons-vue";
+import {
   InterviewStatsOverview,
-  InterviewTrendChart,
   InterviewRecordCard,
-  FieldScorePieChart
-} from '@/components/index'
+  GradientLineChart,
+  GradientPieChart,
+} from "@/components/index";
 
 interface FieldScores {
   [key: string]: number;
@@ -90,55 +100,81 @@ interface InterviewRecord {
   fieldScores: FieldScores;
 }
 
-const searchKeyword = ref('')
-const filterPosition = ref('')
+const router = useRouter();
+const searchKeyword = ref("");
+const filterPosition = ref("");
 
 const records = ref<InterviewRecord[]>([
-  { date: '2025-10-10', position: '前端开发', totalScore: 78, fieldScores: { 技术: 80, 沟通: 75 } },
-  { date: '2025-10-12', position: '后端开发', totalScore: 82, fieldScores: { 技术: 85, 沟通: 78 } },
-  { date: '2025-10-15', position: '算法岗', totalScore: 80, fieldScores: { 技术: 82, 沟通: 78 } },
-  { date: '2025-10-17', position: '前端开发', totalScore: 84, fieldScores: { 技术: 88, 沟通: 80 } },
-  { date: '2025-10-20', position: '后端开发', totalScore: 86, fieldScores: { 技术: 90, 沟通: 82 } },
-  { date: '2025-10-22', position: '全栈开发', totalScore: 88, fieldScores: { 技术: 92, 沟通: 84 } },
-  { date: '2025-10-25', position: '前端开发', totalScore: 90, fieldScores: { 技术: 94, 沟通: 86 } },
-  { date: '2025-10-28', position: '算法岗', totalScore: 85, fieldScores: { 技术: 88, 沟通: 82 } },
-])
+  { date: "2025-10-10", position: "前端开发", totalScore: 78, fieldScores: { 技术: 80, 沟通: 75 } },
+  { date: "2025-10-12", position: "后端开发", totalScore: 82, fieldScores: { 技术: 85, 沟通: 78 } },
+  { date: "2025-10-15", position: "算法岗", totalScore: 80, fieldScores: { 技术: 82, 沟通: 78 } },
+  { date: "2025-10-17", position: "前端开发", totalScore: 84, fieldScores: { 技术: 88, 沟通: 80 } },
+  { date: "2025-10-20", position: "后端开发", totalScore: 86, fieldScores: { 技术: 90, 沟通: 82 } },
+  { date: "2025-10-22", position: "全栈开发", totalScore: 88, fieldScores: { 技术: 92, 沟通: 84 } },
+  { date: "2025-10-25", position: "前端开发", totalScore: 90, fieldScores: { 技术: 94, 沟通: 86 } },
+  { date: "2025-10-28", position: "算法岗", totalScore: 85, fieldScores: { 技术: 88, 沟通: 82 } },
+]);
 
-const totalInterviews = computed(() => records.value.length)
+const totalInterviews = computed(() => records.value.length);
 
 const averageScore = computed(() => {
-  if (records.value.length === 0) return 0
-  const sum = records.value.reduce((acc, record) => acc + record.totalScore, 0)
-  return Math.round(sum / records.value.length)
-})
+  if (records.value.length === 0) return 0;
+  const sum = records.value.reduce((acc, record) => acc + record.totalScore, 0);
+  return Math.round(sum / records.value.length);
+});
 
 const highestScore = computed(() => {
-  if (records.value.length === 0) return 0
-  return Math.max(...records.value.map(record => record.totalScore))
-})
+  if (records.value.length === 0) return 0;
+  return Math.max(...records.value.map((record) => record.totalScore));
+});
 
 const uniquePositions = computed(() => {
-  const positions = records.value.map(record => record.position)
-  return [...new Set(positions)]
-})
+  const positions = records.value.map((record) => record.position);
+  return [...new Set(positions)];
+});
+
+// 转换数据格式，适配GradientLineChart组件
+const chartData = computed(() => {
+  return records.value.map((record) => ({
+    date: record.date,
+    value: record.totalScore,
+  }));
+});
+
+// 转换数据格式，适配GradientPieChart组件
+const pieData = computed(() => {
+  const positionCount: { [key: string]: number } = {};
+  records.value.forEach((record) => {
+    const pos = record.position;
+    if (!pos) return;
+    positionCount[pos] = (positionCount[pos] || 0) + 1;
+  });
+  // 转换为饼图需要的数据格式
+  return Object.entries(positionCount).map(([name, value]) => ({
+    name,
+    value,
+  }));
+});
 
 const filteredRecords = computed(() => {
-  return records.value.filter(record => {
-    const matchKeyword = !searchKeyword.value || 
+  return records.value.filter((record) => {
+    const matchKeyword =
+      !searchKeyword.value ||
       record.position.toLowerCase().includes(searchKeyword.value.toLowerCase()) ||
-      record.date.includes(searchKeyword.value)
-    const matchPosition = !filterPosition.value || record.position === filterPosition.value
-    return matchKeyword && matchPosition
-  })
-})
+      record.date.includes(searchKeyword.value);
+    const matchPosition = !filterPosition.value || record.position === filterPosition.value;
+    return matchKeyword && matchPosition;
+  });
+});
 
 const handleRecordClick = (record: InterviewRecord) => {
-  console.log('点击面试记录:', record)
-}
+  console.log("点击面试记录:", record);
+};
 
 const handleViewDetail = (record: InterviewRecord) => {
-  console.log('查看详情:', record)
-}
+  // 使用date作为临时的id
+  router.push(`/record/${record.date}`);
+};
 </script>
 
 <style scoped>
@@ -175,7 +211,7 @@ const handleViewDetail = (record: InterviewRecord) => {
 }
 
 .content-container {
-  max-width: 1400px;
+  max-width: 1800px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -274,16 +310,16 @@ const handleViewDetail = (record: InterviewRecord) => {
   .charts-section {
     grid-template-columns: 1fr;
   }
-  
+
   .records-grid {
     grid-template-columns: 1fr;
   }
-  
+
   .section-header {
     flex-direction: column;
     align-items: flex-start;
   }
-  
+
   .search-input,
   .filter-select {
     width: 100%;
@@ -294,11 +330,11 @@ const handleViewDetail = (record: InterviewRecord) => {
   .record-page {
     padding: 16px;
   }
-  
+
   .page-title {
     font-size: 28px;
   }
-  
+
   .page-subtitle {
     font-size: 14px;
   }

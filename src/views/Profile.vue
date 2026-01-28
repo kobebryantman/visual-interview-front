@@ -860,10 +860,10 @@ onMounted(() => {
 }
 
 .profile-page {
-  min-height: 100vh;
+  height: 100%;
   background: linear-gradient(180deg, #fafbfc 0%, #f0f2f5 100%);
   position: relative;
-  overflow: hidden;
+  overflow: auto;
 }
 
 .page-bg {
@@ -877,7 +877,7 @@ onMounted(() => {
 .page-content {
   position: relative;
   z-index: 10;
-  max-width: 1280px;
+  max-width: 1800px;
   margin: 0 auto;
   padding: 48px 32px;
 }

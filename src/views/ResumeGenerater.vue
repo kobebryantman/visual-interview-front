@@ -504,7 +504,7 @@ const storeResume = async () => {
 }
 
 .resume-generator-container {
-  max-width: 1400px;
+  max-width: 1800px;
   margin: 0 auto;
   padding: 20px;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;

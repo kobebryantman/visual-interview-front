@@ -24,6 +24,13 @@ import {
   AdminLayoutView,
   AdminDashboardView,
   UserManagementView,
+  QuestionManagementView,
+  ResumeTemplateManagementView,
+  UploadQuestionView,
+  EditQuestionView,
+  InterviewDetailView,
+  SolveQuestionView,
+  RecordDetailView
 } from "@/views/index";
 import { ResumeVue, ResumeModuleVue } from "@/components/Resume/ResumeGenerater/index";
 import { ControlResume } from "@/components/index";
@@ -67,6 +74,9 @@ const router = createRouter({
         { path: "/learning/questions", component: QuestionsView },
         { path: "/learning/shoucang", component: FavoriteQuestionView },
         { path: "/learning/practqueshistory", component: PractQuesHistoryView },
+        { path: "/solve/:id", component: SolveQuestionView },
+        { path: "/record/:id", component: RecordDetailView },
+        { path: "/record/:id/detail/:recordId", component: RecordDetailView },
         { path: "/resume/templates", component: JianliModuleView },
         { path: "/resume/history", component: JianliHistoryView },
         { path: "/resume/help", component: JianliProgressView },
@@ -74,6 +84,7 @@ const router = createRouter({
         { path: "/resume/control", component: ControlResume },
         { path: "/ai-interview/deepmock", component: DeepInterviewView },
         { path: "/record", component: RecordView },
+        { path: "/record/:id", component: InterviewDetailView },
       ],
     },
     {
@@ -83,6 +94,10 @@ const router = createRouter({
       children: [
         { path: "/admin/dashboard", component: AdminDashboardView },
         { path: "/admin/users", component: UserManagementView },
+        { path: "/admin/questions", component: QuestionManagementView },
+        { path: "/admin/questions/upload", component: UploadQuestionView },
+        { path: "/admin/questions/edit/:id", component: EditQuestionView },
+        { path: "/admin/resume-templates", component: ResumeTemplateManagementView },
       ],
     },
     

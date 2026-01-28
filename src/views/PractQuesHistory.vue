@@ -1,16 +1,39 @@
 <template>
   <div class="page-wrapper">
     <div class="practice-history-page">
-      <div class="page-header">
-        <h2 class="page-title">练习历史</h2>
-        <p class="page-subtitle">查看你过去的练习记录和答题情况</p>
-      </div>
+      <PageHeader title="练习历史" subtitle="查看你过去的练习记录和答题情况" />
       
       <div class="video-scroll-container">
         <div v-if="loading" class="loading-container">
           <div class="loading-skeleton" v-for="i in 6" :key="i"></div>
         </div>
-        <VideoScrollVue3 v-else-if="list.length > 0" :list="list" @click="handleClick" />
+        <div v-else-if="records.length > 0" class="records-list">
+          <div class="record-item" v-for="record in records" :key="record.id" @click="viewRecord(record.id, record.question_id)">
+            <div class="record-header">
+              <div class="record-info">
+                <span class="record-id">题目 #{{ record.question_id }}</span>
+                <span class="record-score" :class="{ correct: record.is_correct, incorrect: !record.is_correct }">
+                  {{ record.is_correct ? '✓ 正确' : '✗ 错误' }}
+                </span>
+                <span class="record-points">{{ record.score }} 分</span>
+              </div>
+              <span class="record-time">{{ formatTime(record.created_at) }}</span>
+            </div>
+            <div class="record-content">
+              <div class="record-answer">
+                <span class="answer-label">你的答案：</span>
+                <span class="answer-text">{{ record.answer_text }}</span>
+              </div>
+              <div class="record-duration">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M12 6v6l4 2"/>
+                </svg>
+                用时：{{ formatDuration(record.duration_ms) }}
+              </div>
+            </div>
+          </div>
+        </div>
         <div v-else class="empty-state">
           <div class="empty-icon">📝</div>
           <h3>暂无练习记录</h3>
@@ -18,7 +41,7 @@
           <button class="practice-button" @click="startPracticing">开始练习</button>
         </div>
       </div>
-      <div class="pagination-container">
+      <div class="pagination-container" v-if="total > 0">
         <QuestionPagination :total="total" @page-change="onPageChange" />
       </div>
     </div>
@@ -27,51 +50,78 @@
 
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import QuestionPagination, { type PageRange } from '@/components/ShowQuestionsTitle.vue'
-import { VideoScrollVue3 } from '@/components'
-import type { VideoItem } from '@/components/VideoCard3/VideoCard3.vue'
+import { ref, onMounted } from 'vue'
+import QuestionPagination, { type PageRange } from '@/components/QuestionPagination.vue'
+import { PageHeader } from '@/components'
+import { api } from '@/utils/user'
+import { useRouter } from 'vue-router'
 
-const total = ref<number>(127)
-const range = ref<PageRange>({ start: 1, end: 20 })
-const data = ref<VideoItem[]> ([]);
-const loading = ref<boolean>(false);
+const router = useRouter()
+const records = ref<any[]>([])
+const total = ref<number>(0)
+const loading = ref<boolean>(false)
+const currentPage = ref<number>(1)
+const pageSize = ref<number>(20)
 
 const startPracticing = () => {
-  // 导航到题库页面开始练习
-  window.location.href = '/questions';
-};
-
-const datas = ():VideoItem[] =>{
-  for (let i = 0;i<150;i++){
-    data.value.push({
-      id: i,
-      title: i,
-      description: "这是一个问题",
-      difficulty: "easy",
-      category: "algorithm",
-      tags: ["vue3", "列表渲染"],
-    })
-  }
-   return data.value
+  router.push('/questions')
 }
 
-const list = computed(() => {
-  const start = range.value.start-1;
-  const end = start + 20;
-  return datas().slice(start, end);
-});
+const formatTime = (time: string) => {
+  const date = new Date(time)
+  const now = new Date()
+  const diff = now.getTime() - date.getTime()
+  
+  const minutes = Math.floor(diff / 60000)
+  const hours = Math.floor(diff / 3600000)
+  const days = Math.floor(diff / 86400000)
+  
+  if (minutes < 1) return '刚刚'
+  if (minutes < 60) return `${minutes}分钟前`
+  if (hours < 24) return `${hours}小时前`
+  if (days < 7) return `${days}天前`
+  
+  return date.toLocaleDateString('zh-CN')
+}
 
-const handleClick  = (item: VideoItem) => {
-  console.log(item)
+const formatDuration = (ms: number | null) => {
+  if (!ms) return '未记录'
+  const seconds = Math.floor(ms / 1000)
+  const minutes = Math.floor(seconds / 60)
+  const remainingSeconds = seconds % 60
+  
+  if (minutes > 0) {
+    return `${minutes}分${remainingSeconds}秒`
+  }
+  return `${remainingSeconds}秒`
+}
+
+const viewRecord = (recordId: number, questionId: number) => {
+  router.push(`/record/${questionId}/detail/${recordId}`)
+}
+
+const loadRecords = async () => {
+  try {
+    loading.value = true
+    const response = await api.get('/record/my')
+    records.value = response.data
+    total.value = response.data.length
+  } catch (error) {
+    console.error('加载练习记录失败:', error)
+  } finally {
+    loading.value = false
+  }
 }
 
 async function onPageChange(newRange: PageRange) {
-  range.value = newRange
+  currentPage.value = newRange.start
   console.log('[父组件] 需要拉取区间：', newRange)
-  // TODO: 这里调用后端接口 /questions/range?start=xxx&end=xxx
+  // TODO: 如果后端支持分页，可以在这里调用分页接口
 }
 
+onMounted(() => {
+  loadRecords()
+})
 </script>
 <style scoped> 
 .page-wrapper {
@@ -84,7 +134,7 @@ async function onPageChange(newRange: PageRange) {
 }
 
 .practice-history-page {
-  max-width: 1200px;
+  max-width: 1800px;
   margin: 0 auto;
   padding: 48px 32px;
   height: 100%;
@@ -116,6 +166,127 @@ async function onPageChange(newRange: PageRange) {
   flex: 1;
   overflow: auto;
   margin-bottom: 32px;
+}
+
+.records-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.record-item {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.record-item:hover {
+  border-color: rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.record-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.record-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.record-id {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.04);
+  border-radius: 4px;
+}
+
+.record-score {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 6px;
+}
+
+.record-score.correct {
+  background: rgba(34, 197, 94, 0.1);
+  color: #16a34a;
+}
+
+.record-score.incorrect {
+  background: rgba(239, 68, 68, 0.1);
+  color: #dc2626;
+}
+
+.record-points {
+  font-size: 13px;
+  font-weight: 500;
+  color: #666;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.04);
+  border-radius: 4px;
+}
+
+.record-time {
+  font-size: 12px;
+  color: #999;
+}
+
+.record-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.record-answer {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.answer-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #666;
+  flex-shrink: 0;
+}
+
+.answer-text {
+  font-size: 14px;
+  color: #333;
+  line-height: 1.6;
+  word-wrap: break-word;
+  flex: 1;
+}
+
+.record-duration {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #666;
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.02);
+  border-radius: 6px;
+  align-self: flex-start;
+}
+
+.record-duration svg {
+  width: 14px;
+  height: 14px;
 }
 
 .loading-container {
@@ -229,6 +400,33 @@ async function onPageChange(newRange: PageRange) {
 
   .empty-state h3 {
     font-size: 18px;
+  }
+
+  .record-item {
+    padding: 16px;
+  }
+
+  .record-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .record-info {
+    flex-wrap: wrap;
+  }
+
+  .record-answer {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .answer-label {
+    font-size: 12px;
+  }
+
+  .answer-text {
+    font-size: 13px;
   }
 }
 </style>

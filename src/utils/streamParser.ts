@@ -1,37 +1,48 @@
 // StreamParser.ts
 export class StreamParser {
-  private textBuffer = ""; // 累积 AI 文字
+  private textBuffer = ""; 
+  private eventBuffer = ""; // SSE 事件缓冲区
+  private currentEvent = ""; // 当前事件类型
+  private currentData = ""; // 当前数据
+  
   constructor(private onUpdate: (text: string) => void) {}
 
   feed(chunk: string) {
-    const lines = chunk
-      .split("\n")
-      .map((l) => l.trim())
-      .filter(Boolean);
-
-    let content = "";
-    let isMessage = false;
-
+    this.eventBuffer += chunk;
+    
+    const lines = this.eventBuffer.split('\n');
+    this.eventBuffer = lines.pop() || ""; // 保留最后一行（可能不完整）
+    
     for (const line of lines) {
-      if (line.startsWith("event:")) {
-        isMessage = line === "event: message";
-      } else if (line.startsWith("data:") && isMessage) {
-        try {
-          const data = JSON.parse(line.slice(5).trim());
-          if (data.content && typeof data.content === "string") {
-            content += data.content;
+      const trimmed = line.trim();
+      
+      if (!trimmed) {
+        // 空行表示事件结束
+        if (this.currentEvent === 'message' && this.currentData) {
+          try {
+            const data = JSON.parse(this.currentData);
+            if (data.content && typeof data.content === 'string') {
+              this.textBuffer += data.content;
+              this.onUpdate(this.textBuffer);
+            }
+          } catch (e) {
+            console.error('解析 JSON 失败:', this.currentData, e);
           }
-        } catch {
-          // 忽略无法解析的 data
         }
+        this.currentEvent = '';
+        this.currentData = '';
+      } else if (trimmed.startsWith('event:')) {
+        this.currentEvent = trimmed.slice(6).trim();
+      } else if (trimmed.startsWith('data:')) {
+        this.currentData = trimmed.slice(5).trim();
       }
     }
-    if (content) {
-      this.textBuffer += content; // 累积内容
-      this.onUpdate(this.textBuffer); // 触发 UI 更新
-    }
   }
+  
   end() {
+    if (this.eventBuffer.trim()) {
+      this.feed(this.eventBuffer);
+    }
     if (this.textBuffer) {
       this.onUpdate(this.textBuffer);
       this.textBuffer = "";

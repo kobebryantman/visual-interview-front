@@ -121,9 +121,8 @@ const menuItems = [
     label: "内容管理",
     path: "/admin/content",
     children: [
-      { id: 31, label: "题库管理", path: "/admin/content/questions" },
-      { id: 32, label: "简历模板", path: "/admin/content/resumes" },
-      { id: 33, label: "评论管理", path: "/admin/content/comments" },
+      { id: 31, label: "题库管理", path: "/admin/questions" },
+      { id: 32, label: "简历模板", path: "/admin/resume-templates" },
     ],
   },
   {

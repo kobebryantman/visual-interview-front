@@ -561,7 +561,7 @@ onMounted(() => {
 }
 
 .stat-icon.users {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #374151 0%, #1f2937 100%);
   color: #ffffff;
 }
 
@@ -666,7 +666,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #374151 0%, #1f2937 100%);
   color: #ffffff;
 }
 
@@ -831,7 +831,7 @@ onMounted(() => {
 
 .stat-progress {
   height: 100%;
-  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(90deg, #374151 0%, #1f2937 100%);
   border-radius: 4px;
   transition: width 0.3s ease;
 }
@@ -880,8 +880,8 @@ onMounted(() => {
 .question-tag {
   display: inline-block;
   padding: 2px 8px;
-  background: rgba(102, 126, 234, 0.1);
-  color: #667eea;
+  background: rgba(55, 65, 81, 0.1);
+  color: #374151;
   border-radius: 4px;
   font-size: 11px;
   font-weight: 500;

@@ -249,7 +249,7 @@ body {
 
 <style scoped>
 .dashboard {
-  max-width: 1280px;
+  max-width: 1800px;
   margin: auto;
   padding: 24px;
 }

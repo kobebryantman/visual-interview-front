@@ -1,10 +1,7 @@
 <template>
   <div class="page-wrapper">
     <div class="module-page">
-      <div class="page-header">
-        <h2 class="page-title">简历模块</h2>
-        <p class="page-subtitle">浏览和管理简历模板模块</p>
-      </div>
+      <PageHeader title="简历模块" subtitle="浏览和管理简历模板模块" />
       
       <div class="video-scroll-container">
         <div v-if="loading" class="loading-container">
@@ -28,8 +25,8 @@
 
 <script setup lang="ts">
 import { ref, computed,onMounted } from 'vue'
-import QuestionPagination, { type PageRange } from '@/components/ShowQuestionsTitle.vue'
-import { ModuleCardDemoVue } from '@/components/index'
+import QuestionPagination, { type PageRange } from '@/components/QuestionPagination.vue'
+import { ModuleCardDemoVue, PageHeader } from '@/components/index'
 import type { VideoItem } from '@/components/VideoCard2/VideoCard2.vue'
 
 const total = ref<number>(127)
@@ -76,7 +73,7 @@ function onPageChange(newRange: PageRange) {
 }
 
 .module-page {
-  max-width: 1200px;
+  max-width: 1800px;
   margin: 0 auto;
   padding: 48px 32px;
   height: 100%;
