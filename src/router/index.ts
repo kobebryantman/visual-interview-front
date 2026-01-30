@@ -56,7 +56,7 @@ const router = createRouter({
       // }
     },
     // { path: "/", component: TestView },
-    { path: "/test", component: ResumeModule7Vue },
+    { path: "/test", component: TestView },
     { path: "/te", component: ResumeVue },
     { path: "/login", component: LoginView },
     { path: "/register", component: RegisterView },

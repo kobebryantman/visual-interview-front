@@ -58,6 +58,7 @@ export function useAudioWS(opts: AudioWSOptions) {
   return {
     start,
     stop,
+    isRecording: readonly(vad.isRecording),
     isConnected: readonly(isConnected),
     isSpeaking: readonly(vad.isSpeaking),
   } as const;

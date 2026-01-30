@@ -113,7 +113,7 @@ const end = computed(() => Math.min(currentPage.value * PAGE_SIZE, props.total))
 const visiblePages = computed(() => {
   const pages: number[] = []
   let startPage = Math.max(1, currentPage.value - Math.floor(VISIBLE_PAGES / 2))
-  let endPage = Math.min(totalPages.value, startPage + VISIBLE_PAGES - 1)
+  const endPage = Math.min(totalPages.value, startPage + VISIBLE_PAGES - 1)
   
   if (endPage - startPage + 1 < VISIBLE_PAGES) {
     startPage = Math.max(1, endPage - VISIBLE_PAGES + 1)

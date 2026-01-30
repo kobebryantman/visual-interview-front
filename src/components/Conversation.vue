@@ -5,9 +5,13 @@
       :key="index" 
       :class="['message', message.role === 'user' ? 'user-message' : 'ai-message']"
     >
-      <div class="avatar">{{ message.role === 'user' ? '我' : 'AI' }}</div>
-      <div class="message-content">
-        {{ message.content }}
+      <div class="avatar" :style="getAvatarStyle(message.role)">
+        <img v-if="message.role === 'user' && userAvatar" :src="userAvatar" alt="用户头像" class="avatar-img" />
+        <span v-else-if="message.role === 'user'">我</span>
+        <span v-else class="ai-avatar-text">AI</span>
+      </div>
+      <div class="message-content-wrapper">
+        <div class="message-content" v-html="formatContent(message.content)"></div>
         <div class="message-time">{{ message.time || formatTime(new Date()) }}</div>
       </div>
     </div>
@@ -17,28 +21,49 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { ref, nextTick, watchEffect } from 'vue';
-// 定义消息类型
+import { useUserStore } from '@/stores/api';
+
+const userStore = useUserStore();
+
+const userAvatar = computed(() => userStore.user?.avatar_url);
+
 export interface Message {
   role: 'user' | 'ai';
   content: string;
   time?: string;
   [key: string]: any;
 }
-// 创建容器引用
+
 const conversationContainer = ref<HTMLElement>();
-// 接收messages数组作为props
+
 const props = defineProps<{
   messages: Message[];
 }>();
 
-// 格式化时间函数
 const formatTime = (date: Date): string => {
   const hours = date.getHours().toString().padStart(2, '0');
   const minutes = date.getMinutes().toString().padStart(2, '0');
   return `${hours}:${minutes}`;
 };
 
-// 滚动到底部的函数 TODO
+const formatContent = (content: string): string => {
+  if (!content) return '';
+  return content
+    .replace(/\n/g, '<br>')
+    .replace(/\s/g, '&nbsp;');
+};
+
+const getAvatarStyle = (role: string) => {
+  if (role === 'ai') {
+    return {
+      backgroundColor: '#ffffff',
+      color: '#000000',
+      border: '1px solid #e2e8f0'
+    };
+  }
+  return {};
+};
+
 const scrollToBottom = () => {
   nextTick(() => {
     if (conversationContainer.value) {
@@ -47,9 +72,7 @@ const scrollToBottom = () => {
   });
 };
 
-// 监听消息变化，自动滚动到底部
 watchEffect(() => {
-  // 当消息数量变化时自动滚动
   if (props.messages.length > 0) {
     scrollToBottom();
   }
@@ -61,20 +84,21 @@ watchEffect(() => {
 .conversation-container {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 10px;
+  gap: 16px;
+  padding: 16px;
   height: 100%;
   width: 100%;
   overflow-y: scroll;
   box-sizing: border-box;
+  background-color: #ffffff;
 }
 
 .message {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  max-width: 80%;
-  animation: fadeIn 0.3s ease;
+  gap: 12px;
+  max-width: 85%;
+  animation: slideIn 0.3s ease-out;
 }
 
 .ai-message {
@@ -87,8 +111,8 @@ watchEffect(() => {
 }
 
 .avatar {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -96,11 +120,18 @@ watchEffect(() => {
   font-weight: 600;
   font-size: 14px;
   flex-shrink: 0;
+  overflow: hidden;
 }
 
-.ai-message .avatar {
-  background-color: #4299e1;
-  color: white;
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ai-avatar-text {
+  font-weight: 600;
+  font-size: 16px;
 }
 
 .user-message .avatar {
@@ -108,42 +139,54 @@ watchEffect(() => {
   color: white;
 }
 
+.message-content-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .message-content {
-  padding: 12px 16px;
+  padding: 14px 18px;
   border-radius: 18px;
   position: relative;
   word-wrap: break-word;
-  line-height: 1.4;
+  line-height: 1.6;
+  font-size: 15px;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 .ai-message .message-content {
-  background-color: #e2e8f0;
-  color: #2d3748;
+  background-color: #f8fafc;
+  color: #1e293b;
+  border: 1px solid #e2e8f0;
   border-bottom-left-radius: 4px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 .user-message .message-content {
-  background-color: #4299e1;
+  background-color: #3b82f6;
   color: white;
   border-bottom-right-radius: 4px;
+  box-shadow: 0 1px 2px rgba(59, 130, 246, 0.3);
 }
 
 .message-time {
-  font-size: 11px;
+  font-size: 12px;
   opacity: 0.7;
-  margin-top: 4px;
-  text-align: right;
+  margin-top: 2px;
 }
 
 .user-message .message-time {
+  text-align: right;
   color: rgba(255, 255, 255, 0.8);
 }
 
 .ai-message .message-time {
-  color: rgba(0, 0, 0, 0.6);
+  color: rgba(0, 0, 0, 0.5);
 }
 
-@keyframes fadeIn {
+@keyframes slideIn {
   from {
     opacity: 0;
     transform: translateY(10px);
@@ -154,13 +197,12 @@ watchEffect(() => {
   }
 }
 
-/* 滚动条样式 */
 .conversation-container::-webkit-scrollbar {
   width: 6px;
 }
 
 .conversation-container::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: #f1f5f9;
   border-radius: 3px;
 }
 
@@ -170,6 +212,6 @@ watchEffect(() => {
 }
 
 .conversation-container::-webkit-scrollbar-thumb:hover {
-  background: #a0aec0;
+  background: #94a3b8;
 }
 </style>

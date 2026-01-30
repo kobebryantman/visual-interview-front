@@ -1,436 +1,392 @@
 <template>
-  <div class="agri-form-page">
+  <div class="mediasoup-test-page">
     <!-- 页面头部 -->
     <div class="page-header">
       <div class="header-content">
-        <div class="header-icon-wrapper">
-          <svg class="header-icon" width="56" height="56" viewBox="0 0 24 24" fill="none">
-            <g class="icon-animation">
-              <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#27AE60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M2 17L12 22L22 17" stroke="#27AE60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M2 12L12 17L22 12" stroke="#27AE60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </g>
+        <div class="header-icon">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
+            <path d="M15 10l4.553-2.276A1 1 0 0 1 21 8.618v-1.026a1 1 0 0 1-.961-.809l-5.839-3.419a1 1 0 0 1-.22-.367l-.416-1.077a2 2 0 0 1-.191-.518c-.359-.095-.74-.188-1.125-.274A1.001 1.001 0 0 1 12 2.058a1.001 1.001 0 0 1-.562-.145 1.001 1.001 0 0 1-.561.145c-.359.095-.74.188-1.124.274A1.001 1.001 0 0 1 12 14.058a1.001 1.001 0 0 1 .561.145 1.001 1.001 0 0 1 .562-.145c.359-.095.74-.188 1.124-.274A1.001 1.001 0 0 1 15 12.058V14.058z" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
         <div class="header-text">
-          <h1 class="page-title">智慧农业信息采集系统</h1>
-          <p class="page-subtitle">精准记录 · 科学种植 · 丰收保障</p>
+          <h1 class="page-title">Mediasoup 音视频测试</h1>
+          <p class="page-subtitle">使用 DEFAULT_CONFIG 进行完整音视频通信</p>
         </div>
       </div>
     </div>
 
     <!-- 主要内容区域 -->
     <div class="main-content">
-      <div class="form-container">
-        <!-- 基本信息区块 -->
-        <div class="form-block">
-          <div class="block-header">
-            <div class="block-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <circle cx="12" cy="12" r="10" stroke="#27AE60" stroke-width="2"/>
-                <path d="M12 8V12L14 14" stroke="#27AE60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </div>
-            <h2 class="block-title">🌾 基本信息</h2>
+      <!-- 控制面板 -->
+      <div class="control-panel">
+        <div class="panel-section">
+          <h3 class="section-title">🎛️ 连接控制</h3>
+          <div class="input-group">
+            <label class="input-label">房间 ID</label>
+            <input 
+              v-model="roomId" 
+              type="text" 
+              placeholder="输入房间 ID" 
+              class="form-input"
+              :disabled="isConnected"
+            />
           </div>
-          
-          <div class="form-grid">
-            <div class="input-group">
-              <label class="input-label">
-                <svg class="label-icon" width="18" height="18" viewBox="0 0 24 24" fill="none">
-                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" stroke="#34495E" stroke-width="2"/>
-                </svg>
-                作物类型
-              </label>
-              <select v-model="formData.cropType" class="form-select" @focus="animateFocus" @blur="animateBlur">
-                <option value="">请选择作物类型</option>
-                <option value="wheat">🌾 小麦</option>
-                <option value="rice">🌾 水稻</option>
-                <option value="corn">🌽 玉米</option>
-                <option value="soybean">🫘 大豆</option>
-                <option value="cotton">🧵 棉花</option>
-              </select>
-            </div>
-
-            <div class="input-group">
-              <label class="input-label">
-                <svg class="label-icon" width="18" height="18" viewBox="0 0 24 24" fill="none">
-                  <path d="M20 9v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9" stroke="#34495E" stroke-width="2"/>
-                  <path d="M9 22V12h6v10" stroke="#34495E" stroke-width="2"/>
-                  <path d="M2 10.6L12 2l10 8.6" stroke="#34495E" stroke-width="2"/>
-                </svg>
-                种植面积(亩)
-              </label>
-              <input 
-                type="number" 
-                v-model="formData.area" 
-                placeholder="请输入种植面积" 
-                class="form-input"
-                @focus="animateFocus"
-                @blur="animateBlur"
-                min="0"
-                step="0.1"
-              />
-            </div>
-
-            <div class="input-group">
-              <label class="input-label">
-                <svg class="label-icon" width="18" height="18" viewBox="0 0 24 24" fill="none">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" stroke="#34495E" stroke-width="2"/>
-                  <line x1="16" y1="2" x2="16" y2="6" stroke="#34495E" stroke-width="2"/>
-                  <line x1="8" y1="2" x2="8" y2="6" stroke="#34495E" stroke-width="2"/>
-                  <line x1="3" y1="10" x2="21" y2="10" stroke="#34495E" stroke-width="2"/>
-                </svg>
-                种植日期
-              </label>
-              <input 
-                type="date" 
-                v-model="formData.plantDate" 
-                class="form-input"
-                @focus="animateFocus"
-                @blur="animateBlur"
-              />
-            </div>
-
-            <div class="input-group">
-              <label class="input-label">
-                <svg class="label-icon" width="18" height="18" viewBox="0 0 24 24" fill="none">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" stroke="#34495E" stroke-width="2"/>
-                  <line x1="16" y1="2" x2="16" y2="6" stroke="#34495E" stroke-width="2"/>
-                  <line x1="8" y1="2" x2="8" y2="6" stroke="#34495E" stroke-width="2"/>
-                  <line x1="3" y1="10" x2="21" y2="10" stroke="#34495E" stroke-width="2"/>
-                </svg>
-                预计收获日期
-              </label>
-              <input 
-                type="date" 
-                v-model="formData.harvestDate" 
-                class="form-input"
-                @focus="animateFocus"
-                @blur="animateBlur"
-              />
-            </div>
+          <div class="input-group">
+            <label class="input-label">用户 ID</label>
+            <input 
+              v-model="peerId" 
+              type="text" 
+              placeholder="输入用户 ID" 
+              class="form-input"
+              :disabled="isConnected"
+            />
+          </div>
+          <div class="button-group">
+            <button 
+              @click="connect" 
+              :disabled="isConnected" 
+              class="btn btn-primary"
+            >
+              {{ isConnected ? '已连接' : '连接房间' }}
+            </button>
+            <button 
+              @click="disconnect" 
+              :disabled="!isConnected" 
+              class="btn btn-secondary"
+            >
+              断开连接
+            </button>
           </div>
         </div>
 
-        <!-- 生长环境区块 -->
-        <div class="form-block">
-          <div class="block-header">
-            <div class="block-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" stroke="#3498DB" stroke-width="2"/>
-              </svg>
-            </div>
-            <h2 class="block-title">🌡️ 生长环境</h2>
+        <div class="panel-section">
+          <h3 class="section-title">📹 媒体控制</h3>
+          <div class="mode-selector">
+            <button 
+              @click="switchToAudioOnly" 
+              :class="{ active: currentMode === 'audio' }"
+              class="mode-btn"
+            >
+              🎤 仅音频
+            </button>
+            <button 
+              @click="switchToFull" 
+              :class="{ active: currentMode === 'full' }"
+              class="mode-btn"
+            >
+              📹 完整模式
+            </button>
           </div>
-          
-          <div class="form-grid">
-            <div class="input-group">
-              <label class="input-label">
-                <svg class="label-icon" width="18" height="18" viewBox="0 0 24 24" fill="none">
-                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" stroke="#34495E" stroke-width="2"/>
-                  <circle cx="12" cy="13" r="4" stroke="#34495E" stroke-width="2"/>
-                </svg>
-                平均温度(°C)
-              </label>
-              <input 
-                type="number" 
-                step="0.1" 
-                v-model="formData.temperature" 
-                placeholder="请输入平均温度" 
-                class="form-input"
-                @focus="animateFocus"
-                @blur="animateBlur"
-              />
-            </div>
-
-            <div class="input-group">
-              <label class="input-label">
-                <svg class="label-icon" width="18" height="18" viewBox="0 0 24 24" fill="none">
-                  <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0L12 2.69z" stroke="#34495E" stroke-width="2"/>
-                </svg>
-                平均湿度(%)
-              </label>
-              <input 
-                type="number" 
-                v-model="formData.humidity" 
-                placeholder="请输入平均湿度" 
-                class="form-input"
-                @focus="animateFocus"
-                @blur="animateBlur"
-                min="0"
-                max="100"
-              />
-            </div>
-
-            <div class="input-group">
-              <label class="input-label">
-                <svg class="label-icon" width="18" height="18" viewBox="0 0 24 24" fill="none">
-                  <path d="M16.17 8.94a4 4 0 1 1-5.66 5.66L12 20l3.54-3.54a4 4 0 0 1 0-5.66l-1.41-1.42z" stroke="#34495E" stroke-width="2"/>
-                </svg>
-                降雨量(mm)
-              </label>
-              <input 
-                type="number" 
-                step="0.1" 
-                v-model="formData.rainfall" 
-                placeholder="请输入降雨量" 
-                class="form-input"
-                @focus="animateFocus"
-                @blur="animateBlur"
-                min="0"
-              />
-            </div>
-
-            <div class="input-group">
-              <label class="input-label">
-                <svg class="label-icon" width="18" height="18" viewBox="0 0 24 24" fill="none">
-                  <path d="M2 12h20M12 2v20" stroke="#34495E" stroke-width="2"/>
-                </svg>
-                土壤类型
-              </label>
-              <select v-model="formData.soilType" class="form-select" @focus="animateFocus" @blur="animateBlur">
-                <option value="">请选择土壤类型</option>
-                <option value="loam">🌱 壤土</option>
-                <option value="clay">🟤 黏土</option>
-                <option value="sand">🏖️ 砂土</option>
-                <option value="silt">💨 粉土</option>
-              </select>
-            </div>
+          <div class="toggle-group">
+            <button 
+              @click="toggleVideo" 
+              :disabled="!isConnected"
+              class="toggle-btn"
+            >
+              {{ mediaManager.hasVideo() ? '关闭视频' : '开启视频' }}
+            </button>
+            <button 
+              @click="toggleAudio" 
+              :disabled="!isConnected"
+              class="toggle-btn"
+            >
+              {{ mediaManager.hasAudio() ? '关闭音频' : '开启音频' }}
+            </button>
           </div>
         </div>
 
-        <!-- 施肥情况区块 -->
-        <div class="form-block">
-          <div class="block-header">
-            <div class="block-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" stroke="#E67E22" stroke-width="2"/>
-                <circle cx="12" cy="7" r="4" stroke="#E67E22" stroke-width="2"/>
-              </svg>
+        <div class="panel-section">
+          <h3 class="section-title">📊 状态信息</h3>
+          <div class="status-grid">
+            <div class="status-item">
+              <span class="status-label">连接状态</span>
+              <span :class="['status-value', isConnected ? 'connected' : 'disconnected']">
+                {{ isConnected ? '已连接' : '未连接' }}
+              </span>
             </div>
-            <h2 class="block-title">🧪 施肥情况</h2>
-          </div>
-          
-          <div class="form-grid">
-            <div class="input-group">
-              <label class="input-label">
-                <svg class="label-icon" width="18" height="18" viewBox="0 0 24 24" fill="none">
-                  <path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke="#34495E" stroke-width="2"/>
-                </svg>
-                肥料类型
-              </label>
-              <select v-model="formData.fertilizerType" class="form-select" @focus="animateFocus" @blur="animateBlur">
-                <option value="">请选择肥料类型</option>
-                <option value="organic">🌿 有机肥</option>
-                <option value="chemical">⚗️ 化肥</option>
-                <option value="mixed">🔄 混合肥</option>
-              </select>
+            <div class="status-item">
+              <span class="status-label">当前模式</span>
+              <span class="status-value">{{ currentMode === 'full' ? '完整模式' : '仅音频' }}</span>
             </div>
-
-            <div class="input-group">
-              <label class="input-label">
-                <svg class="label-icon" width="18" height="18" viewBox="0 0 24 24" fill="none">
-                  <circle cx="12" cy="12" r="10" stroke="#34495E" stroke-width="2"/>
-                  <path d="M12 6v6l4 2" stroke="#34495E" stroke-width="2"/>
-                </svg>
-                施肥量(kg/亩)
-              </label>
-              <input 
-                type="number" 
-                step="0.1" 
-                v-model="formData.fertilizerAmount" 
-                placeholder="请输入施肥量" 
-                class="form-input"
-                @focus="animateFocus"
-                @blur="animateBlur"
-                min="0"
-              />
+            <div class="status-item">
+              <span class="status-label">音频</span>
+              <span :class="['status-value', mediaManager.hasAudio() ? 'enabled' : 'disabled']">
+                {{ mediaManager.hasAudio() ? '已启用' : '已禁用' }}
+              </span>
+            </div>
+            <div class="status-item">
+              <span class="status-label">视频</span>
+              <span :class="['status-value', mediaManager.hasVideo() ? 'enabled' : 'disabled']">
+                {{ mediaManager.hasVideo() ? '已启用' : '已禁用' }}
+              </span>
             </div>
           </div>
-        </div>
-
-        <!-- 操作按钮 -->
-        <div class="action-panel">
-          <button @click="resetForm" class="btn btn-secondary">
-            <svg class="btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none">
-              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" stroke="currentColor" stroke-width="2"/>
-              <path d="M3 3v5h5" stroke="currentColor" stroke-width="2"/>
-            </svg>
-            重置表单
-          </button>
-          
-          <button @click="submitForm" :disabled="!isFormValid" class="btn btn-primary">
-            <svg class="btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" stroke="currentColor" stroke-width="2"/>
-              <polyline points="22 4 12 14.01 9 11.01" stroke="currentColor" stroke-width="2"/>
-            </svg>
-            {{ isSubmitting ? '提交中...' : '提交信息' }}
-          </button>
         </div>
       </div>
-    </div>
 
-    <!-- 成功提示弹窗 -->
-    <div v-if="showSuccessModal" class="modal-overlay" @click="closeModal">
-      <div class="success-modal" @click.stop>
-        <div class="success-icon">
-          <svg width="80" height="80" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="10" stroke="#27AE60" stroke-width="2"/>
-            <path d="M9 12l2 2 4-4" stroke="#27AE60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+      <!-- 媒体预览区域 -->
+      <div class="media-preview-section">
+        <div class="preview-header">
+          <h3>📺 本地预览</h3>
+          <div class="preview-status">
+            <span v-if="mediaManager.hasAudio()" class="audio-indicator">🎤</span>
+            <span v-if="mediaManager.hasVideo()" class="video-indicator">📹</span>
+          </div>
         </div>
-        <h3>提交成功！</h3>
-        <p>农业信息已成功录入系统</p>
-        <button @click="closeModal" class="btn btn-primary">确定</button>
+        <div class="video-container">
+          <video 
+            v-if="mediaManager.hasVideo()" 
+            ref="localVideo" 
+            autoplay 
+            muted 
+            playsinline
+            class="local-video"
+          ></video>
+          <div v-else class="audio-only-placeholder">
+            <div class="audio-wave">
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+            </div>
+            <p>仅音频模式</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 日志区域 -->
+      <div class="log-section">
+        <div class="log-header">
+          <h3>📋 事件日志</h3>
+          <button @click="clearLogs" class="clear-btn">清空</button>
+        </div>
+        <div class="log-container" ref="logContainer">
+          <div 
+            v-for="(log, index) in logs" 
+            :key="index" 
+            :class="['log-item', log.type]"
+          >
+            <span class="log-time">{{ log.time }}</span>
+            <span class="log-message">{{ log.message }}</span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
-<script lang="ts" setup>
-import { ref, reactive, computed, onMounted } from 'vue';
-import gsap from 'gsap';
-import { api } from '@/utils/user';
+<script setup lang="ts">
+import { ref, onMounted, onUnmounted, nextTick } from 'vue';
+import MediasoupMediaManager from '@/utils/mediasoupMediaManager';
+import { DEFAULT_CONFIG, AUDIO_ONLY_CONFIG } from '@/utils/mediasoupConfig';
+import MediasoupSocketClient from '@/utils/mediasoupSocket';
 
-// 表单数据类型
-interface AgricultureFormData {
-  cropType: string;
-  area: string;
-  plantDate: string;
-  harvestDate: string;
-  temperature: string;
-  humidity: string;
-  rainfall: string;
-  soilType: string;
-  fertilizerType: string;
-  fertilizerAmount: string;
-}
+const roomId = ref('');
+const peerId = ref(`peer-${Date.now()}`);
+const isConnected = ref(false);
+const currentMode = ref<'audio' | 'full'>('full');
+const localVideo = ref<HTMLVideoElement>();
+const logContainer = ref<HTMLElement>();
 
-// 表单数据
-const formData = reactive<AgricultureFormData>({
-  cropType: '',
-  area: '',
-  plantDate: '',
-  harvestDate: '',
-  temperature: '',
-  humidity: '',
-  rainfall: '',
-  soilType: '',
-  fertilizerType: '',
-  fertilizerAmount: ''
-});
+const logs = ref<Array<{ time: string; message: string; type: 'info' | 'success' | 'error' }>>([]);
 
-// 状态管理
-const isSubmitting = ref(false);
-const showSuccessModal = ref(false);
+const mediaManager = ref(new MediasoupMediaManager(DEFAULT_CONFIG));
+const socketClient = ref<MediasoupSocketClient | null>(null);
 
-// 表单验证
-const isFormValid = computed(() => {
-  return formData.cropType && formData.area && formData.plantDate;
-});
-
-// 动画函数
-const animateFocus = (event: Event) => {
-  const element = event.target as HTMLElement;
-  gsap.to(element, {
-    scale: 1.02,
-    duration: 0.3,
-    ease: "power2.out"
-  });
-};
-
-const animateBlur = (event: Event) => {
-  const element = event.target as HTMLElement;
-  gsap.to(element, {
-    scale: 1,
-    duration: 0.3,
-    ease: "power2.out"
-  });
-};
-
-
-// 重置表单
-const resetForm = () => {
-  Object.keys(formData).forEach(key => {
-    formData[key as keyof AgricultureFormData] = '';
-  });
+const addLog = (message: string, type: 'info' | 'success' | 'error' = 'info') => {
+  const now = new Date();
+  const time = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
   
-  // 重置动画
-  gsap.from('.form-input, .form-select', {
-    scale: 0.95,
-    duration: 0.3,
-    stagger: 0.05,
-    ease: "power2.out"
-  });
-};
-
-// 提交表单
-const submitForm = async () => {
-  if (!isFormValid.value || isSubmitting.value) return;
+  logs.value.unshift({ time, message, type });
   
-  isSubmitting.value = true;
+  if (logs.value.length > 50) {
+    logs.value = logs.value.slice(0, 50);
+  }
   
-  try {
-    // 构建提交数据
-    const submitData = {
-      cropType: formData.cropType,
-      area: parseFloat(formData.area),
-      plantDate: formData.plantDate,
-      harvestDate: formData.harvestDate || null,
-      temperature: formData.temperature ? parseFloat(formData.temperature) : null,
-      humidity: formData.humidity ? parseInt(formData.humidity) : null,
-      rainfall: formData.rainfall ? parseFloat(formData.rainfall) : null,
-      soilType: formData.soilType || null,
-      fertilizerType: formData.fertilizerType || null,
-      fertilizerAmount: formData.fertilizerAmount ? parseFloat(formData.fertilizerAmount) : null
-    };
-
-    const response = await fetch('http://localhost:8080/agriculture/', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(submitData)
-    });
-
-    // 处理响应
-    if (response.ok) {
-      const result = await response.json();
-      if (result.code === 0) {
-        showSuccessModal.value = true;
-        gsap.to('.header-icon', {
-          rotation: 360,
-          scale: 1.1,
-          duration: 0.8,
-          ease: "back.out(1.7)"
-        });
-      } else {
-        console.log(result);
-        alert('提交失败：' + (result.msg || '服务器返回错误'));
-      }
-    } else {
-      alert('HTTP错误：' + response.status + ' ' + response.statusText);
+  nextTick(() => {
+    if (logContainer.value) {
+      logContainer.value.scrollTop = 0;
     }
+  });
+};
+
+const clearLogs = () => {
+  logs.value = [];
+};
+
+const connect = async () => {
+  if (!roomId.value.trim()) {
+    addLog('请输入房间 ID', 'error');
+    return;
+  }
+
+  try {
+    addLog('正在连接 WebSocket...', 'info');
+    
+    socketClient.value = new MediasoupSocketClient('http://localhost:3000');
+    await socketClient.value.connect();
+    
+    addLog('WebSocket 连接成功', 'success');
+    
+    socketClient.value.onUserJoined((data) => {
+      addLog(`用户 ${data.peerId} 加入房间`, 'info');
+    });
+    
+    socketClient.value.onUserLeft((data) => {
+      addLog(`用户 ${data.peerId} 离开房间`, 'info');
+    });
+    
+    socketClient.value.onNewProducer((data) => {
+      addLog(`新 Producer: ${data.producerId} (${data.kind})`, 'info');
+    });
+    
+    socketClient.value.onProducerClosed((data) => {
+      addLog(`Producer 关闭: ${data.producerId}`, 'info');
+    });
+    
+    socketClient.value.joinRoom(roomId.value, peerId.value);
+    addLog(`加入房间: ${roomId.value}`, 'success');
+    
+    isConnected.value = true;
+    
+    await mediaManager.value.getLocalStream();
+    
+    if (localVideo.value) {
+      localVideo.value.srcObject = mediaManager.value.getVideoTrack() || null;
+    }
+    
+    addLog('媒体流获取成功', 'success');
+    addLog(`当前模式: ${currentMode.value === 'full' ? '完整模式（音频+视频）' : '仅音频模式'}`, 'info');
   } catch (error) {
-    console.error('提交错误:', error);
-    alert('网络连接失败，请确保后端服务在 localhost:8080 正常运行');
-  } finally {
-    isSubmitting.value = false;
+    addLog(`连接失败: ${error}`, 'error');
+    console.error('Connection error:', error);
   }
 };
 
-// 关闭成功弹窗
-const closeModal = () => {
-  showSuccessModal.value = false;
-  resetForm();
+const disconnect = () => {
+  if (socketClient.value) {
+    socketClient.value.leaveRoom(roomId.value, peerId.value);
+    socketClient.value.disconnect();
+    mediaManager.value.cleanup();
+    isConnected.value = false;
+    addLog('已断开连接', 'info');
+  }
 };
+
+const switchToAudioOnly = async () => {
+  if (!isConnected.value) {
+    addLog('请先连接房间', 'error');
+    return;
+  }
+  
+  try {
+    addLog('切换到仅音频模式...', 'info');
+    await mediaManager.value.switchToAudioOnly();
+    currentMode.value = 'audio';
+    
+    if (localVideo.value) {
+      localVideo.value.srcObject = null;
+    }
+    
+    addLog('已切换到仅音频模式', 'success');
+  } catch (error) {
+    addLog(`切换失败: ${error}`, 'error');
+  }
+};
+
+const switchToFull = async () => {
+  if (!isConnected.value) {
+    addLog('请先连接房间', 'error');
+    return;
+  }
+  
+  try {
+    addLog('切换到完整模式...', 'info');
+    await mediaManager.value.switchToFull();
+    currentMode.value = 'full';
+    
+    const stream = await mediaManager.value.getLocalStream();
+    
+    if (localVideo.value && mediaManager.value.getVideoTrack()) {
+      localVideo.value.srcObject = stream;
+    }
+    
+    addLog('已切换到完整模式（音频+视频）', 'success');
+  } catch (error) {
+    addLog(`切换失败: ${error}`, 'error');
+  }
+};
+
+const toggleVideo = async () => {
+  if (!isConnected.value) {
+    addLog('请先连接房间', 'error');
+    return;
+  }
+  
+  try {
+    if (mediaManager.value.hasVideo()) {
+      addLog('关闭视频...', 'info');
+      await mediaManager.value.switchToAudioOnly();
+      currentMode.value = 'audio';
+      
+      if (localVideo.value) {
+        localVideo.value.srcObject = null;
+      }
+      
+      addLog('视频已关闭', 'success');
+    } else {
+      addLog('开启视频...', 'info');
+      await mediaManager.value.switchToFull();
+      currentMode.value = 'full';
+      
+      const stream = await mediaManager.value.getLocalStream();
+      
+      if (localVideo.value && mediaManager.value.getVideoTrack()) {
+        localVideo.value.srcObject = stream;
+      }
+      
+      addLog('视频已开启', 'success');
+    }
+  } catch (error) {
+    addLog(`操作失败: ${error}`, 'error');
+  }
+};
+
+const toggleAudio = async () => {
+  if (!isConnected.value) {
+    addLog('请先连接房间', 'error');
+    return;
+  }
+  
+  try {
+    if (mediaManager.value.hasAudio()) {
+      addLog('关闭音频...', 'info');
+      mediaManager.value.updateConfig({ enableAudio: false });
+      addLog('音频已关闭', 'success');
+    } else {
+      addLog('开启音频...', 'info');
+      mediaManager.value.updateConfig({ enableAudio: true });
+      addLog('音频已开启', 'success');
+    }
+  } catch (error) {
+    addLog(`操作失败: ${error}`, 'error');
+  }
+};
+
+onMounted(() => {
+  addLog('页面已加载，请连接房间开始测试', 'info');
+});
+
+onUnmounted(() => {
+  disconnect();
+});
 </script>
 
 <style scoped>
-.agri-form-page {
+.mediasoup-test-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #94ffbf 0%, #ffffff 100%);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   padding: 20px;
 }
 
@@ -450,33 +406,13 @@ const closeModal = () => {
   backdrop-filter: blur(10px);
 }
 
-.header-icon-wrapper {
-  background: linear-gradient(135deg, #27AE60, #2ECC71);
-  border-radius: 50%;
-  padding: 15px;
-  animation: float 3s ease-in-out infinite;
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-}
-
 .header-icon {
-  filter: drop-shadow(0 4px 8px rgba(39, 174, 96, 0.3));
-}
-
-.icon-animation path {
-  animation: drawPath 2s ease-out forwards;
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
-}
-
-.icon-animation path:nth-child(2) { animation-delay: 0.3s; }
-.icon-animation path:nth-child(3) { animation-delay: 0.6s; }
-
-@keyframes drawPath {
-  to { stroke-dashoffset: 0; }
+  background: linear-gradient(135deg, #3B82F6, #2563EB);
+  border-radius: 50%;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .header-text {
@@ -484,257 +420,416 @@ const closeModal = () => {
 }
 
 .page-title {
-  font-size: 2.5rem;
+  font-size: 2rem;
   font-weight: 700;
-  background: linear-gradient(135deg, #27AE60, #3498DB);
+  background: linear-gradient(135deg, #3B82F6, #2563EB);
+  -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
   margin-bottom: 8px;
 }
 
 .page-subtitle {
-  font-size: 1.1rem;
-  color: #7F8C8D;
+  font-size: 1rem;
+  color: #64748B;
   font-weight: 400;
 }
 
 .main-content {
-  max-width: 1800px;
+  max-width: 1400px;
   margin: 0 auto;
-}
-
-.form-container {
-  background: rgba(255, 255, 255, 0.95);
-  border-radius: 20px;
-  padding: 40px;
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
-  backdrop-filter: blur(10px);
-}
-
-.form-block {
-  margin-bottom: 40px;
-  padding: 30px;
-  background: #FFF;
-  border-radius: 15px;
-  border-left: 5px solid;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
-  transition: all 0.3s ease;
-}
-
-.form-block:nth-child(1) { border-left-color: #27AE60; }
-.form-block:nth-child(2) { border-left-color: #3498DB; }
-.form-block:nth-child(3) { border-left-color: #E67E22; }
-
-.form-block:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
-}
-
-.block-header {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  margin-bottom: 25px;
-}
-
-.block-icon {
-  background: #F8F9FA;
-  border-radius: 10px;
-  padding: 10px;
-}
-
-.block-title {
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: #2C3E50;
-  margin: 0;
-}
-
-.form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 25px;
+  grid-template-columns: 350px 1fr 300px;
+  gap: 20px;
+}
+
+.control-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.panel-section {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.section-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #1E293B;
+  margin-bottom: 15px;
 }
 
 .input-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  margin-bottom: 15px;
 }
 
 .input-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: block;
   font-weight: 600;
-  color: #34495E;
+  color: #475569;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+}
+
+.form-input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 2px solid #E2E8F0;
+  border-radius: 8px;
   font-size: 0.95rem;
-}
-
-.label-icon {
-  color: #7F8C8D;
-}
-
-.form-input, .form-select {
-  padding: 12px 16px;
-  border: 2px solid #ECF0F1;
-  border-radius: 10px;
-  font-size: 1rem;
   transition: all 0.3s ease;
-  background: #FFF;
+  background: #F8FAFC;
 }
 
-.form-input:focus, .form-select:focus {
+.form-input:focus {
   outline: none;
-  border-color: #000000;
-  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
-  transform: translateY(-2px);
+  border-color: #3B82F6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
-.form-input:hover, .form-select:hover {
-  border-color: #BDC3C7;
+.form-input:disabled {
+  background: #F1F5F9;
+  cursor: not-allowed;
 }
 
-.action-panel {
+.button-group {
   display: flex;
-  justify-content: center;
-  gap: 20px;
-  margin-top: 40px;
-  padding-top: 30px;
-  border-top: 2px solid #ECF0F1;
+  gap: 10px;
+  margin-top: 10px;
 }
 
 .btn {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 15px 30px;
+  flex: 1;
+  padding: 10px 20px;
   border: none;
-  border-radius: 10px;
-  font-size: 1rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
-  min-width: 140px;
+  display: flex;
+  align-items: center;
   justify-content: center;
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #333333, #000000);
+  background: linear-gradient(135deg, #3B82F6, #2563EB);
   color: white;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
 }
 
 .btn-primary:hover:not(:disabled) {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
 }
 
 .btn-secondary {
-  background: #F8F9FA;
-  color: #6C757D;
-  border: 2px solid #DEE2E6;
+  background: #F1F5F9;
+  color: #475569;
+  border: 2px solid #E2E8F0;
 }
 
-.btn-secondary:hover {
-  background: #E9ECEF;
-  border-color: #ADB5BD;
+.btn-secondary:hover:not(:disabled) {
+  background: #E2E8F0;
 }
 
 .btn:disabled {
-  opacity: 0.6;
+  opacity: 0.5;
   cursor: not-allowed;
   transform: none !important;
 }
 
-.btn-icon {
-  flex-shrink: 0;
+.mode-selector {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
 }
 
-/* 成功弹窗样式 */
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
+.mode-btn {
+  flex: 1;
+  padding: 12px;
+  border: 2px solid #E2E8F0;
+  border-radius: 8px;
+  background: #F8FAFC;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.mode-btn.active {
+  background: linear-gradient(135deg, #3B82F6, #2563EB);
+  color: white;
+  border-color: #3B82F6;
+}
+
+.mode-btn:hover:not(.active) {
+  background: #E2E8F0;
+}
+
+.toggle-group {
+  display: flex;
+  gap: 10px;
+}
+
+.toggle-btn {
+  flex: 1;
+  padding: 10px;
+  border: 2px solid #E2E8F0;
+  border-radius: 8px;
+  background: #F8FAFC;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.toggle-btn:hover:not(:disabled) {
+  background: #E2E8F0;
+  transform: translateY(-1px);
+}
+
+.toggle-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.status-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.status-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  background: #F8FAFC;
+  border-radius: 8px;
+}
+
+.status-label {
+  font-size: 0.85rem;
+  color: #64748B;
+  font-weight: 500;
+}
+
+.status-value {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.status-value.connected {
+  color: #10B981;
+}
+
+.status-value.disconnected {
+  color: #EF4444;
+}
+
+.status-value.enabled {
+  color: #10B981;
+}
+
+.status-value.disabled {
+  color: #64748B;
+}
+
+.media-preview-section {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.preview-header h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #1E293B;
+  margin: 0;
+}
+
+.preview-status {
+  display: flex;
+  gap: 8px;
+}
+
+.audio-indicator, .video-indicator {
+  font-size: 1.2rem;
+}
+
+.video-container {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000000;
+  border-radius: 12px;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
-  backdrop-filter: blur(5px);
 }
 
-.success-modal {
-  background: white;
-  padding: 40px;
-  border-radius: 20px;
-  text-align: center;
-  max-width: 400px;
-  margin: 20px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-  animation: modalSlideIn 0.5s ease-out;
+.local-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-@keyframes modalSlideIn {
-  from {
-    opacity: 0;
-    transform: scale(0.7) translateY(-50px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
+.audio-only-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  color: #64748B;
 }
 
-.success-icon {
-  margin-bottom: 20px;
+.audio-wave {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
-.success-modal h3 {
-  color: #27AE60;
-  font-size: 1.5rem;
-  margin-bottom: 10px;
+.wave-bar {
+  width: 4px;
+  height: 30px;
+  background: linear-gradient(135deg, #3B82F6, #2563EB);
+  border-radius: 2px;
+  animation: wave 1s ease-in-out infinite;
 }
 
-.success-modal p {
-  color: #7F8C8D;
-  margin-bottom: 25px;
+.wave-bar:nth-child(1) { animation-delay: 0s; }
+.wave-bar:nth-child(2) { animation-delay: 0.1s; }
+.wave-bar:nth-child(3) { animation-delay: 0.2s; }
+.wave-bar:nth-child(4) { animation-delay: 0.3s; }
+.wave-bar:nth-child(5) { animation-delay: 0.4s; }
+
+@keyframes wave {
+  0%, 100% { height: 10px; }
+  50% { height: 30px; }
 }
 
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .agri-form-page {
-    padding: 10px;
-  }
-  
-  .header-content {
-    flex-direction: column;
-    text-align: center;
-    padding: 20px;
-  }
-  
-  .page-title {
-    font-size: 2rem;
-  }
-  
-  .form-container {
-    padding: 20px;
-  }
-  
-  .form-grid {
+.audio-only-placeholder p {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.log-section {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  max-height: 600px;
+  display: flex;
+  flex-direction: column;
+}
+
+.log-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.log-header h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #1E293B;
+  margin: 0;
+}
+
+.clear-btn {
+  padding: 6px 12px;
+  border: 2px solid #E2E8F0;
+  border-radius: 6px;
+  background: #F8FAFC;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.clear-btn:hover {
+  background: #E2E8F0;
+}
+
+.log-container {
+  flex: 1;
+  overflow-y: auto;
+  background: #F8FAFC;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.log-item {
+  display: flex;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.log-item.info {
+  background: #EFF6FF;
+  border-left: 3px solid #3B82F6;
+}
+
+.log-item.success {
+  background: #D1FAE5;
+  border-left: 3px solid #10B981;
+}
+
+.log-item.error {
+  background: #FEE2E2;
+  border-left: 3px solid #EF4444;
+}
+
+.log-time {
+  font-family: 'Courier New', monospace;
+  color: #64748B;
+  font-weight: 500;
+  min-width: 80px;
+}
+
+.log-message {
+  flex: 1;
+  color: #1E293B;
+}
+
+.log-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.log-container::-webkit-scrollbar-track {
+  background: #F1F5F9;
+  border-radius: 3px;
+}
+
+.log-container::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 3px;
+}
+
+.log-container::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+@media (max-width: 1200px) {
+  .main-content {
     grid-template-columns: 1fr;
-    gap: 20px;
-  }
-  
-  .action-panel {
-    flex-direction: column;
-    align-items: center;
-  }
-  
-  .btn {
-    width: 100%;
-    max-width: 280px;
   }
 }
 </style>

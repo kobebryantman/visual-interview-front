@@ -20,7 +20,6 @@ export function useVADRecorder(opts: VADRecorderOptions) {
   const { startStream, stop, isRecording, error } = useRecorder();
   const start = async () => {
     if (isRecording.value) return;
-
     // 1. 先启动 recorder，PCM 片段先缓存到这里
     await startStream(
       (chunk) => {

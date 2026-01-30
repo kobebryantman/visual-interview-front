@@ -24,7 +24,10 @@
           class="send-button"
           :class="{ 'is-loading': isSending }"
         >
-          <span v-if="!isSending">发</span>
+          <svg v-if="!isSending" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="send-icon">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
           <span v-else class="loading-text">发送中...</span>
         </el-button>
       </div>
@@ -218,12 +221,32 @@ const handleStreamResponse = async (response: any) => {
   });
   props.messageHistory.push(aiMessage.value);
   
+  let fullText = "";
+  let displayText = "";
+  let typingIndex = 0;
+  let isTyping = false;
+  
   const parser = new StreamParser((text) => {
-    console.log('StreamParser 更新:', text);
-    aiMessage.value.content = text;
+    fullText = text;
+    
+    if (!isTyping) {
+      isTyping = true;
+      typeText();
+    }
   });
   
-  let buffer = '';
+  const typeText = () => {
+    if (typingIndex < fullText.length) {
+      displayText = fullText.substring(0, typingIndex + 1);
+      aiMessage.value.content = displayText;
+      typingIndex++;
+      
+      const randomDelay = Math.random() * 15 + 10;
+      setTimeout(typeText, randomDelay);
+    } else {
+      isTyping = false;
+    }
+  };
   
   try {
     while (true) {
@@ -231,12 +254,8 @@ const handleStreamResponse = async (response: any) => {
       if (done) break;
       
       const chunk = decoder.decode(value, { stream: true });
-      buffer += chunk;
       
-      console.log('收到 chunk:', chunk);
-      console.log('当前 buffer:', buffer);
-      
-      parser.feed(buffer);
+      parser.feed(chunk);
     }
     
     parser.end();
@@ -379,7 +398,6 @@ const dealTextBuffer = (currentText: string, message: any): any => {
   flex-shrink: 0;
   height: 35px;
   width: 35px;
-  /* padding: 0 24px; */
   border-radius: 50px;
   font-size: 14px;
   font-weight: 600;
@@ -388,9 +406,19 @@ const dealTextBuffer = (currentText: string, message: any): any => {
   background: var(--primary);
   cursor: pointer;
   transition: background var(--fast), transform var(--fast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
 }
+
+.send-icon {
+  width: 18px;
+  height: 18px;
+}
+
 .send-button:hover:not(:disabled) {
-  background: #333333;
+  background: #8b8b8b;
   transform: translateY(-1px);
 }
 .send-button:active:not(:disabled) {

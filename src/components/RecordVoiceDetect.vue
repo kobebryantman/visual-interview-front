@@ -13,7 +13,6 @@ const audioWS = useAudioWS({
     props.onElseEvent?.()
   }
 });
-const isRecording = ref(false);
 const startRecord = () => audioWS.start();
 const stopRecord = () => audioWS.stop();
 const props = defineProps<{
@@ -30,12 +29,20 @@ defineExpose({
 
 <template>
   <div class="controls">
-    <button v-if="!isRecording" class="btn btn-start" @click="startRecord">音</button>
-    <button v-else class="btn btn-stop" @click="stopRecord">止</button>
-    <!-- <span class="status">
-      <span v-if="audioWS.isSpeaking.value">🎤 正在说话…</span>
-      <span v-else>😶 安静</span>
-    </span> -->
+    <button v-if="!audioWS.isRecording.value" class="btn btn-start" @click="startRecord">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+        <line x1="12" y1="19" x2="12" y2="23"></line>
+        <line x1="8" y1="23" x2="16" y2="23"></line>
+      </svg>
+    </button>
+    <button v-if="audioWS.isRecording.value" class="btn btn-stop" @click="stopRecord">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="6" y="4" width="4" height="16"></rect>
+        <rect x="14" y="4" width="4" height="16"></rect>
+      </svg>
+    </button>
   </div>
 </template>
 
@@ -72,20 +79,24 @@ defineExpose({
   font-weight: 600;
   cursor: pointer;
   transition: background var(--fast), color var(--fast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
 }
-.btn-start {
+
+.btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.btn {
   background: var(--primary);
   color: #fff;
 }
-.btn-start:hover {
+
+.btn:hover {
   background: #8b8b8b;
-}
-.btn-stop {
-  background: var(--line);
-  color: var(--text-sub);
-}
-.btn-stop:hover {
-  background: #cbd5e1;
 }
 
 /* ---------- 状态文字 ---------- */
