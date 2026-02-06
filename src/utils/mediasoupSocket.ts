@@ -1,71 +1,90 @@
 import { io, Socket } from 'socket.io-client';
+import { mediasoupService } from './mediasoupApi';
 
-interface MediasoupSocketEvents {
-  'user-joined': (data: { roomId: string; peerId: string }) => void;
-  'user-left': (data: { roomId: string; peerId: string }) => void;
-  'new-producer': (data: {
-    roomId: string;
-    peerId: string;
-    producerId: string;
-    kind: 'audio' | 'video';
-  }) => void;
-  'producer-closed': (data: {
-    roomId: string;
-    peerId: string;
-    producerId: string;
-  }) => void;
-  'new-consumer': (data: {
-    roomId: string;
-    peerId: string;
-    consumerId: string;
-    producerId: string;
-    kind: 'audio' | 'video';
-  }) => void;
-  'consumer-closed': (data: {
-    roomId: string;
-    peerId: string;
-    consumerId: string;
-  }) => void;
+interface ConnectionOptions {
+  roomId: string;
+  userId: number;
+  peerId: string;
+  verifyRoom?: boolean;
 }
 
 export class MediasoupSocketClient {
   private socket: Socket | null = null;
   private currentRoom: string | null = null;
   private currentPeerId: string | null = null;
+  private currentUserId: number | null = null;
+  private serverUrl: string;
 
-  constructor(private serverUrl: string = 'http://localhost:3000') {}
+  constructor(serverUrl: string = 'http://localhost:3000') {
+    this.serverUrl = serverUrl;
+  }
 
-  connect(): Promise<void> {
-    return new Promise((resolve, reject) => {
-      this.socket = io(this.serverUrl, {
-        transports: ['websocket'],
-        reconnection: true,
-        reconnectionAttempts: 5,
-        reconnectionDelay: 1000,
-      });
+  async connect(options?: ConnectionOptions): Promise<void> {
+    return new Promise(async (resolve, reject) => {
+      try {
+        if (options && options.verifyRoom !== false) {
+          // 使用新的 mediasoupService 进行房间验证
+          try {
+            const roomInfo = await mediasoupService.getRoomInfo(options.roomId);
+            console.log('Room info retrieved:', roomInfo);
+          } catch (error) {
+            console.warn('Failed to get room info, continuing without verification:', error);
+          }
+        }
 
-      this.socket.on('connect', () => {
-        console.log('Connected to Mediasoup WebSocket server');
-        resolve();
-      });
+        this.socket = io(this.serverUrl, {
+          transports: ['websocket'],
+          reconnection: true,
+          reconnectionAttempts: 5,
+          reconnectionDelay: 1000,
+        });
 
-      this.socket.on('disconnect', () => {
-        console.log('Disconnected from Mediasoup WebSocket server');
-      });
+        this.socket.on('connect', () => {
+          console.log('Connected to Mediasoup WebSocket server');
+          
+          if (options) {
+            this.currentRoom = options.roomId;
+            this.currentPeerId = options.peerId;
+            this.currentUserId = options.userId;
+            
+            // 先设置好监听器，再加入房间（确保能收到 room-info 事件）
+            // 注意：监听器应该在外部设置好，这里只是加入房间
+            this.joinRoom(options.roomId, options.peerId);
+          }
+          
+          resolve();
+        });
 
-      this.socket.on('connect_error', (error) => {
-        console.error('WebSocket connection error:', error);
+        this.socket.on('disconnect', () => {
+          console.log('Disconnected from Mediasoup WebSocket server');
+        });
+
+        this.socket.on('connect_error', (error) => {
+          console.error('WebSocket connection error:', error);
+          reject(error);
+        });
+      } catch (error) {
         reject(error);
-      });
+      }
     });
+  }
+
+  // 获取 socket 实例（用于外部设置监听器）
+  getSocket(): Socket | null {
+    return this.socket;
   }
 
   disconnect(): void {
     if (this.socket) {
+      if (this.currentRoom && this.currentPeerId) {
+        this.leaveRoom(this.currentRoom, this.currentPeerId);
+      }
+      
       this.socket.disconnect();
       this.socket = null;
       this.currentRoom = null;
       this.currentPeerId = null;
+      this.currentUserId = null;
     }
   }
 
@@ -73,9 +92,6 @@ export class MediasoupSocketClient {
     if (!this.socket) {
       throw new Error('Socket not connected. Call connect() first.');
     }
-
-    this.currentRoom = roomId;
-    this.currentPeerId = peerId;
 
     this.socket.emit('join-room', { roomId, peerId });
     console.log(`Joined room ${roomId} as peer ${peerId}`);
@@ -93,6 +109,89 @@ export class MediasoupSocketClient {
     this.currentPeerId = null;
   }
 
+  // ==================== Producer 事件 ====================
+
+  notifyProducerCreated(producerId: string, kind: 'audio' | 'video' | 'screen'): void {
+    if (!this.socket || !this.currentRoom || !this.currentPeerId) {
+      console.warn('Cannot notify producer created: not in room');
+      return;
+    }
+
+    this.socket.emit('producer-created', {
+      roomId: this.currentRoom,
+      peerId: this.currentPeerId,
+      producerId,
+      kind,
+    });
+  }
+
+  notifyProducerClosed(producerId: string): void {
+    if (!this.socket || !this.currentRoom || !this.currentPeerId) {
+      return;
+    }
+
+    this.socket.emit('producer-closed', {
+      roomId: this.currentRoom,
+      peerId: this.currentPeerId,
+      producerId,
+    });
+  }
+
+  // ==================== Consumer 事件 ====================
+
+  notifyConsumerCreated(consumerId: string, producerId: string, kind: 'audio' | 'video' | 'screen'): void {
+    if (!this.socket || !this.currentRoom || !this.currentPeerId) {
+      return;
+    }
+
+    this.socket.emit('consumer-created', {
+      roomId: this.currentRoom,
+      peerId: this.currentPeerId,
+      consumerId,
+      producerId,
+      kind,
+    });
+  }
+
+  notifyConsumerClosed(consumerId: string): void {
+    if (!this.socket || !this.currentRoom || !this.currentPeerId) {
+      return;
+    }
+
+    this.socket.emit('consumer-closed', {
+      roomId: this.currentRoom,
+      peerId: this.currentPeerId,
+      consumerId,
+    });
+  }
+
+  // ==================== 屏幕共享事件 ====================
+
+  notifyScreenShareStarted(producerId: string): void {
+    if (!this.socket || !this.currentRoom || !this.currentPeerId) {
+      return;
+    }
+
+    this.socket.emit('screen-share-started', {
+      roomId: this.currentRoom,
+      peerId: this.currentPeerId,
+      producerId,
+    });
+  }
+
+  notifyScreenShareStopped(): void {
+    if (!this.socket || !this.currentRoom || !this.currentPeerId) {
+      return;
+    }
+
+    this.socket.emit('screen-share-stopped', {
+      roomId: this.currentRoom,
+      peerId: this.currentPeerId,
+    });
+  }
+
+  // ==================== 事件监听 ====================
+
   onUserJoined(callback: (data: { roomId: string; peerId: string }) => void): void {
     this.socket?.on('user-joined', callback);
   }
@@ -106,7 +205,7 @@ export class MediasoupSocketClient {
       roomId: string;
       peerId: string;
       producerId: string;
-      kind: 'audio' | 'video';
+      kind: 'audio' | 'video' | 'screen';
     }) => void,
   ): void {
     this.socket?.on('new-producer', callback);
@@ -124,7 +223,7 @@ export class MediasoupSocketClient {
       peerId: string;
       consumerId: string;
       producerId: string;
-      kind: 'audio' | 'video';
+      kind: 'audio' | 'video' | 'screen';
     }) => void,
   ): void {
     this.socket?.on('new-consumer', callback);
@@ -136,9 +235,40 @@ export class MediasoupSocketClient {
     this.socket?.on('consumer-closed', callback);
   }
 
+  // 屏幕共享事件监听
+  onScreenShareStarted(
+    callback: (data: { roomId: string; peerId: string; producerId: string }) => void
+  ): void {
+    this.socket?.on('screen-share-started', callback);
+  }
+
+  onScreenShareStopped(
+    callback: (data: { roomId: string; peerId: string }) => void
+  ): void {
+    this.socket?.on('screen-share-stopped', callback);
+  }
+
   off(event: string): void {
     this.socket?.off(event);
   }
+
+  // ==================== 日志事件 ====================
+
+  onServerLog(callback: (data: { message: string; type: 'info' | 'success' | 'error' | 'warn'; time: string }) => void): void {
+    this.socket?.on('server-log', callback);
+  }
+
+  // ==================== 房间信息事件 ====================
+
+  onRoomInfo(callback: (data: { 
+    roomId: string; 
+    peers: string[]; 
+    producers: Array<{ producerId: string; kind: 'audio' | 'video' | 'screen'; peerId: string }>;
+  }) => void): void {
+    this.socket?.on('room-info', callback);
+  }
+
+  // ==================== 状态查询 ====================
 
   isConnected(): boolean {
     return this.socket?.connected ?? false;
@@ -150,6 +280,10 @@ export class MediasoupSocketClient {
 
   getCurrentPeerId(): string | null {
     return this.currentPeerId;
+  }
+
+  getCurrentUserId(): number | null {
+    return this.currentUserId;
   }
 }
 

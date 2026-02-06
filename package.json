@@ -24,6 +24,7 @@
     "gasp": "^0.0.2",
     "gsap": "^3.13.0",
     "jsonc-parser": "^3.3.1",
+    "mediasoup-client": "^3.18.6",
     "pinia": "^3.0.3",
     "pinia-plugin-persistedstate": "^4.7.1",
     "socket.io-client": "^4.8.3",

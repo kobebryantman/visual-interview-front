@@ -56,9 +56,9 @@ const router = useRouter();
 const userStore = useUserStore()
 
 const navItems: Map<string, string> = new Map<string, string>([
-  ['首页', 'layout'],         
-  ['核心产品', 'ai-interview/mock'],     
-  ['解决方案', 'solutions'], 
+  ['模拟面试', 'layout'],         
+  ['面试会议', 'interview/dashboard'],     
+  ['社区交流', 'solutions'], 
   ['关于', 'about'],        
   ['联系', 'contact'],      
 ])
@@ -186,7 +186,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  margin-left: 40px;
+  margin-right: 50px;
 }
 
 .action-btn {

@@ -98,7 +98,7 @@ async function handleSubmit() {
     if (userData.data.role === 'admin') {
       router.push("/admin/dashboard");
     } else {
-      router.push("/layout");
+      router.push("/");
     }
   } catch (error) {
     console.error("登录失败:", error);

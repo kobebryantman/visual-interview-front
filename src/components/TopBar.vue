@@ -4,7 +4,7 @@
     
     <div class="top-bar-content">
       <div class="top-bar-left">
-        <div class="logo-section">
+        <div class="logo-section" @click="goToHome">
           <div class="logo-icon">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
@@ -77,6 +77,10 @@ const getRoleLabel = (role?: string) => {
 
 const goToProfile = () => {
   router.push('/profile');
+};
+
+const goToHome = () => {
+  router.push('/');
 };
 </script>
 

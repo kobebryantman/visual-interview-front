@@ -32,6 +32,13 @@ import {
   SolveQuestionView,
   RecordDetailView
 } from "@/views/index";
+
+// 面试系统视图
+import InterviewLayout from "@/views/interview/InterviewLayout.vue";
+import InterviewDashboard from "@/views/interview/Dashboard.vue";
+import InterviewRoom from "@/views/interview/InterviewRoom.vue";
+import RoomManagerPage from "@/views/interview/RoomManagerPage.vue";
+import ScheduleInterview from "@/views/interview/ScheduleInterview.vue";
 import { ResumeVue, ResumeModuleVue } from "@/components/Resume/ResumeGenerater/index";
 import { ControlResume } from "@/components/index";
 import  ResumeModule7Vue  from "@/components/Resume/ResumeGenerater/Resume.vue";
@@ -100,7 +107,18 @@ const router = createRouter({
         { path: "/admin/resume-templates", component: ResumeTemplateManagementView },
       ],
     },
-    
+    // 面试系统路由
+    {
+      path: "/interview",
+      component: InterviewLayout,
+      redirect: "/interview/room-manager",
+      children: [
+        { path: "room-manager", component: RoomManagerPage },
+        { path: "dashboard", component: InterviewDashboard },
+        { path: "schedule", component: ScheduleInterview },
+        { path: "room/:id", component: InterviewRoom },
+      ],
+    },
   ],
 });
 

@@ -37,16 +37,30 @@
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick } from "vue"
+import { ref, nextTick, defineProps } from "vue"
 import { useRouter, useRoute } from "vue-router"
 import gsap from "gsap"
+
+const props = defineProps<{
+  menuItems?: Array<{
+    id: number
+    label: string
+    path: string
+    children?: Array<{
+      id: number
+      label: string
+      path: string
+    }>
+  }>
+}>()
 
 const router = useRouter()
 const route = useRoute()
 
 const openSubMenus = ref<number[]>([])
 
-const menuItems = [
+// 默认菜单数据
+const defaultMenuItems = [
   { id: 1, label: "首页", path: "/dashboard" },
   {
     id: 2,
@@ -81,6 +95,9 @@ const menuItems = [
   { id: 5, label: "面试记录", path: "/Record" },
   { id: 6, label: "个人中心", path: "/personal-info" },
 ]
+
+// 使用传入的菜单数据或默认数据
+const menuItems = props.menuItems || defaultMenuItems
 
 const navigate = (path: string) => router.push(path)
 const isActive = (path: string) => route.path.startsWith(path)

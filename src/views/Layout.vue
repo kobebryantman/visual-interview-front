@@ -31,15 +31,16 @@ import TopBarVue from '@/components/TopBar.vue'
   overflow: hidden;
 }
 .side-bar{
-  border: 1px solid black;
-  overflow-y: hidden;
-  overflow-x: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   width: 200px;
+  background: white;
+  border-right: 1px solid #e4e4e7;
 }
 .main-content{
   flex: 1;
-  border: 1px solid black;
-  padding: 15px;
-  overflow: hidden;
+  padding: 24px 32px;
+  overflow: auto;
+  background: #fafafa;
 }
 </style>
