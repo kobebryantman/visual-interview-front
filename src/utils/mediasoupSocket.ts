@@ -230,7 +230,7 @@ export class MediasoupSocketClient {
   }
 
   onConsumerClosed(
-    callback: (data: { roomId: string; peerId: string; consumerId: string }) => void,
+    callback: (data: { roomId: string; peerId: string; consumerId: string; producerId: string }) => void,
   ): void {
     this.socket?.on('consumer-closed', callback);
   }

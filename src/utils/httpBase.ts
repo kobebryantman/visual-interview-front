@@ -53,19 +53,19 @@ export default class HttpClient {
   }
 
   // 封装 get/post...
-  get(url: string, config?: AxiosRequestConfig) {
-    return this.instance.get(url, config);
+  get<T = any>(url: string, config?: AxiosRequestConfig) {
+    return this.instance.get<T>(url, config);
   }
 
-  post(url: string, data?: any, config?: AxiosRequestConfig) {
-    return this.instance.post(url, data, config);
+  post<T = any>(url: string, data?: any, config?: AxiosRequestConfig) {
+    return this.instance.post<T>(url, data, config);
   }
 
-  put(url: string, data?: any, config?: AxiosRequestConfig) {
-    return this.instance.put(url, data, config);
+  put<T = any>(url: string, data?: any, config?: AxiosRequestConfig) {
+    return this.instance.put<T>(url, data, config);
   }
 
-  delete(url: string, config?: AxiosRequestConfig) {
-    return this.instance.delete(url, config);
+  delete<T = any>(url: string, config?: AxiosRequestConfig) {
+    return this.instance.delete<T>(url, config);
   }
 }

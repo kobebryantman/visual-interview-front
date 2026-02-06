@@ -14,7 +14,7 @@
         <!-- 头像 -->
         <div class="participant-avatar">
           <img 
-            :src="userStore.user?.avatar_url || '/default-avatar.png'" 
+            :src="participant.avatar_url || '/default-avatar.png'" 
             alt="avatar" 
             class="user-avatar"
           />
@@ -32,9 +32,9 @@
             </span>
           </div>
           
-          <!-- 加入时间 -->
-          <div class="participant-joined">
-            加入于 {{ formatTime(participant.joined_at) }}
+          <!-- 状态 -->
+          <div class="participant-status-text" :class="{ online: participant.is_online }">
+            {{ participant.is_online ? '在线' : '离线' }}
           </div>
         </div>
         
@@ -285,9 +285,13 @@ const getStatusText = (status: string): string => {
   color: #2e7d32;
 }
 
-.participant-joined {
-  font-size: 11px;
-  color: #868e96;
+.participant-status-text {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.participant-status-text.online {
+  color: #22c55e;
 }
 
 .participant-status {

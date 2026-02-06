@@ -166,7 +166,7 @@ watch(
 .event-log {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  height: 50%;
   background: #f8f9fa;
   border-radius: 8px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
