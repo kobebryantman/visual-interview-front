@@ -12,7 +12,7 @@ export type ScreenShareType = 'screen' | 'window';
 
 // 面试记录接口
 export interface InterviewRecord {
-  id?: number;
+  id?: string;
   candidateName: string;
   candidateAvatar?: string;
   interviewerName: string;
@@ -29,7 +29,41 @@ export interface InterviewRecord {
     technical?: number;
     communication?: number;
     logic?: number;
+    culture?: number;
+    potential?: number;
   };
+}
+
+// 面试评估表单接口
+export interface ReviewForm {
+  score: number;
+  dimensions: {
+    technical: number;
+    communication: number;
+    logic: number;
+    culture: number;
+    potential: number;
+  };
+  summary: string;
+  detailedReview: string;
+  tags: string[];
+  recommendation: string;
+}
+
+// 会议接口
+export interface Meeting {
+  id?: number;
+  roomId?: string;
+  title: string;
+  description?: string;
+  startTime: string;
+  duration: number;
+  allowScreenShare: boolean;
+  enableAI: boolean;
+  allowRecord: boolean;
+  position?: string;
+  candidateName?: string;
+  candidateEmail?: string;
 }
 
 // 参与者信息接口

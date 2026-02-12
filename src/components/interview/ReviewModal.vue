@@ -169,7 +169,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import type { InterviewRecord, ReviewForm } from '../types';
+import type { InterviewRecord, ReviewForm } from './types';
 
 const props = defineProps<{
   record?: InterviewRecord | null;

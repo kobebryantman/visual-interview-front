@@ -77,7 +77,6 @@ export const mediasoupService = {
    */
   async createProducer(transportId: string, rtpParameters: any, kind: 'audio' | 'video' | 'screen', roomId: string, peerId: string) {
     try {
-      console.log('🔍 [DEBUG] Calling backend createProducer API:', { transportId, kind, roomId, peerId });
       const response = await mediasoupApi.post("/create-producer", {
         transportId,
         rtpParameters,
@@ -85,22 +84,14 @@ export const mediasoupService = {
         roomId,
         peerId,
       });
-      console.log('🔍 [DEBUG] Backend createProducer response:', response);
-      console.log('🔍 [DEBUG] Response status:', response.status);
-      console.log('🔍 [DEBUG] Response data:', response.data);
-      console.log('🔍 [DEBUG] Response data.success:', response.data.success);
-      console.log('🔍 [DEBUG] Response data.data:', response.data.data);
-      console.log('🔍 [DEBUG] Response data.data.id:', response.data.data?.id);
       
       if (!response.data.success) {
-        console.error('❌ [DEBUG] Backend returned error:', response.data.error);
         throw new Error(response.data.error || 'Failed to create producer');
       }
       
       return response.data.data;
     } catch (error) {
       console.error("Failed to create producer:", error);
-      console.error("🔍 [DEBUG] Error details:", error);
       throw error;
     }
   },

@@ -209,11 +209,9 @@ const identifyCurrentUserFromRoom = () => {
   if (myParticipant) {
     currentUserId.value = myParticipant.user_id;
     currentUsername.value = myParticipant.username || '我';
-    console.log('🔍 [DEBUG] Current user identified from room:', myParticipant.username, 'user_id:', myParticipant.user_id);
     return myParticipant.user_id;
   }
   
-  console.warn('🔍 [DEBUG] Could not identify current user by role:', currentRoom.value.my_role);
   return 0;
 };
 
@@ -228,7 +226,6 @@ const updateParticipantPeerId = (peerId: string) => {
   
   if (myParticipant) {
     myParticipant.peer_id = peerId;
-    console.log('🔍 [DEBUG] Updated peer_id for current user:', myParticipant.username, 'peer_id:', peerId);
     
     // 过滤掉自己，保留其他参与者
     participants.value = currentRoom.value.participants.filter(
@@ -392,9 +389,6 @@ const startScreenShare = async (_type: 'screen' | 'window') => {
     addLog("正在开始屏幕共享...", "info");
     const screenProducer = await mediaService.startScreenShare();
     
-    console.log('🔍 [DEBUG] startScreenShare returned:', screenProducer);
-    console.log('🔍 [DEBUG] screenProducer.id:', screenProducer?.id);
-    
     // 检查 producer 是否成功创建
     if (!screenProducer) {
       throw new Error('Screen share producer creation failed');
@@ -414,11 +408,8 @@ const startScreenShare = async (_type: 'screen' | 'window') => {
     // 通知后端开始屏幕共享（使用实际的 producer ID）
     if (currentRoom.value && socketClient.value) {
       const producerId = mediaService.getScreenProducerId();
-      console.log('🔍 [DEBUG] Sending screen-share-started with producerId:', producerId);
       if (producerId) {
         socketClient.value.notifyScreenShareStarted(producerId);
-      } else {
-        console.error('❌ [DEBUG] Producer ID is null, cannot notify screen share started');
       }
     }
   } catch (error) {
@@ -469,8 +460,6 @@ const stopWatchingScreen = () => {
 // 设置 Socket 监听器
 const setupSocketListeners = (myPeerId: string) => {
   if (!socketClient.value) return;
-  
-  console.log('🔍 [DEBUG] Setting up socket listeners, my peerId:', myPeerId);
 
   // 用户加入
   socketClient.value.onUserJoined((data) => {
@@ -489,11 +478,7 @@ const setupSocketListeners = (myPeerId: string) => {
 
   // 监听房间信息（加入时获取已存在的 producers）
   socketClient.value.onRoomInfo(async (data) => {
-    console.log('🔍 [DEBUG] Room info received via socket:', data);
-    console.log('🔍 [DEBUG] Existing producers:', data.producers);
-    
     if (!data.producers || data.producers.length === 0) {
-      console.log('🔍 [DEBUG] No existing producers in room');
       return;
     }
 
@@ -503,22 +488,18 @@ const setupSocketListeners = (myPeerId: string) => {
     for (const producer of data.producers) {
       // 跳过自己创建的 producer
       if (producer.peerId === myPeerId) {
-        console.log('🔍 [DEBUG] Skipping own producer:', producer.producerId);
         continue;
       }
 
       try {
         if (!currentRoom.value) continue;
 
-        console.log('🔍 [DEBUG] Creating consumer for existing producer:', producer);
         const remoteStreamData = await mediaService.createConsumer(
           producer.producerId,
           producer.kind,
           currentRoom.value.room_id,
           myPeerId
         );
-
-        console.log('🔍 [DEBUG] Consumer created for existing producer:', remoteStreamData);
 
         // 根据类型更新对应的流状态
         if (remoteStreamData) {
@@ -533,7 +514,6 @@ const setupSocketListeners = (myPeerId: string) => {
           }
         }
       } catch (error) {
-        console.error('❌ [DEBUG] Failed to create consumer for existing producer:', error);
         addLog(`接收已有媒体流失败: ${(error as Error).message || error}`, 'error');
       }
     }
@@ -542,12 +522,9 @@ const setupSocketListeners = (myPeerId: string) => {
   // 监听新的producer
   socketClient.value.onNewProducer(async (data) => {
     addLog(`用户 ${data.peerId} 开始发送 ${data.kind} 流`, "info");
-    console.log('🔍 [DEBUG] onNewProducer received:', data);
-    console.log('🔍 [DEBUG] remoteStreams exists:', !!remoteStreams.value);
     
     // 为自己创建的 producer 不处理（避免重复）
     if (data.peerId === myPeerId) {
-      console.log('🔍 [DEBUG] Ignoring own producer');
       return;
     }
     
@@ -555,15 +532,12 @@ const setupSocketListeners = (myPeerId: string) => {
       if (!currentRoom.value) throw new Error('Room information not available');
       
       // 创建消费者并获取远程流
-      console.log('🔍 [DEBUG] Creating consumer for new producer:', data.producerId, 'kind:', data.kind);
       const remoteStreamData = await mediaService.createConsumer(
         data.producerId,
         data.kind,
         currentRoom.value.room_id,
         myPeerId
       );
-      
-      console.log('🔍 [DEBUG] Consumer created successfully, stream:', remoteStreamData);
       
       // 根据类型更新对应的流状态
       if (remoteStreamData) {
@@ -625,37 +599,25 @@ const setupSocketListeners = (myPeerId: string) => {
         currentRoom.value.room_id,
         myPeerId
       );
-      console.log('🔍 [DEBUG] Remote screen share stream created:', screenShareStreamData);
-      console.log('🔍 [DEBUG] Remote screen share stream tracks:', screenShareStreamData?.getTracks());
       
       // 检查视频轨道的状态
       if (screenShareStreamData) {
         const tracks = screenShareStreamData.getTracks();
         tracks.forEach((track, index) => {
-          console.log(`🔍 [DEBUG] Track ${index}:`, {
-            kind: track.kind,
-            id: track.id,
-            enabled: track.enabled,
-            muted: track.muted,
-            readyState: track.readyState,
-            label: track.label
-          });
-          
           // 监听轨道事件
           track.addEventListener('ended', () => {
-            console.log(`🔍 [DEBUG] Track ${index} ended`);
+            addLog(`屏幕共享轨道 ${index} 已结束`, 'info');
           });
           track.addEventListener('mute', () => {
-            console.log(`🔍 [DEBUG] Track ${index} muted`);
+            addLog(`屏幕共享轨道 ${index} 已静音`, 'info');
           });
           track.addEventListener('unmute', () => {
-            console.log(`🔍 [DEBUG] Track ${index} unmuted`);
+            addLog(`屏幕共享轨道 ${index} 已取消静音`, 'info');
           });
         });
         
         // 更新远程屏幕共享流状态
         remoteScreenShareStream.value = screenShareStreamData;
-        console.log('🔍 [DEBUG] remoteScreenShareStream.value updated');
       }
     } catch (error) {
       addLog(`创建屏幕共享消费者失败: ${(error as Error).message || error}`, "error");

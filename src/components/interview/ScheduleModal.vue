@@ -182,7 +182,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
-import type { Meeting } from '../types';
+import type { Meeting } from './types';
 
 const props = defineProps<{
   editingMeeting?: Meeting | null;
@@ -229,8 +229,8 @@ const isValid = computed(() => {
 onMounted(() => {
   if (props.editingMeeting) {
     const m = props.editingMeeting;
-    form.value.position = m.position;
-    form.value.candidateName = m.candidateName;
+    form.value.position = m.position || '';
+    form.value.candidateName = m.candidateName || '';
     form.value.candidateEmail = m.candidateEmail || '';
     form.value.title = m.title || '';
     form.value.description = m.description || '';
@@ -240,12 +240,14 @@ onMounted(() => {
     form.value.allowRecord = m.allowRecord;
     
     const startTime = new Date(m.startTime);
-    form.value.date = startTime.toISOString().split('T')[0];
+    const dateStr = startTime.toISOString().split('T')[0];
+    form.value.date = dateStr || '';
     form.value.time = startTime.toTimeString().slice(0, 5);
   } else {
     // 设置默认日期为今天
     const today = new Date();
-    form.value.date = today.toISOString().split('T')[0];
+    const todayStr = today.toISOString().split('T')[0];
+    form.value.date = todayStr || '';
     form.value.time = '10:00';
   }
 });

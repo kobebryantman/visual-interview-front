@@ -1,5 +1,4 @@
 <template>
-    
   <div class="aqi-radar-chart">
     <div ref="chartRef" class="chart-container"></div>
   </div>

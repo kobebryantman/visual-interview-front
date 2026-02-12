@@ -151,7 +151,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import type { InterviewRecord, ParticipantRole } from '../types';
+import type { InterviewRecord, ParticipantRole } from './types';
 
 const props = defineProps<{
   record: InterviewRecord;

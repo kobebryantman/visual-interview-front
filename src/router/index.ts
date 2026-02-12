@@ -30,7 +30,8 @@ import {
   EditQuestionView,
   InterviewDetailView,
   SolveQuestionView,
-  RecordDetailView
+  RecordDetailView,
+  DifyChatView
 } from "@/views/index";
 
 // 面试系统视图
@@ -92,6 +93,7 @@ const router = createRouter({
         { path: "/ai-interview/deepmock", component: DeepInterviewView },
         { path: "/record", component: RecordView },
         { path: "/record/:id", component: InterviewDetailView },
+        { path: "/dify-chat", component: DifyChatView },
       ],
     },
     {

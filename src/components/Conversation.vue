@@ -1,5 +1,5 @@
 <template>
-  <div class="conversation-container">
+  <div class="conversation-container" ref="conversationContainer">
     <div 
       v-for="(message, index) in messages" 
       :key="index" 
@@ -19,8 +19,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { ref, nextTick, watchEffect } from 'vue';
+import { computed, ref, nextTick, watch } from 'vue';
 import { useUserStore } from '@/stores/api';
 
 const userStore = useUserStore();
@@ -72,12 +71,9 @@ const scrollToBottom = () => {
   });
 };
 
-watchEffect(() => {
-  if (props.messages.length > 0) {
-    scrollToBottom();
-  }
-});
-
+watch(() => props.messages, () => {
+  scrollToBottom();
+}, { deep: true, immediate: true });
 </script>
 
 <style scoped>
@@ -91,6 +87,7 @@ watchEffect(() => {
   overflow-y: scroll;
   box-sizing: border-box;
   background-color: #ffffff;
+  scroll-behavior: smooth;
 }
 
 .message {

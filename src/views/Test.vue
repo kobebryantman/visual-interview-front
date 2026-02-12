@@ -467,13 +467,13 @@ const refreshParticipants = async () => {
     const response = await api.get(`/room/${currentRoom.value.room_id}`);
     if (response.data.success && response.data.data) {
       participants.value = response.data.data.participants.filter(
-        p => p.user_id !== getCurrentUserId()
+        (p: RoomParticipantInfo) => p.user_id !== getCurrentUserId()
       );
       
       // 检查屏幕共享状态
       if (response.data.data.is_screen_sharing) {
         const sharer = response.data.data.participants.find(
-          p => p.user_id === response.data.data?.screen_sharer_id
+          (p: RoomParticipantInfo) => p.user_id === response.data.data?.screen_sharer_id
         );
         if (sharer && sharer.user_id !== getCurrentUserId()) {
           isScreenSharingRemote.value = true;

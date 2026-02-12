@@ -325,7 +325,15 @@ export class MediaService {
             frameRate: { ideal: 30 }
           }
         });
-        videoTrack = stream.getVideoTracks()[0];
+        const videoTracks = stream.getVideoTracks();
+        if (!videoTracks || videoTracks.length === 0) {
+          throw new Error('No video tracks found in stream');
+        }
+        const track = videoTracks[0];
+        if (!track) {
+          throw new Error('Video track is undefined');
+        }
+        videoTrack = track;
         this.videoStream = stream;
         console.log('✅ Camera video track obtained');
       } catch (cameraError) {
@@ -377,7 +385,14 @@ export class MediaService {
 
     // 从 canvas 获取视频流
     const stream = canvas.captureStream(1); // 1 fps 足够用于黑屏
-    const track = stream.getVideoTracks()[0];
+    const tracks = stream.getVideoTracks();
+    if (!tracks || tracks.length === 0) {
+      throw new Error('Failed to create black screen track');
+    }
+    const track = tracks[0];
+    if (!track) {
+      throw new Error('Black screen track is undefined');
+    }
     
     // 每秒重绘一次（保持流活跃）
     const intervalId = setInterval(() => {

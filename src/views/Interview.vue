@@ -7,13 +7,21 @@
         <div class="conversation-container">
           <div class="panel-title">对话历史</div>
           <div class="conversation-wrapper">
-            <ConversationVue :messages="messages" class="conversation-placeholder" />
+            <DifyConversationVue :messages="messages" class="conversation-placeholder" />
           </div>
         </div>
         
         <!-- 输入区域 -->
         <div class="input-container">
-          <ChatBoxVue :messageHistory="messages" />
+          <!-- <DifyChatBoxVue 
+          :messageHistory="messages" 
+          :apiKeyId= 1
+          /> -->
+          <DifyChatBoxWithVoiceVue 
+          :messageHistory="messages" 
+          :apiKeyId= 1
+          :enableVoice="true"
+          />
         </div>
       </div>
       
@@ -42,7 +50,10 @@
 </template>
 <script lang="ts" setup>
 import { ref, watch } from "vue";
+import DifyChatBoxVue from "@/components/DifyChatBox.vue";
+import  DifyConversationVue  from "@/components/DifyConversation.vue";
 import { ChatBoxVue } from "@/components";
+import DifyChatBoxWithVoiceVue from "@/components/DifyChatBoxWithVoice.vue";
 import { ConversationVue } from "@/components";
 import type { Message } from "@/components/Conversation.vue";
 import GetCaremaVue from "@/components/GetCarema.vue";

@@ -52,7 +52,7 @@
                   <img 
                     v-if="user.avatar_url" 
                     :src="user.avatar_url" 
-                    :alt="user.username"
+                    :alt="user.username || '用户'"
                   />
                   <div v-else class="avatar-placeholder">
                     {{ user.username?.charAt(0) || 'U' }}
@@ -117,7 +117,7 @@
                 <img 
                   v-if="selectedUser?.avatar_url" 
                   :src="selectedUser.avatar_url" 
-                  :alt="selectedUser.username"
+                  :alt="selectedUser.username || '用户'"
                 />
                 <div v-else class="avatar-placeholder-large">
                   {{ selectedUser?.username?.charAt(0) || 'U' }}
@@ -128,7 +128,7 @@
                 <p class="user-email">{{ selectedUser?.email }}</p>
                 <div class="user-meta">
                   <span class="meta-item">{{ selectedUser?.full_name || '-' }}</span>
-                  <span class="meta-item">{{ formatDate(selectedUser?.created_at) }}</span>
+                  <span class="meta-item">{{ formatDate(selectedUser?.created_at || '') }}</span>
                 </div>
               </div>
             </div>
@@ -201,7 +201,7 @@
                 <img 
                   v-if="selectedUser?.avatar_url" 
                   :src="selectedUser.avatar_url" 
-                  :alt="selectedUser.username"
+                  :alt="selectedUser.username || '用户'"
                 />
                 <div v-else class="avatar-placeholder-small">
                   {{ selectedUser?.username?.charAt(0) || 'U' }}
@@ -463,10 +463,20 @@ const resetPassword = () => {
 const saveUserChanges = () => {
   if (selectedUser.value) {
     const index = users.value.findIndex(user => user.id === selectedUser.value?.id);
-    if (index !== -1) {
+    if (index !== -1 && users.value[index]) {
       users.value[index] = {
-        ...users.value[index],
-        ...editForm.value
+        id: users.value[index].id,
+        email: editForm.value.email,
+        username: editForm.value.username,
+        full_name: editForm.value.full_name,
+        avatar_url: editForm.value.avatar_url,
+        bio: editForm.value.bio,
+        role: editForm.value.role,
+        is_verified: editForm.value.is_verified,
+        is_banned: editForm.value.is_banned,
+        is_blocked: editForm.value.is_blocked,
+        created_at: users.value[index].created_at,
+        updated_at: users.value[index].updated_at
       };
     }
     closeUserEdit();

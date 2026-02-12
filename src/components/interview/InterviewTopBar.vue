@@ -105,12 +105,6 @@ const goToProfile = () => {
 const goToHome = () => {
   router.push('/');
 };
-
-const quickStartMeeting = () => {
-  // 生成临时房间号
-  const tempRoomId = Math.random().toString(36).substring(2, 11).toUpperCase();
-  router.push(`/interview/room/${tempRoomId}?mode=quick`);
-};
 </script>
 
 <style scoped>

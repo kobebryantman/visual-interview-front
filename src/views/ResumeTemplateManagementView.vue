@@ -169,9 +169,17 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue"
 
+interface Template {
+  id: number
+  name: string
+  url: string
+  code: string
+  createdAt: string
+}
+
 // 状态
 const showUploadDialog = ref(false)
-const editingTemplate = ref(null)
+const editingTemplate = ref<Template | null>(null)
 const currentPage = ref(1)
 const pageSize = ref(6)
 const total = ref(0)
@@ -189,7 +197,7 @@ const form = ref({
 })
 
 // 模拟模板数据
-const templates = ref([
+const templates = ref<Template[]>([
   {
     id: 1,
     name: '现代简约简历模板',
@@ -243,13 +251,13 @@ const closeUploadDialog = () => {
 }
 
 // 查看模板
-const viewTemplate = (template) => {
+const viewTemplate = (template: Template) => {
   console.log('查看模板:', template)
   // 这里可以实现查看模板详情的逻辑
 }
 
 // 编辑模板
-const editTemplate = (template) => {
+const editTemplate = (template: Template) => {
   editingTemplate.value = template
   form.value = {
     name: template.name,
@@ -260,7 +268,7 @@ const editTemplate = (template) => {
 }
 
 // 删除模板
-const deleteTemplate = (id) => {
+const deleteTemplate = (id: number) => {
   if (confirm('确定要删除这个模板吗？')) {
     templates.value = templates.value.filter(t => t.id !== id)
     total.value = templates.value.length
@@ -272,20 +280,25 @@ const deleteTemplate = (id) => {
 const submitTemplate = () => {
   if (editingTemplate.value) {
     // 更新模板
-    const index = templates.value.findIndex(t => t.id === editingTemplate.value.id)
-    if (index !== -1) {
+    const index = templates.value.findIndex(t => t.id === editingTemplate.value!.id)
+    if (index !== -1 && templates.value[index]) {
       templates.value[index] = {
-        ...templates.value[index],
-        ...form.value
+        id: templates.value[index].id,
+        name: form.value.name,
+        url: form.value.url,
+        code: form.value.code,
+        createdAt: templates.value[index].createdAt
       }
       console.log('更新模板:', form.value)
     }
   } else {
     // 新增模板
-    const newTemplate = {
+    const newTemplate: Template = {
       id: templates.value.length + 1,
-      ...form.value,
-      createdAt: new Date().toISOString().split('T')[0]
+      name: form.value.name,
+      url: form.value.url,
+      code: form.value.code,
+      createdAt: new Date().toISOString().split('T')[0] || ''
     }
     templates.value.push(newTemplate)
     total.value = templates.value.length
