@@ -68,17 +68,57 @@
       <button class="toolbar-btn">
         ⚙️ 设置
       </button>
+      <button class="toolbar-btn" @click="toggleChat">
+        {{ chatVisible ? '💬 关闭对话' : '💬 打开对话' }}
+      </button>
       <button class="toolbar-btn end-btn">
         📞 结束面试
       </button>
+    </div>
+    
+    <!-- 语音对话框 -->
+    <div class="chat-overlay" v-show="chatVisible">
+      <DifyChatBoxWithVoiceVue 
+        ref="difyChatBoxRef"
+        :messageHistory="messages"
+        :apiKeyId="1"
+        :visible="chatVisible"
+        :autoSend="true"
+        :enableVoice="true"
+      />
     </div>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { ref } from "vue";
+import { ref, watch, nextTick } from "vue";
 import GetCaremaVue from "@/components/media/GetCarema.vue";
+import DifyChatBoxWithVoiceVue from "@/components/chat/DifyChatBoxWithVoice.vue";
+
+// 消息列表
+interface DifyFile {
+  id: string;
+  name: string;
+  size: number;
+  url: string;
+}
+
+interface Message {
+  role: 'user' | 'ai';
+  content: string;
+  time?: string;
+  files?: DifyFile[];
+  [key: string]: any;
+}
+
+const messages = ref<Message[]>([]);
+const chatVisible = ref(false);
+const difyChatBoxRef = ref<InstanceType<typeof DifyChatBoxWithVoiceVue>>();
+
+const toggleChat = () => {
+  chatVisible.value = !chatVisible.value;
+};
 
 // 摄像头状态
 const localCameraEnabled = ref(true);
@@ -101,9 +141,23 @@ const toggleCamera = () => {
 
 // 切换麦克风
 const toggleMute = () => {
-  isMuted.value = !isMuted.value;
-  // 实际项目中这里应该调用麦克风控制API
+  if (isMuted.value) {
+    // 开启麦克风 -> 开始录音
+    difyChatBoxRef.value?.startRecording();
+    isMuted.value = false;
+  } else {
+    // 关闭麦克风 -> 停止录音
+    difyChatBoxRef.value?.stopRecording();
+    isMuted.value = true;
+  }
 };
+
+// 监听录音状态变化，同步到 isMuted
+watch(() => difyChatBoxRef.value?.isRecording, (isRecording) => {
+  if (isRecording !== undefined) {
+    isMuted.value = !isRecording;
+  }
+});
 </script>
 
 <style scoped>
@@ -390,5 +444,14 @@ const toggleMute = () => {
 
 .interviewers-list::-webkit-scrollbar-thumb:hover {
   background: #a8a8a8;
+}
+
+.chat-overlay {
+  position: absolute;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  z-index: 100;
 }
 </style>

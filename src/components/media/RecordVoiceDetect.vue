@@ -20,10 +20,17 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{
   (e: "responseText", message: JSON): void;
+  (e: "status-change", isRecording: boolean): void;
 }>();
+
+watch(audioWS.isRecording, (newVal) => {
+  emit("status-change", newVal);
+});
+
 defineExpose({
   startRecord,
-  stopRecord
+  stopRecord,
+  isRecording: audioWS.isRecording
 })
 </script>
 

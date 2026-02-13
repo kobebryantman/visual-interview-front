@@ -13,15 +13,15 @@
         
         <!-- 输入区域 -->
         <div class="input-container">
-          <!-- <DifyChatBoxVue 
+          <DifyChatBoxVue 
           :messageHistory="messages" 
           :apiKeyId= 1
-          /> -->
-          <DifyChatBoxWithVoiceVue 
+          />
+          <!-- <DifyChatBoxWithVoiceVue 
           :messageHistory="messages" 
           :apiKeyId= 1
           :enableVoice="true"
-          />
+          /> -->
         </div>
       </div>
       

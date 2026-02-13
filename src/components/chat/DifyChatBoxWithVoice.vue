@@ -1,5 +1,5 @@
 <template>
-  <div class="dify-chat-input-container">
+  <div class="dify-chat-input-container" v-show="visible">
     <div class="chat-input-area" :class="{ 'is-focused': isFocused }">
       <div class="input-wrapper">
         <el-input
@@ -17,7 +17,11 @@
       </div>
       
       <div class="button-container">
-        <RecordVoiceDetectVue @responseText="handleResponseText" />
+        <RecordVoiceDetectVue 
+          ref="recordVoiceRef" 
+          @responseText="handleResponseText" 
+          @status-change="handleRecordStatusChange"
+        />
         <div style="width: 10px"></div>
         <DifyFileUploadVue @file-selected="handleFileSelected" />
         <div style="width: 10px"></div>
@@ -40,7 +44,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick } from "vue";
+import { ref, nextTick, computed } from "vue";
 import { ElInput, ElButton } from "element-plus";
 import { useUserStore } from "@/stores/api";
 import RecordVoiceDetectVue from "@/components/media/RecordVoiceDetect.vue";
@@ -66,11 +70,16 @@ interface Message {
   [key: string]: any;
 }
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   messageHistory: Message[];
   apiKeyId?: number;
   enableVoice?: boolean;
-}>();
+  visible?: boolean;
+  autoSend?: boolean;
+}>(), {
+  visible: false,
+  autoSend: true
+});
 
 const emit = defineEmits<{
   'message-sent': [message: Message];
@@ -93,6 +102,28 @@ const isFocused = ref(false);
 const isSending = ref(false);
 const inputRef = ref<InstanceType<typeof ElInput>>();
 const selectedFiles = ref<DifyFile[]>([]);
+
+const recordVoiceRef = ref<InstanceType<typeof RecordVoiceDetectVue>>();
+
+const startRecording = () => {
+  recordVoiceRef.value?.startRecord();
+};
+
+const stopRecording = () => {
+  recordVoiceRef.value?.stopRecord();
+};
+
+const isRecordingLocal = ref(false);
+
+const handleRecordStatusChange = (status: boolean) => {
+  isRecordingLocal.value = status;
+};
+
+defineExpose({
+  startRecording,
+  stopRecording,
+  isRecording: isRecordingLocal
+});
 
 const formatTime = (date: Date): string => {
   const hours = date.getHours().toString().padStart(2, "0");
@@ -319,8 +350,15 @@ const handleStreamResponse = async (response: any) => {
 
 const handleResponseText = (message: any) => {
   console.log('[前端] 语音识别结果:', typeof message);
-  inputMessage.value = dealTextBuffer(inputMessage.value, JSON.parse(message));
+  const parsedMessage = JSON.parse(message);
+  inputMessage.value = dealTextBuffer(inputMessage.value, parsedMessage);
   console.log('[前端] 更新后的输入:', inputMessage.value);
+
+  // 如果开启了自动发送，并且检测到句子结束
+  if (props.autoSend && parsedMessage.data?.cn?.st?.ed) {
+    console.log('[前端] 语音识别结束，触发自动发送');
+    handleSendMessage();
+  }
 };
 
 const dealTextBuffer = (currentText: string, message: any): any => {
