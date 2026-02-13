@@ -39,9 +39,9 @@
 import { ref } from "vue";
 import { ElButton } from "element-plus";
 import { Plus } from "@element-plus/icons-vue";
-import DifyConversationVue from "@/components/DifyConversation.vue";
-import DifyChatBoxVue from "@/components/DifyChatBox.vue";
-import type { Message } from "@/components/DifyConversation.vue";
+import DifyConversationVue from "@/components/chat/DifyConversation.vue";
+import DifyChatBoxVue from "@/components/chat/DifyChatBox.vue";
+import type { Message } from "@/components/chat/DifyConversation.vue";
 
 const messages = ref<Message[]>([]);
 const currentConversationId = ref<string>("");

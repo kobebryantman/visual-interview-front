@@ -50,13 +50,13 @@
 </template>
 <script lang="ts" setup>
 import { ref, watch } from "vue";
-import DifyChatBoxVue from "@/components/DifyChatBox.vue";
-import  DifyConversationVue  from "@/components/DifyConversation.vue";
+import DifyChatBoxVue from "@/components/chat/DifyChatBox.vue";
+import  DifyConversationVue  from "@/components/chat/DifyConversation.vue";
 import { ChatBoxVue } from "@/components";
-import DifyChatBoxWithVoiceVue from "@/components/DifyChatBoxWithVoice.vue";
+import DifyChatBoxWithVoiceVue from "@/components/chat/DifyChatBoxWithVoice.vue";
 import { ConversationVue } from "@/components";
-import type { Message } from "@/components/Conversation.vue";
-import GetCaremaVue from "@/components/GetCarema.vue";
+import type { Message } from "@/components/chat/Conversation.vue";
+import GetCaremaVue from "@/components/media/GetCarema.vue";
 
 const props = defineProps<{
   messages: Message[];

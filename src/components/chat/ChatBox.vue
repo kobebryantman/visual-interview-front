@@ -48,7 +48,7 @@ import { ElInput, ElButton } from "element-plus";
 import type { Message } from "./Conversation.vue";
 import { useUserStore } from "@/stores/api";
 import { StreamParser } from "@/utils/streamParser";
-import RecordVoiceDetectVue from "@/components/RecordVoiceDetect.vue";
+import RecordVoiceDetectVue from "@/components/media/RecordVoiceDetect.vue";
 import { api } from "@/utils/user";
 
 const RecordVoiceDetectRef = ref<InstanceType<typeof RecordVoiceDetectVue>>();

@@ -25,9 +25,9 @@
 
 <script setup lang="ts">
 import { ref, computed,onMounted } from 'vue'
-import QuestionPagination, { type PageRange } from '@/components/QuestionPagination.vue'
+import QuestionPagination, { type PageRange } from '@/components/interview/QuestionPagination.vue'
 import { ModuleCardDemoVue, PageHeader } from '@/components/index'
-import type { VideoItem } from '@/components/VideoCard2/VideoCard2.vue'
+import type { VideoItem } from '@/components/video/VideoCard2/VideoCard2.vue'
 
 const total = ref<number>(127)
 const data = ref<VideoItem[]> ([]);

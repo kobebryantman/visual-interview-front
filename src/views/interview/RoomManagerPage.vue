@@ -13,8 +13,8 @@
 
 <script setup lang="ts">
 import { useRouter } from "vue-router";
-import RoomManager from "@/components/RoomManager.vue";
-import type { RoomDetail } from "@/components/RoomManager.vue";
+import RoomManager from "@/components/interview/RoomManager.vue";
+import type { RoomDetail } from "@/components/interview/RoomManager.vue";
 
 const router = useRouter();
 

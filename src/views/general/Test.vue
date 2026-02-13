@@ -226,7 +226,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, nextTick } from 'vue';
-import RoomManager from '@/components/RoomManager.vue';
+import RoomManager from '@/components/interview/RoomManager.vue';
 import MediasoupMediaManager from '@/utils/mediasoupMediaManager';
 import { DEFAULT_CONFIG } from '@/utils/mediasoupConfig';
 import MediasoupSocketClient from '@/utils/mediasoupSocket';

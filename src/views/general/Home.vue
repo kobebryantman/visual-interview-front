@@ -70,7 +70,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import NavigationBarVue from "@/components/NavigationBar.vue";
+import NavigationBarVue from "@/components/layout/NavigationBar.vue";
 const features = [
   {
     title: 'AI 模拟面试',

@@ -10,7 +10,7 @@
 </template>
 
 <script lang="ts" setup>
-import AdminSidebarVue from '@/components/AdminSidebar.vue'
+import AdminSidebarVue from '@/components/layout/AdminSidebar.vue'
 </script>
 
 <style scoped>

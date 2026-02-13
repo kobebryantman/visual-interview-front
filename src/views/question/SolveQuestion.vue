@@ -120,9 +120,9 @@
 import { ref, computed, onMounted, onUnmounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { api } from "@/utils/user";
-import QuestionFavorite from "@/components/QuestionFavorite.vue";
-import QuestionCancelFavorite from "@/components/QuestionCancelFavorite.vue";
-import Comments from "@/components/Comments.vue";
+import QuestionFavorite from "@/components/interview/QuestionFavorite.vue";
+import QuestionCancelFavorite from "@/components/interview/QuestionCancelFavorite.vue";
+import Comments from "@/components/community/Comments.vue";
 
 const route = useRoute();
 const router = useRouter();

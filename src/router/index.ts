@@ -40,9 +40,9 @@ import InterviewDashboard from "@/views/interview/Dashboard.vue";
 import InterviewRoom from "@/views/interview/InterviewRoom.vue";
 import RoomManagerPage from "@/views/interview/RoomManagerPage.vue";
 import ScheduleInterview from "@/views/interview/ScheduleInterview.vue";
-import { ResumeVue, ResumeModuleVue } from "@/components/Resume/ResumeGenerater/index";
+import { ResumeVue, ResumeModuleVue } from "@/components/resume/ResumeGenerater/index";
 import { ControlResume } from "@/components/index";
-import  ResumeModule7Vue  from "@/components/Resume/ResumeGenerater/Resume.vue";
+import  ResumeModule7Vue  from "@/components/resume/ResumeGenerater/Resume.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),

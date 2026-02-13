@@ -21,7 +21,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import  Resumemoudle  from '@/components/Resume/ResumeGenerater/ResumeModule.vue'
+import  Resumemoudle  from '@/components/resume/ResumeGenerater/ResumeModule.vue'
 import { CombinedChart, RadarChart, AQIRadarChart } from '@/components/index'
 import { api } from "@/utils/user"
   const info = {

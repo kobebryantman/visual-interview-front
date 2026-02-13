@@ -43,8 +43,8 @@
 import { ref, nextTick } from "vue";
 import { ElInput, ElButton } from "element-plus";
 import { useUserStore } from "@/stores/api";
-import RecordVoiceDetectVue from "@/components/RecordVoiceDetect.vue";
-import DifyFileUploadVue from "./DifyFileUpload.vue";
+import RecordVoiceDetectVue from "@/components/media/RecordVoiceDetect.vue";
+import DifyFileUploadVue from "@/components/media/DifyFileUpload.vue";
 import { useAudioPlayer } from "@/utils/audio/useAudioPlayer";
 
 const userStore = useUserStore();

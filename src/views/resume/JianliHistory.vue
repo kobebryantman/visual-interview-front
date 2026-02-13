@@ -25,9 +25,9 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/api'
-import QuestionPagination, { type PageRange } from '@/components/QuestionPagination.vue'
+import QuestionPagination, { type PageRange } from '@/components/interview/QuestionPagination.vue'
 import { ResumeScrollerVue, PageHeader } from '@/components/index'
-import { type ResumeItem } from '@/components/Resume/ResumePage/ResumeCard.vue'
+import { type ResumeItem } from '@/components/resume/ResumePage/ResumeCard.vue'
 import { api } from "@/utils/user"
 const userStore = useUserStore()
 const router = useRouter()

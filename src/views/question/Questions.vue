@@ -91,9 +91,9 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
 import { useRouter } from "vue-router";
-import QuestionPagination, { type PageRange } from "@/components/QuestionPagination.vue";
+import QuestionPagination, { type PageRange } from "@/components/interview/QuestionPagination.vue";
 import { QuestionFavorite, PageHeader } from "@/components/index";
-import type { VideoItem } from "@/components/VideoCard1/VideoCard.vue";
+import type { VideoItem } from "@/components/video/VideoCard1/VideoCard.vue";
 import { api } from "@/utils/user";
 
 const router = useRouter();

@@ -241,12 +241,12 @@ import type {
   Contact,
   Section,
   SectionItem,
-} from "@/components/Resume/ResumeGenerater/types";
-import ResumeModule from "@/components/Resume/ResumeGenerater/ResumeModule.vue";
-import ResumeModule2 from "@/components/Resume/ResumeGenerater/ResumeModule2.vue";
-import ResumeModule3 from "@/components/Resume/ResumeGenerater/ResumeModule3.vue";
-import ResumeModule4 from "@/components/Resume/ResumeGenerater/ResumeModule4.vue";
-import ResumeModule5 from "@/components/Resume/ResumeGenerater/ResumeModule5.vue";
+} from "@/components/resume/ResumeGenerater/types";
+import ResumeModule from "@/components/resume/ResumeGenerater/ResumeModule.vue";
+import ResumeModule2 from "@/components/resume/ResumeGenerater/ResumeModule2.vue";
+import ResumeModule3 from "@/components/resume/ResumeGenerater/ResumeModule3.vue";
+import ResumeModule4 from "@/components/resume/ResumeGenerater/ResumeModule4.vue";
+import ResumeModule5 from "@/components/resume/ResumeGenerater/ResumeModule5.vue";
 
 /* ---------------- 模板列表 ---------------- */
 const templates = ref([

@@ -13,8 +13,8 @@
 </template>
 
 <script lang="ts" setup>
-import SidebarVue from '@/components/Sidebar.vue'
-import TopBarVue from '@/components/TopBar.vue'
+import SidebarVue from '@/components/layout/Sidebar.vue'
+import TopBarVue from '@/components/layout/TopBar.vue'
 </script>
 
 <style scoped>

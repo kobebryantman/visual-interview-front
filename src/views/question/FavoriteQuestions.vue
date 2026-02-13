@@ -55,9 +55,9 @@
 <script setup lang="ts">
 import { ref, computed,onMounted } from "vue";
 import { useRouter } from "vue-router";
-import QuestionPagination, { type PageRange } from "@/components/QuestionPagination.vue";
+import QuestionPagination, { type PageRange } from "@/components/interview/QuestionPagination.vue";
 import { QuestionCancelFavorite, PageHeader } from "@/components/index";
-import type { VideoItem } from "@/components/VideoCard4/VideoCard4.vue";
+import type { VideoItem } from "@/components/video/VideoCard4/VideoCard4.vue";
 import { api } from "@/utils/user";
 
 const router = useRouter();

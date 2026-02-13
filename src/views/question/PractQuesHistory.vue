@@ -51,7 +51,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import QuestionPagination, { type PageRange } from '@/components/QuestionPagination.vue'
+import QuestionPagination, { type PageRange } from '@/components/interview/QuestionPagination.vue'
 import { PageHeader } from '@/components'
 import { api } from '@/utils/user'
 import { useRouter } from 'vue-router'
