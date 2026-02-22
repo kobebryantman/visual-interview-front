@@ -1,107 +1,143 @@
 <template>
   <div class="page-wrapper">
     <div class="deep-interview-container">
-      <!-- 主内容区域 -->
-      <div class="main-content">
-        <!-- 左侧摄像头区域 -->
-        <div class="camera-section">
-          <!-- 对面摄像头（预留虚拟形象位置） -->
-          <div class="camera-container remote-camera">
-            <div class="camera-placeholder">
-              <div class="camera-icon">📷</div>
-              <div class="camera-label">面试官</div>
+      <!-- Main Content Area -->
+      <div class="main-stage">
+        <!-- Stage: Video Area -->
+        <div class="stage-center">
+          <!-- Primary Interviewer (Host) -->
+          <div class="video-card primary-feed">
+            <div class="feed-content">
+              <div class="avatar-placeholder">
+                <span class="initials">主</span>
+              </div>
+              <div class="feed-status">
+                <span class="status-icon" :class="{ active: true }">🎙️</span>
+              </div>
             </div>
-            <div class="camera-controls">
-              <span class="camera-status online">在线</span>
+            
+            <div class="feed-info bottom-left">
+              <span class="participant-name">技术面试官</span>
             </div>
           </div>
           
-          <!-- 自己的摄像头 -->
-          <div class="camera-container local-camera">
+          <!-- Self View (PIP) -->
+          <div class="video-card self-feed">
             <GetCaremaVue class="camera-video" />
-          <div class="camera-controls">
-            <span class="camera-status online">我的摄像头</span>
-            <button class="control-btn toggle-btn" @click="toggleCamera">
-              {{ localCameraEnabled ? '📹' : '🔴' }}
-            </button>
+            <div class="feed-info bottom-left">
+              <span class="participant-name">我</span>
+              <span class="mic-status" :class="{ muted: isMuted }">
+                {{ isMuted ? '🔇' : '🎙️' }}
+              </span>
+            </div>
           </div>
         </div>
-      </div>
-      
-      <!-- 右侧面试官列表 -->
-      <div class="interviewers-section">
-        <div class="section-title">其他面试官</div>
-        <div class="interviewers-list">
-          <div 
-            v-for="(interviewer, index) in interviewers" 
-            :key="index"
-            class="interviewer-item"
-          >
-            <div class="interviewer-camera" :class="{ 'camera-off': !interviewer.cameraEnabled }">
-              <div class="camera-placeholder">
-                <div class="camera-icon">👤</div>
-                <div class="interviewer-name">{{ interviewer.name }}</div>
+
+        <!-- Right Sidebar: Participants -->
+        <div class="sidebar-panel">
+          <div class="sidebar-header">
+            <span class="title">参会人员</span>
+            <span class="count">{{ interviewers.length + 1 }}</span>
+          </div>
+          
+          <div class="participants-list">
+            <!-- Host -->
+            <div class="participant-row">
+              <div class="avatar small">主</div>
+              <div class="info">
+                <span class="name">技术面试官</span>
+                <span class="role">主持人</span>
+              </div>
+              <div class="status">
+                <span class="icon active">🎙️</span>
               </div>
             </div>
-            <div class="interviewer-status">
-              <span class="mic-status muted">🔇 闭麦</span>
+
+            <!-- Other Interviewers -->
+            <div 
+              v-for="(person, index) in interviewers" 
+              :key="index"
+              class="participant-row"
+            >
+              <div class="avatar small" :class="{ 'offline': !person.cameraEnabled }">
+                {{ person.name.charAt(0) }}
+              </div>
+              <div class="info">
+                <span class="name">{{ person.name }}</span>
+                <span class="role">{{ person.role }}</span>
+              </div>
+              <div class="status">
+                <span class="icon" :class="{ active: person.isSpeaking }">
+                  {{ person.isSpeaking ? '🎙️' : '🔇' }}
+                </span>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
     
-    <!-- 底部工具栏 -->
-    <div class="toolbar">
-      <button class="toolbar-btn" @click="toggleMute">
-        {{ isMuted ? '🔇 闭麦' : '🎤 开麦' }}
-      </button>
-      <button class="toolbar-btn" @click="toggleCamera">
-        {{ localCameraEnabled ? '📹 摄像头开' : '🔴 摄像头关' }}
-      </button>
-      <button class="toolbar-btn">
-        📝 记录
-      </button>
-      <button class="toolbar-btn">
-        🎧 耳麦
-      </button>
-      <button class="toolbar-btn">
-        ⚙️ 设置
-      </button>
-      <button class="toolbar-btn" @click="toggleChat">
-        {{ chatVisible ? '💬 关闭对话' : '💬 打开对话' }}
-      </button>
-      <button class="toolbar-btn end-btn">
-        📞 结束面试
-      </button>
-    </div>
+      <!-- Control Bar -->
+      <div class="control-bar-wrapper">
+        <div class="control-bar">
+          <div class="control-group left">
+            <div class="time-display">00:12:45</div>
+          </div>
+          
+          <div class="control-group center">
+            <button class="control-btn" @click="toggleMute" :class="{ 'off': isMuted }">
+              <span class="btn-icon">{{ isMuted ? '🔇' : '🎙️' }}</span>
+            </button>
+            <button class="control-btn" @click="toggleCamera" :class="{ 'off': !localCameraEnabled }">
+              <span class="btn-icon">{{ localCameraEnabled ? '📹' : '🚫' }}</span>
+            </button>
+            <button class="control-btn" @click="toggleChat" :class="{ 'active': chatVisible }">
+              <span class="btn-icon">💬</span>
+            </button>
+            <button class="control-btn danger">
+              <span class="btn-icon">📞</span>
+            </button>
+          </div>
+          
+          <div class="control-group right">
+            <button class="text-btn">设置</button>
+          </div>
+        </div>
+      </div>
     
-    <!-- 语音对话框 -->
-    <div class="chat-overlay" v-show="chatVisible">
-      <DifyChatBoxWithVoiceVue 
-        ref="difyChatBoxRef"
-        :messageHistory="messages"
-        :apiKeyId="1"
-        :visible="chatVisible"
-        :autoSend="true"
-        :enableVoice="true"
-      />
-    </div>
+      <!-- Chat Drawer -->
+      <transition name="slide-right">
+        <div class="chat-drawer" v-show="chatVisible">
+          <div class="drawer-header">
+            <h3>聊天</h3>
+            <button class="close-btn" @click="chatVisible = false">×</button>
+          </div>
+          <div class="drawer-content">
+            <DifyChatBoxWithVoiceVue 
+              ref="difyChatBoxRef"
+              :messageHistory="messages"
+              :apiKeyId="2"
+              :visible="chatVisible"
+              :autoSend="true"
+              :enableVoice="true"
+            />
+          </div>
+        </div>
+      </transition>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { ref, watch, nextTick } from "vue";
+import { ref, watch } from "vue";
 import GetCaremaVue from "@/components/media/GetCarema.vue";
 import DifyChatBoxWithVoiceVue from "@/components/chat/DifyChatBoxWithVoice.vue";
 
-// 消息列表
+// Interfaces
 interface DifyFile {
   id: string;
   name: string;
   size: number;
-  url: string;
+  mime_type: string;
 }
 
 interface Message {
@@ -112,47 +148,40 @@ interface Message {
   [key: string]: any;
 }
 
+// State
 const messages = ref<Message[]>([]);
 const chatVisible = ref(false);
 const difyChatBoxRef = ref<InstanceType<typeof DifyChatBoxWithVoiceVue>>();
+const localCameraEnabled = ref(true);
+const isMuted = ref(true);
 
+// Mock Interviewers Data
+const interviewers = ref([
+  { name: 'Sarah', role: '产品经理', cameraEnabled: true, isSpeaking: false },
+  { name: 'Mike', role: '技术主管', cameraEnabled: false, isSpeaking: true },
+  { name: 'David', role: '人力资源', cameraEnabled: true, isSpeaking: false },
+]);
+
+// Methods
 const toggleChat = () => {
   chatVisible.value = !chatVisible.value;
 };
 
-// 摄像头状态
-const localCameraEnabled = ref(true);
-const isMuted = ref(true);
-
-// 其他面试官列表
-const interviewers = ref([
-  { name: '张经理', cameraEnabled: true },
-  { name: '李总监', cameraEnabled: false },
-  { name: '王顾问', cameraEnabled: true },
-  { name: '刘HR', cameraEnabled: false },
-  { name: '陈技术', cameraEnabled: true },
-]);
-
-// 切换摄像头
 const toggleCamera = () => {
   localCameraEnabled.value = !localCameraEnabled.value;
-  // 实际项目中这里应该调用摄像头控制API
 };
 
-// 切换麦克风
 const toggleMute = () => {
   if (isMuted.value) {
-    // 开启麦克风 -> 开始录音
     difyChatBoxRef.value?.startRecording();
     isMuted.value = false;
   } else {
-    // 关闭麦克风 -> 停止录音
     difyChatBoxRef.value?.stopRecording();
     isMuted.value = true;
   }
 };
 
-// 监听录音状态变化，同步到 isMuted
+// Sync mute state with recording status
 watch(() => difyChatBoxRef.value?.isRecording, (isRecording) => {
   if (isRecording !== undefined) {
     isMuted.value = !isRecording;
@@ -164,9 +193,10 @@ watch(() => difyChatBoxRef.value?.isRecording, (isRecording) => {
 .page-wrapper {
   width: 100%;
   height: 100%;
-  overflow-y: auto;
-  overflow-x: hidden;
-  box-sizing: border-box;
+  background-color: #0f172a; /* Slate-900 */
+  overflow: hidden;
+  font-family: 'Inter', -apple-system, sans-serif;
+  color: #f8fafc;
 }
 
 .deep-interview-container {
@@ -174,43 +204,85 @@ watch(() => difyChatBoxRef.value?.isRecording, (isRecording) => {
   flex-direction: column;
   height: 100%;
   width: 100%;
-  background-color: #f5f7fa;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-}
-
-.main-content {
-  display: flex;
-  flex: 1;
-  padding: 20px;
-  gap: 20px;
-  overflow: hidden;
-}
-
-/* 左侧摄像头区域 */
-.camera-section {
-  flex: 3;
-  display: flex;
-  gap: 20px;
-  flex-direction: column;
-}
-
-.camera-container {
   position: relative;
-  background-color: #fff;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  overflow: hidden;
-  border: 1px solid #e4e7ed;
 }
 
-.remote-camera {
-  flex: 2;
-  min-height: 400px;
-}
-
-.local-camera {
+/* Main Stage Layout */
+.main-stage {
   flex: 1;
-  min-height: 200px;
+  display: flex;
+  overflow: hidden;
+}
+
+.stage-center {
+  flex: 1;
+  position: relative;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Video Cards */
+.video-card {
+  position: relative;
+  overflow: hidden;
+  background: #1e293b;
+}
+
+.primary-feed {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.feed-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.avatar-placeholder {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: #334155;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.feed-status {
+  height: 24px;
+}
+
+.status-icon {
+  font-size: 16px;
+  opacity: 0.5;
+}
+
+.status-icon.active {
+  opacity: 1;
+}
+
+/* Self Feed (PIP) */
+.self-feed {
+  position: absolute;
+  bottom: 24px;
+  right: 24px;
+  width: 280px;
+  aspect-ratio: 16/9;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #1e293b;
+  z-index: 10;
 }
 
 .camera-video {
@@ -219,239 +291,280 @@ watch(() => difyChatBoxRef.value?.isRecording, (isRecording) => {
   object-fit: cover;
 }
 
-.camera-placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  background: linear-gradient(135deg, #333333 0%, #666666 100%);
-  color: white;
-}
-
-.camera-icon {
-  font-size: 64px;
-  margin-bottom: 16px;
-}
-
-.camera-label,
-.interviewer-name {
-  font-size: 18px;
-  font-weight: 500;
-}
-
-.camera-controls {
+/* Feed Info Overlays */
+.feed-info {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  padding: 8px 12px;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 12px 16px;
-  background: rgba(0, 0, 0, 0.6);
-  color: white;
-}
-
-.camera-status {
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.camera-status.online {
-  color: #000000;
-}
-
-.control-btn {
-  background: transparent;
-  border: none;
-  color: white;
-  font-size: 18px;
-  cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 4px;
-  transition: background-color 0.2s;
-}
-
-.control-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-/* 右侧面试官区域 */
-.interviewers-section {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  background-color: #fff;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  border: 1px solid #e4e7ed;
-  overflow: hidden;
-}
-
-.section-title {
-  padding: 16px;
-  font-size: 16px;
-  font-weight: 600;
-  border-bottom: 1px solid #e4e7ed;
-  background-color: #fafafa;
-}
-
-.interviewers-list {
-  flex: 1;
-  padding: 16px;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 12px;
-  overflow-y: auto;
-}
-
-.interviewer-item {
-  display: flex;
-  flex-direction: column;
   gap: 8px;
-}
-
-.interviewer-camera {
-  position: relative;
+  z-index: 5;
+  background: linear-gradient(to top, rgba(0,0,0,0.6), transparent);
   width: 100%;
-  aspect-ratio: 16/9;
-  background-color: #f0f2f5;
-  border-radius: 8px;
-  overflow: hidden;
-  border: 1px solid #e4e7ed;
 }
 
-/* 摄像头关闭样式（非纯黑色） */
-.interviewer-camera.camera-off {
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-  filter: grayscale(0.8);
+.feed-info.bottom-left { bottom: 0; left: 0; }
+
+.participant-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: white;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
 }
 
-.interviewer-camera.camera-off .camera-icon {
-  opacity: 0.6;
-}
-
-.interviewer-status {
-  display: flex;
-  justify-content: center;
-  font-size: 12px;
-  color: #606266;
+.mic-status {
+  font-size: 14px;
+  margin-left: auto;
 }
 
 .mic-status.muted {
-  color: #666666;
+  opacity: 0.7;
 }
 
-/* 底部工具栏 */
-.toolbar {
+/* Sidebar */
+.sidebar-panel {
+  width: 320px;
+  background: #1e293b;
+  border-left: 1px solid #334155;
   display: flex;
+  flex-direction: column;
+}
+
+.sidebar-header {
+  height: 56px;
+  padding: 0 20px;
+  border-bottom: 1px solid #334155;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sidebar-header .title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f1f5f9;
+}
+
+.sidebar-header .count {
+  background: #334155;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.participants-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.participant-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: background 0.2s;
+}
+
+.participant-row:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.avatar.small {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #475569;
+  display: flex;
+  align-items: center;
   justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: #f1f5f9;
+}
+
+.info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.info .name {
+  font-size: 14px;
+  color: #f1f5f9;
+}
+
+.info .role {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.status .icon {
+  font-size: 14px;
+  opacity: 0.3;
+}
+
+.status .icon.active {
+  opacity: 1;
+}
+
+/* Control Bar */
+.control-bar-wrapper {
+  height: 80px;
+  background: #0f172a;
+  border-top: 1px solid #334155;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 20;
+}
+
+.control-bar {
+  width: 100%;
+  max-width: 1200px;
+  padding: 0 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.control-group {
+  display: flex;
   align-items: center;
   gap: 16px;
-  padding: 16px 20px;
-  background-color: #fff;
-  border-top: 1px solid #e4e7ed;
-  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.05);
+  flex: 1;
 }
 
-.toolbar-btn {
+.control-group.center {
+  justify-content: center;
+}
+
+.control-group.right {
+  justify-content: flex-end;
+}
+
+.time-display {
+  font-family: 'Roboto Mono', monospace;
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.control-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #f1f5f9;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  background-color: #f0f2f5;
-  border: 1px solid #dcdfe6;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  color: #606266;
+  justify-content: center;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.2s;
 }
 
-.toolbar-btn:hover {
-  background-color: #e4e7ed;
-  border-color: #c6e2ff;
-  color: #000000;
+.control-btn:hover {
+  background: #334155;
 }
 
-.toolbar-btn:active {
-  transform: translateY(1px);
-}
-
-.toolbar-btn.end-btn {
-  background-color: #000000;
-  border-color: #000000;
+.control-btn.active {
+  background: #3b82f6;
+  border-color: #3b82f6;
   color: white;
 }
 
-.toolbar-btn.end-btn:hover {
-  background-color: #333333;
-  border-color: #333333;
+.control-btn.off {
+  background: #ef4444;
+  border-color: #ef4444;
+  color: white;
 }
 
-/* 响应式设计 */
-@media (max-width: 1200px) {
-  .camera-section {
-    flex-direction: column;
-  }
-  
-  .interviewers-list {
-    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-  }
+.control-btn.danger {
+  background: #ef4444;
+  border-color: #ef4444;
+  color: white;
 }
 
-@media (max-width: 768px) {
-  .main-content {
-    flex-direction: column;
-  }
-  
-  .remote-camera {
-    min-height: 300px;
-  }
-  
-  .local-camera {
-    min-height: 150px;
-  }
-  
-  .toolbar {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  
-  .toolbar-btn {
-    padding: 8px 16px;
-    font-size: 13px;
-  }
+.btn-icon {
+  font-size: 20px;
 }
 
-/* 滚动条样式 */
-.interviewers-list::-webkit-scrollbar {
-  width: 6px;
+.text-btn {
+  background: none;
+  border: none;
+  color: #cbd5e1;
+  font-size: 14px;
+  cursor: pointer;
 }
 
-.interviewers-list::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 3px;
+.text-btn:hover {
+  color: white;
 }
 
-.interviewers-list::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
-  border-radius: 3px;
-}
-
-.interviewers-list::-webkit-scrollbar-thumb:hover {
-  background: #a8a8a8;
-}
-
-.chat-overlay {
+/* Chat Drawer */
+.chat-drawer {
   position: absolute;
-  bottom: 90px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 600px;
+  top: 0;
+  right: 0;
+  width: 360px;
+  height: 100%;
+  background: #ffffff;
   z-index: 100;
+  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+}
+
+.drawer-header {
+  height: 56px;
+  padding: 0 20px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.drawer-header h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #1e293b;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+
+.close-btn:hover {
+  color: #64748b;
+}
+
+.drawer-content {
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Transitions */
+.slide-right-enter-active,
+.slide-right-leave-active {
+  transition: transform 0.3s ease;
+}
+
+.slide-right-enter-from,
+.slide-right-leave-to {
+  transform: translateX(100%);
+}
+
+@media (max-width: 1024px) {
+  .sidebar-panel {
+    display: none; /* Hide sidebar on smaller screens */
+  }
 }
 </style>

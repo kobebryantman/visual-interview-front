@@ -19,6 +19,7 @@ import {
   JianliHistoryView,
   JianliProgressView,
   DeepInterviewView,
+  DeepInterviewEntryView,
   ResumeGeneraterView,
   CummunityLayout,
   AdminLayoutView,
@@ -40,9 +41,9 @@ import InterviewDashboard from "@/views/interview/Dashboard.vue";
 import InterviewRoom from "@/views/interview/InterviewRoom.vue";
 import RoomManagerPage from "@/views/interview/RoomManagerPage.vue";
 import ScheduleInterview from "@/views/interview/ScheduleInterview.vue";
-import { ResumeVue, ResumeModuleVue } from "@/components/resume/ResumeGenerater/index";
 import { ControlResume } from "@/components/index";
-import  ResumeModule7Vue  from "@/components/resume/ResumeGenerater/Resume.vue";
+
+import StatsOverview from "@/views/personal/StatsOverview.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -65,7 +66,6 @@ const router = createRouter({
     },
     // { path: "/", component: TestView },
     { path: "/test", component: TestView },
-    { path: "/te", component: ResumeVue },
     { path: "/login", component: LoginView },
     { path: "/register", component: RegisterView },
     { path: "/profile", component: ProfileView },
@@ -75,6 +75,7 @@ const router = createRouter({
       redirect: "/dashboard", // 默认跳转到首页
       children: [
         { path: "/dashboard", component: UserView },
+        { path: "/stats/overview", component: StatsOverview },
         { path: "/profile", component: ProfileView },
         { path: "/personal-info", component: PersonalInfoView },
         { path: "/feedback", component: FeedBackView },
@@ -83,18 +84,28 @@ const router = createRouter({
         { path: "/learning/shoucang", component: FavoriteQuestionView },
         { path: "/learning/practqueshistory", component: PractQuesHistoryView },
         { path: "/solve/:id", component: SolveQuestionView },
-        { path: "/record/:id", component: RecordDetailView },
         { path: "/record/:id/detail/:recordId", component: RecordDetailView },
+        { path: "/resume/:id/detail", component: RecordDetailView },
         { path: "/resume/templates", component: JianliModuleView },
         { path: "/resume/history", component: JianliHistoryView },
         { path: "/resume/help", component: JianliProgressView },
-        { path: "/resume/generater", component: ResumeGeneraterView },
+        { path: "/resume/generator", component: ResumeGeneraterView, alias: "/resume/generater" },
         { path: "/resume/control", component: ControlResume },
-        { path: "/ai-interview/deepmock", component: DeepInterviewView },
+        { path: "/ai-interview/deepmock", component: DeepInterviewEntryView },
+        { path: "/ai-interview/deepmock/room", component: DeepInterviewView },
         { path: "/record", component: RecordView },
         { path: "/record/:id", component: InterviewDetailView },
         { path: "/dify-chat", component: DifyChatView },
       ],
+    },
+    {
+      path: "/community",
+      component: CummunityLayout,
+      redirect: "/community/posts",
+      children: [
+        { path: "posts", component: () => import("@/views/community/PostList.vue") },
+        { path: "post/:id", component: () => import("@/views/community/PostDetail.vue") },
+      ]
     },
     {
       path: "/admin",
@@ -127,7 +138,7 @@ const router = createRouter({
 router.beforeEach((to, from, next) => {
   const userStore = useUserStore();
   
-  const publicRoutes = ['/', '/login', '/register', '/test', '/te'];
+  const publicRoutes = ['/', '/login', '/register', '/test'];
   const isPublicRoute = publicRoutes.includes(to.path);
   
   if (!isPublicRoute && !userStore.isLoggedIn) {

@@ -688,8 +688,8 @@ onUnmounted(() => {
 }
 
 .main-content {
-  max-width: 1600px;
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
   display: grid;
   grid-template-columns: 360px 1fr 280px;
   gap: 16px;
@@ -1094,7 +1094,6 @@ onUnmounted(() => {
   background: white;
   padding: 24px;
   border-radius: 16px;
-  max-width: 400px;
   width: 90%;
   text-align: center;
 }

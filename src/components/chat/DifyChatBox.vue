@@ -45,15 +45,9 @@ import { ElInput, ElButton } from "element-plus";
 import { useUserStore } from "@/stores/api";
 import RecordVoiceDetectVue from "@/components/media/RecordVoiceDetect.vue";
 import DifyFileUploadVue from "@/components/media/DifyFileUpload.vue";
+import { requestDifyChatStream, type DifyChatRequest, type DifyFile } from "@/utils/dify";
 
 const userStore = useUserStore();
-
-interface DifyFile {
-  id: string;
-  name: string;
-  size: number;
-  url: string;
-}
 
 interface Message {
   role: 'user' | 'ai';
@@ -73,22 +67,6 @@ const emit = defineEmits<{
   'stream-start': [];
   'stream-end': [];
 }>();
-
-interface DifyFile {
-  id: string;
-  name: string;
-  size: number;
-  url: string;
-}
-
-interface DifyChatRequest {
-  query: string;
-  inputs?: Record<string, any>;
-  user: string;
-  conversation_id?: string;
-  files?: DifyFile[];
-  api_key_id?: number;
-}
 
 const conversationId = ref("");
 const inputMessage = ref("");
@@ -158,21 +136,10 @@ const handleSendMessage = async () => {
       requestData.files = selectedFiles.value;
     }
     
-    const response = await fetch("http://localhost:8000/api/dify/chat", {
-      method: "POST",
-      headers: { 
-        "Content-Type": "application/json", 
-        "Authorization": "Bearer " + userStore.token,
-        "Accept": "text/event-stream"
-      },
-      body: JSON.stringify(requestData),
-    });
-    
     inputMessage.value = "";
     selectedFiles.value = [];
     triggerSuccessAnimation();
-    console.log("dewfwf:", response);
-    await handleStreamResponse(response);
+    await handleStreamResponse(requestData);
     
   } catch (error) {
     console.error("发送消息失败:", error);
@@ -182,12 +149,7 @@ const handleSendMessage = async () => {
   }
 };
 
-const handleStreamResponse = async (response: any) => {
-  if (!response.ok) {
-    throw new Error(`HTTP error! status: ${response.status}`);
-  }
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder('utf-8');
+const handleStreamResponse = async (requestData: DifyChatRequest) => {
   const aiMessage = ref<Message>({
     role: "ai",
     content: "",
@@ -199,7 +161,6 @@ const handleStreamResponse = async (response: any) => {
   let displayText = "";
   let typingIndex = 0;
   let isTyping = false;
-  let currentEvent = "";
   
   const typeText = () => {
     if (typingIndex < fullText.length) {
@@ -215,43 +176,19 @@ const handleStreamResponse = async (response: any) => {
   };
   
   try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      
-      const chunk = decoder.decode(value, { stream: true });
-      const lines = chunk.split('\n');
-      
-      for (const line of lines) {
-        if (line.startsWith('event: ')) {
-          currentEvent = line.slice(7).trim();
-        } else if (line.startsWith('data: ')) {
-          const dataStr = line.slice(6);
-          if (dataStr.trim() === '[DONE]') continue;
-          
-          try {
-            const data = JSON.parse(dataStr);
-            
-            if (currentEvent === 'message') {
-              fullText += data.content || '';
-              
-              if (!isTyping) {
-                isTyping = true;
-                typeText();
-              }
-            } else if (currentEvent === 'message_end') {
-              conversationId.value = data.conversation_id || '';
-              emit('message-sent', aiMessage.value);
-            } else if (currentEvent === 'done') {
-              conversationId.value = data.conversation_id || '';
-              emit('message-sent', aiMessage.value);
-            }
-          } catch (e) {
-            console.error('解析 SSE 数据失败:', e);
-          }
+    const result = await requestDifyChatStream(
+      requestData,
+      { token: userStore.token },
+      (text: string) => {
+        fullText = text;
+        if (!isTyping) {
+          isTyping = true;
+          typeText();
         }
       }
-    }
+    );
+    conversationId.value = result.conversationId || "";
+    emit('message-sent', aiMessage.value);
   } catch (error) {
     console.error('流式处理错误:', error);
   }

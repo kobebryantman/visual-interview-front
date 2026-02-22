@@ -249,9 +249,10 @@ body {
 
 <style scoped>
 .dashboard {
-  max-width: 1800px;
-  margin: auto;
-  padding: 24px;
+  width: 100%;
+  margin: 0;
+  padding: 20px;
+  box-sizing: border-box;
 }
 
 /* --- NavBar --- */
@@ -259,7 +260,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 24px;
+  padding: 10px 16px;
   background: var(--c-bg-soft);
   border-radius: var(--radius);
 }
@@ -269,7 +270,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 40px 32px;
+  padding: 28px 20px;
   background: var(--c-bg-soft);
   border-radius: var(--radius);
   margin: 20px 0 20px 0;

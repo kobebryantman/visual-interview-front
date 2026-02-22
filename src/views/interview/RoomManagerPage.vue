@@ -57,7 +57,6 @@ const onRoomLeft = async () => {
 
 .manager-container {
   width: 100%;
-  max-width: 800px;
   background: white;
   border-radius: 12px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);

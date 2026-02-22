@@ -476,7 +476,6 @@ const handlePageChange = async (page: number) => {
 }
 
 .question-title {
-  max-width: 300px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -671,7 +670,6 @@ const handlePageChange = async (page: number) => {
   background: #ffffff;
   border-radius: 16px;
   width: 95%;
-  max-width: 900px;
   max-height: 90vh;
   overflow-y: auto;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);

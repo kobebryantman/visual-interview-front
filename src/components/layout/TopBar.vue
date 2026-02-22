@@ -15,10 +15,7 @@
           <h1 class="app-title">Visual Interview</h1>
         </div>
       </div>
-      
-    
-      
-      <div class="top-bar-right">
+      <div class="top-bar-right" >
         <div class="notification-bell">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
@@ -86,11 +83,13 @@ const goToHome = () => {
 
 <style scoped>
 .top-bar {
+  width: 100%;
   position: relative;
-  height: 72px;
+  height: 60px;
   padding: 0;
   background: transparent;
   z-index: 100;
+  box-sizing: border-box;
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
 }
 
@@ -109,9 +108,10 @@ const goToHome = () => {
   align-items: center;
   justify-content: space-between;
   height: 100%;
-  padding: 0 32px;
-  max-width: 1600px;
-  margin: 0 auto;
+  padding: 0 24px;
+  width: 100%;
+  margin: 0;
+  box-sizing: border-box;
 }
 
 .top-bar-left {
@@ -122,15 +122,15 @@ const goToHome = () => {
 .logo-section {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   cursor: pointer;
 }
 
 .logo-icon {
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   background: rgba(0, 0, 0, 0.95);
-  border-radius: 10px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -138,7 +138,7 @@ const goToHome = () => {
 }
 
 .app-title {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
   color: #000000;
   margin: 0;
@@ -161,11 +161,11 @@ const goToHome = () => {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 16px;
-  border-radius: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
   color: #374151;
   text-decoration: none;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   transition: all 0.2s ease;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
@@ -195,13 +195,13 @@ const goToHome = () => {
 .notification-bell,
 .message-icon {
   position: relative;
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: rgba(0, 0, 0, 0.04);
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -213,18 +213,18 @@ const goToHome = () => {
 
 .notification-bell svg,
 .message-icon svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   color: #374151;
 }
 
 .user-section {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 12px 8px 8px;
+  gap: 10px;
+  padding: 6px 10px 6px 6px;
   background: rgba(0, 0, 0, 0.04);
-  border-radius: 12px;
+  border-radius: 10px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -234,8 +234,8 @@ const goToHome = () => {
 }
 
 .user-avatar {
-  width: 36px;
-  height: 36px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   overflow: hidden;
   background: rgba(0, 0, 0, 0.06);
@@ -255,21 +255,21 @@ const goToHome = () => {
 }
 
 .user-name {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   color: #000000;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
 }
 
 .user-role {
-  font-size: 11px;
+  font-size: 10px;
   color: #6b7280;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
 }
 
 .dropdown-arrow {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   color: #6b7280;
   flex-shrink: 0;
 }

@@ -62,7 +62,7 @@
           <div class="records-grid">
             <InterviewRecordCard
               v-for="record in filteredRecords"
-              :key="record.date"
+              :key="record.id || record.date"
               :record="record"
               @click="handleRecordClick"
               @view-detail="handleViewDetail"
@@ -79,9 +79,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { Search } from "@element-plus/icons-vue";
+import { ElLoading, ElMessage } from "element-plus";
+import { api } from "@/utils/user";
 import {
   InterviewStatsOverview,
   InterviewRecordCard,
@@ -94,26 +96,35 @@ interface FieldScores {
 }
 
 interface InterviewRecord {
+  id?: number;
   date: string;
   position: string;
+  jobId?: string | null;
   totalScore: number;
   fieldScores: FieldScores;
+  conversationId?: string | null;
+  startTime?: string | null;
+  endTime?: string | null;
+  feedback?: string | null;
 }
 
 const router = useRouter();
 const searchKeyword = ref("");
 const filterPosition = ref("");
+const workflowId = import.meta.env.VITE_DIFY_EVAL_WORKFLOW_ID as string | undefined;
 
-const records = ref<InterviewRecord[]>([
-  { date: "2025-10-10", position: "前端开发", totalScore: 78, fieldScores: { 技术: 80, 沟通: 75 } },
-  { date: "2025-10-12", position: "后端开发", totalScore: 82, fieldScores: { 技术: 85, 沟通: 78 } },
-  { date: "2025-10-15", position: "算法岗", totalScore: 80, fieldScores: { 技术: 82, 沟通: 78 } },
-  { date: "2025-10-17", position: "前端开发", totalScore: 84, fieldScores: { 技术: 88, 沟通: 80 } },
-  { date: "2025-10-20", position: "后端开发", totalScore: 86, fieldScores: { 技术: 90, 沟通: 82 } },
-  { date: "2025-10-22", position: "全栈开发", totalScore: 88, fieldScores: { 技术: 92, 沟通: 84 } },
-  { date: "2025-10-25", position: "前端开发", totalScore: 90, fieldScores: { 技术: 94, 沟通: 86 } },
-  { date: "2025-10-28", position: "算法岗", totalScore: 85, fieldScores: { 技术: 88, 沟通: 82 } },
-]);
+const records = ref<InterviewRecord[]>([]);
+
+onMounted(async () => {
+  try {
+    const res = await api.get<InterviewRecord[]>("/interview/records");
+    if (res.data) {
+      records.value = res.data;
+    }
+  } catch (error) {
+    console.error("Failed to fetch interview records:", error);
+  }
+});
 
 const totalInterviews = computed(() => records.value.length);
 
@@ -145,11 +156,9 @@ const chartData = computed(() => {
 const pieData = computed(() => {
   const positionCount: { [key: string]: number } = {};
   records.value.forEach((record) => {
-    const pos = record.position;
-    if (!pos) return;
-    positionCount[pos] = (positionCount[pos] || 0) + 1;
+    const jobKey = record.jobId?.trim() || record.position?.trim() || "未知";
+    positionCount[jobKey] = (positionCount[jobKey] || 0) + 1;
   });
-  // 转换为饼图需要的数据格式
   return Object.entries(positionCount).map(([name, value]) => ({
     name,
     value,
@@ -171,9 +180,44 @@ const handleRecordClick = (record: InterviewRecord) => {
   console.log("点击面试记录:", record);
 };
 
-const handleViewDetail = (record: InterviewRecord) => {
-  // 使用date作为临时的id
-  router.push(`/record/${record.date}`);
+const handleViewDetail = async (record: InterviewRecord) => {
+  if (!record.id) {
+    console.warn("Record missing ID", record);
+    return;
+  }
+
+  let loadingInstance: ReturnType<typeof ElLoading.service> | null = null;
+  try {
+    if (!record.feedback) {
+      loadingInstance = ElLoading.service({
+        fullscreen: true,
+        text: "生成评价中...",
+      });
+    }
+    const res = await api.post(
+      `/interview/records/${record.id}/evaluation`,
+      {
+        workflow_id: workflowId,
+        api_key_id: 3,
+        timeout: 300,
+      },
+      { timeout: 30000 }
+    );
+    const feedback = res?.data?.feedback;
+    if (feedback) {
+      sessionStorage.setItem(`interview-eval-${record.id}`, feedback);
+    } else {
+      sessionStorage.setItem(`interview-eval-pending-${record.id}`, "1");
+    }
+  } catch (error) {
+    console.error("Workflow evaluation failed:", error);
+    sessionStorage.setItem(`interview-eval-pending-${record.id}`, "1");
+    ElMessage.info("评价生成中，完成后会自动刷新");
+  } finally {
+    if (loadingInstance) loadingInstance.close();
+  }
+
+  router.push(`/record/${record.id}`);
 };
 </script>
 
@@ -187,9 +231,10 @@ const handleViewDetail = (record: InterviewRecord) => {
 }
 
 .record-page {
-  min-height: 100vh;
+  min-height: 100%;
   background: #f9fafb;
-  padding: 32px 24px;
+  padding: 24px 20px;
+  box-sizing: border-box;
 }
 
 .page-header {
@@ -211,11 +256,12 @@ const handleViewDetail = (record: InterviewRecord) => {
 }
 
 .content-container {
-  max-width: 1800px;
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 32px;
+  box-sizing: border-box;
 }
 
 .stats-section {

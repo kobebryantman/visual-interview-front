@@ -689,7 +689,6 @@ onUnmounted(async () => {
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
   padding: 30px;
   margin: auto;
-  max-width: 600px;
   width: 100%;
   text-align: center;
 }

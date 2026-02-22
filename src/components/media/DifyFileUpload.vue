@@ -48,7 +48,7 @@ interface DifyFile {
   id: string;
   name: string;
   size: number;
-  url: string;
+  mime_type: string;
 }
 
 const userStore = useUserStore();
@@ -96,10 +96,10 @@ const uploadFile = async (file: File) => {
     const result = await response.json();
     
     selectedFile.value = {
-      id: result.filename,
-      name: file.name,
-      size: file.size,
-      url: result.file_path,
+      id: result.id,
+      name: result.name || file.name,
+      size: result.size || file.size,
+      mime_type: result.mime_type || file.type || "application/octet-stream",
     };
     
     emit('file-selected', selectedFile.value);
@@ -200,7 +200,6 @@ defineExpose({
   background: #f8fafc;
   border-radius: 8px;
   border: 1px solid #e2e8f0;
-  max-width: 200px;
 }
 
 .file-name {
@@ -236,10 +235,6 @@ defineExpose({
 }
 
 @media (max-width: 600px) {
-  .file-info {
-    max-width: 150px;
-  }
-  
   .file-name {
     font-size: 12px;
   }

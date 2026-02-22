@@ -1,6 +1,38 @@
 <template>
   <div class="page-wrapper">
-    <div class="solve-page">
+    <div v-if="isResumeDetail" class="resume-detail-page">
+      <div class="resume-detail-panel">
+        <div class="panel-header">
+          <div class="header-left">
+            <span class="category-badge">简历详情</span>
+            <span class="resume-title">{{ resumeDetail?.resume_name || '未命名简历' }}</span>
+          </div>
+          <div class="header-right">
+            <button class="secondary-btn" @click="handleExport" :disabled="isExporting">
+              {{ isExporting ? '导出中...' : '导出PDF' }}
+            </button>
+            <button class="primary-btn" @click="goToResumeEdit">修改简历</button>
+          </div>
+        </div>
+        <div class="question-content">
+          <div class="resume-meta">
+            <span>创建时间：{{ formatTime(resumeDetail?.created_at) }}</span>
+            <span>更新时间：{{ formatTime(resumeDetail?.updated_at) }}</span>
+          </div>
+          <div class="resume-preview">
+            <div ref="resumePreviewRef" class="resume-content-wrapper">
+              <RemoteTemplateLoader
+                v-if="templateUrl && resumeInfo"
+                :url="templateUrl"
+                :info="resumeInfo"
+              />
+              <pre v-else class="resume-json">{{ resumeJson }}</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div v-else class="solve-page">
       <!-- 左侧：题目信息 -->
       <div class="question-panel">
         <div class="panel-header">
@@ -64,7 +96,7 @@
                   <circle cx="12" cy="12" r="10"/>
                   <path d="M12 6v6l4 2"/>
                 </svg>
-                用时: {{ formatDuration(record?.duration_ms) }}
+                用时: {{ formatDuration(record?.duration_ms ?? null) }}
               </span>
             </div>
             <div class="answer-display">
@@ -127,9 +159,22 @@
       </div>
     </div>
 
-    <!-- 评论区 -->
-    <div class="comments-container">
+    <div v-if="!isResumeDetail" class="comments-container">
       <Comments entityType="Question" :entityId="questionId" />
+    </div>
+  </div>
+  <div class="charts-section">
+    <h2 class="section-title">简历数据分析</h2>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <CombinedChart title="技能趋势分析" />
+      </div>
+      <div class="chart-card">
+        <RadarChart title="能力雷达图" subtext="基于简历内容分析" />
+      </div>
+      <div class="chart-card">
+        <AQIRadarChart title="AQI - 空气质量指数雷达图" />
+      </div>
     </div>
   </div>
 </template>
@@ -137,16 +182,25 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { CombinedChart, RadarChart, AQIRadarChart } from '@/components/index'
 import { api } from '@/utils/user'
+import { useUserStore } from '@/stores/api'
+import RemoteTemplateLoader from '@/components/resume/ResumeGenerater/RemoteTemplateLoader.vue'
+import type { ResumeInfo } from '@/components/resume/ResumeGenerater/types'
 import QuestionFavorite from '@/components/interview/QuestionFavorite.vue'
 import QuestionCancelFavorite from '@/components/interview/QuestionCancelFavorite.vue'
 import Comments from '@/components/community/Comments.vue'
+import { exportToPDF } from '@/utils/print'
+import { ElMessage } from 'element-plus'
 
 const route = useRoute()
 const router = useRouter()
 
+const userStore = useUserStore()
+const isResumeDetail = computed(() => route.path.startsWith('/resume/'))
 const questionId = computed(() => parseInt(route.params.id as string))
 const recordId = computed(() => route.params.recordId ? parseInt(route.params.recordId as string) : null)
+const resumeId = computed(() => parseInt(route.params.id as string))
 
 const question = ref({
   id: 0,
@@ -160,12 +214,45 @@ const question = ref({
   tags: '',
 })
 
-const record = ref<any>(null)
-const records = ref<any[]>([])
+interface RecordItem {
+  id: number
+  question_id: number
+  duration_ms: number | null
+  answer_text: string
+  is_correct: boolean
+  score: number
+  created_at: string
+}
+
+const record = ref<RecordItem | null>(null)
+const records = ref<RecordItem[]>([])
 const currentRecordId = ref<number | null>(null)
 const isFavorited = ref(false)
 const activeTab = ref('answer')
 const loading = ref(false)
+
+interface ResumeDetail {
+  id: number
+  user_id: number
+  template_id: number | null
+  resume_name: string
+  resume_data: string
+  created_at: string
+  updated_at: string
+  is_default: boolean
+}
+
+const resumeDetail = ref<ResumeDetail | null>(null)
+const resumeInfo = ref<ResumeInfo | null>(null)
+const templateUrl = ref<string | null>(null)
+const resumeJson = computed(() => {
+  if (!resumeDetail.value?.resume_data) return '{}'
+  try {
+    return JSON.stringify(JSON.parse(resumeDetail.value.resume_data), null, 2)
+  } catch {
+    return resumeDetail.value.resume_data
+  }
+})
 
 const tabs = [
   { id: 'answer', name: '我的答案' },
@@ -183,10 +270,43 @@ const difficultyText = computed(() => {
 })
 
 onMounted(async () => {
+  if (isResumeDetail.value) {
+    await loadResume()
+    return
+  }
   await loadQuestion()
   await checkFavorite()
   await loadRecords()
 })
+
+async function loadResume() {
+  try {
+    loading.value = true
+    const response = await api.get(`/resumes/${resumeId.value}`, {
+      headers: { Authorization: "Bearer " + userStore.token }
+    })
+    resumeDetail.value = response.data
+    resumeInfo.value = parseResumeInfo(resumeDetail.value?.resume_data || '')
+    templateUrl.value = null
+    if (resumeDetail.value?.template_id) {
+      const templateResponse = await api.get(`/resume-templates/${resumeDetail.value.template_id}`)
+      templateUrl.value = templateResponse.data?.template_url || null
+    }
+  } catch (error) {
+    console.error('加载简历失败:', error)
+  } finally {
+    loading.value = false
+  }
+}
+
+function parseResumeInfo(data: string): ResumeInfo | null {
+  if (!data) return null
+  try {
+    return JSON.parse(data) as ResumeInfo
+  } catch {
+    return null
+  }
+}
 
 async function loadQuestion() {
   try {
@@ -212,15 +332,16 @@ async function checkFavorite() {
 async function loadRecords() {
   try {
     const response = await api.get('/record/my')
-    records.value = response.data.filter((r: any) => r.question_id === questionId.value)
+    records.value = response.data.filter((r: RecordItem) => r.question_id === questionId.value)
     
     if (records.value.length > 0) {
       if (recordId.value) {
         currentRecordId.value = recordId.value
-        record.value = records.value.find((r: any) => r.id === recordId.value)
+        record.value = records.value.find((r) => r.id === recordId.value) || null
       } else {
-        currentRecordId.value = records.value[0].id
-        record.value = records.value[0]
+        const firstRecord = records.value[0] || null
+        currentRecordId.value = firstRecord?.id ?? null
+        record.value = firstRecord
       }
     }
   } catch (error) {
@@ -230,11 +351,12 @@ async function loadRecords() {
 
 async function switchRecord(id: number) {
   currentRecordId.value = id
-  record.value = records.value.find((r: any) => r.id === id)
+  record.value = records.value.find((r) => r.id === id) || null
   activeTab.value = 'answer'
 }
 
-function formatTime(time: string) {
+function formatTime(time?: string | null) {
+  if (!time) return '-'
   const date = new Date(time)
   const now = new Date()
   const diff = now.getTime() - date.getTime()
@@ -268,15 +390,61 @@ function formatDuration(ms: number | null) {
 function retryQuestion() {
   router.push(`/solve/${questionId.value}`)
 }
+
+const resumePreviewRef = ref<HTMLElement | null>(null)
+const isExporting = ref(false)
+
+const handleExport = async () => {
+  if (!resumePreviewRef.value) {
+    ElMessage.warning('简历内容尚未加载')
+    return
+  }
+  
+  try {
+    isExporting.value = true
+    const filename = `${resumeDetail.value?.resume_name || '我的简历'}.pdf`
+    
+    // 尝试获取最内层的简历根元素，避免包含外层容器样式
+    let targetElement = resumePreviewRef.value
+    if (targetElement) {
+      const remoteContainer = targetElement.querySelector('.remote-template-container')
+      if (remoteContainer && remoteContainer.firstElementChild) {
+        // 获取 RemoteTemplateLoader 内部渲染的实际组件根节点
+        targetElement = remoteContainer.firstElementChild as HTMLElement
+      }
+    }
+
+    if (!targetElement) {
+      throw new Error('无法找到简历内容元素')
+    }
+
+    await exportToPDF(targetElement, filename)
+    ElMessage.success('导出成功')
+  } catch (e) {
+    console.error(e)
+    ElMessage.error('导出失败')
+  } finally {
+    isExporting.value = false
+  }
+}
+
+function goToResumeEdit() {
+  router.push({
+    path: '/resume/control',
+    query: {
+      id: resumeId.value,
+    }
+  })
+}
 </script>
 
 <style scoped>
 .page-wrapper {
   width: 100%;
-  min-height: 100vh;
+  min-height: 100%;
   overflow-x: hidden;
   background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
-  padding: 20px 0;
+  padding: 16px 0;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -286,10 +454,26 @@ function retryQuestion() {
   display: flex;
   gap: 20px;
   width: 100%;
-  max-width: 1800px;
-  margin: 0 auto;
-  padding: 0 40px;
+  margin: 0;
+  padding: 0 16px;
   box-sizing: border-box;
+}
+
+.resume-detail-page {
+  width: 100%;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+
+.resume-detail-panel {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(10px);
 }
 
 .question-panel,
@@ -370,6 +554,39 @@ function retryQuestion() {
   flex: 1;
   padding: 24px 20px;
   overflow-y: auto;
+}
+
+.resume-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.resume-meta {
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 16px;
+}
+
+.resume-json {
+  background: rgba(0, 0, 0, 0.02);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
+  padding: 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow: auto;
+}
+
+.resume-preview {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
+  padding: 16px;
+  min-height: 320px;
 }
 
 .question-title {
@@ -624,9 +841,8 @@ function retryQuestion() {
 
 .comments-container {
   width: 100%;
-  max-width: 1800px;
-  margin: 0 auto;
-  padding: 0 40px;
+  margin: 0;
+  padding: 0 16px;
   box-sizing: border-box;
 }
 
@@ -670,9 +886,9 @@ function retryQuestion() {
 }
 
 .record-switcher {
-  max-width: 1800px;
-  margin: 0 auto;
-  padding: 20px 40px;
+  width: 100%;
+  margin: 0;
+  padding: 16px 16px;
   background: rgba(255, 255, 255, 0.95);
   border-radius: 12px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
@@ -778,6 +994,80 @@ function retryQuestion() {
   }
 
   .record-switcher {
+    padding: 16px;
+  }
+}
+.resume-content-wrapper {
+  background-color: transparent;
+  width: fit-content;
+  box-shadow: none;
+  margin: 0 auto;
+}
+
+.charts-section {
+  margin: 40px 0;
+  padding: 20px;
+  background-color: #f9fafb;
+  border-radius: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  gap: 20px;
+}
+
+.resume-preview {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  padding: 16px;
+  min-height: 320px;
+}
+
+.empty-template-placeholder {
+  height: 100%;
+  min-height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #a1a1aa;
+  font-size: 14px;
+}
+
+.section-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 24px;
+}
+
+.chart-card {
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  height: 400px;
+}
+
+@media (max-width: 768px) {
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .chart-card {
+    height: 300px;
+  }
+  
+  .section-title {
+    font-size: 20px;
+  }
+  
+  .charts-section {
     padding: 16px;
   }
 }

@@ -204,7 +204,6 @@ watch(() => props.messages, () => {
   border-radius: 8px;
   font-size: 14px;
   color: #303133;
-  max-width: 200px;
 }
 
 .file-item svg {

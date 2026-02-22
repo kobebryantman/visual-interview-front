@@ -218,8 +218,7 @@ const handleUpload = async () => {
 <style scoped>
 .file-upload-container {
   width: 100%;
-  max-width: 600px;
-  margin: 0 auto;
+  margin: 0;
 }
 
 .upload-area {

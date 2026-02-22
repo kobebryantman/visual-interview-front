@@ -15,25 +15,27 @@ import AdminSidebarVue from '@/components/layout/AdminSidebar.vue'
 
 <style scoped>
 .admin-layout {
-  height: 100vh;
+  height: 100%;
+  min-height: 100%;
   width: 100%;
   display: flex;
   flex-direction: row;
+  background: #f8fafc;
 }
 
 .admin-sidebar-wrapper {
-  width: 200px;
+  width: 210px;
   height: 100%;
-  border: 1px solid black;
-  overflow-y: hidden;
-  overflow-x: auto;
+  overflow: hidden;
+  border-right: 1px solid #e5e7eb;
+  background: #ffffff;
 }
 
 .admin-main {
   flex: 1;
-  height: 100vh;
-  border: 1px solid black;
-  padding: 15px;
-  overflow: hidden;
+  height: 100%;
+  padding: 16px 20px;
+  overflow: auto;
+  background: #f8fafc;
 }
 </style>

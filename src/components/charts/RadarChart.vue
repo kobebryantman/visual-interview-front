@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch, defineProps } from 'vue'
+import { ref, onMounted, onUnmounted, watch } from 'vue'
 import * as echarts from 'echarts'
 
 // 定义数据接口
@@ -33,20 +33,49 @@ let chartInstance: echarts.ECharts | null = null
 const initChart = () => {
   if (chartRef.value) {
     chartInstance = echarts.init(chartRef.value);
-    
-    // 使用默认数据或传入的数据
-    const title = props.title || 'Proportion of Browsers';
-    const subtext = props.subtext || 'Fake Data';
-    const indicators = props.indicators || [
-      { text: 'IE8-', max: 400 },
-      { text: 'IE9+', max: 400 },
-      { text: 'Safari', max: 400 },
-      { text: 'Firefox', max: 400 },
-      { text: 'Chrome', max: 400 }
-    ];
-    
-    // 生成默认雷达数据
-    const generateDefaultRadarData = () => {
+
+    const indicators = props.indicators?.length
+      ? props.indicators
+      : [
+          { text: 'IE8-', max: 400 },
+          { text: 'IE9+', max: 400 },
+          { text: 'Safari', max: 400 },
+          { text: 'Firefox', max: 400 },
+          { text: 'Chrome', max: 400 }
+        ];
+
+    const titleText = props.title?.trim() ?? '';
+    const subtext = props.subtext?.trim() ?? '';
+    const showTitle = Boolean(titleText || subtext);
+
+    const normalizeValue = (value: number[]) => {
+      if (value.length === indicators.length) return value;
+      if (value.length > indicators.length) return value.slice(0, indicators.length);
+      return [...value, ...Array(indicators.length - value.length).fill(0)];
+    };
+
+    const seriesData = props.radarData?.length
+      ? props.radarData.map((item) => ({
+          type: 'radar',
+          name: item.name,
+          symbol: 'circle',
+          symbolSize: 4,
+          lineStyle: {
+            width: 2
+          },
+          areaStyle: {
+            opacity: 0.2
+          },
+          data: [
+            {
+              value: normalizeValue(item.value),
+              name: item.name
+            }
+          ]
+        }))
+      : null;
+
+    const defaultSeries = () => {
       const series = [];
       for (let i = 1; i <= 28; i++) {
         series.push({
@@ -76,45 +105,32 @@ const initChart = () => {
       }
       return series;
     };
-    
-    // 生成默认图例数据
-    const generateDefaultLegendData = () => {
-      const list = [];
-      for (let i = 1; i <= 28; i++) {
-        list.push(i + 2000 + '');
-      }
-      return list;
-    };
-    
+
+    const legendData = seriesData?.map((item) => item.name).filter(Boolean) ?? [];
+
     const option = {
-      title: {
-        text: title,
-        subtext: subtext,
-        top: 10,
-        left: 10
-      },
+      title: showTitle
+        ? {
+            text: titleText,
+            subtext,
+            top: 10,
+            left: 10
+          }
+        : undefined,
       tooltip: {
         trigger: 'item'
       },
       legend: {
-        type: 'scroll',
+        show: legendData.length > 1,
         bottom: 10,
-        data: generateDefaultLegendData()
-      },
-      visualMap: {
-        top: 'middle',
-        right: 10,
-        inRange: {
-          color: ['red', 'yellow']
-        },
-        calculable: true
+        data: legendData
       },
       radar: {
         indicator: indicators
       },
-      series: generateDefaultRadarData()
+      series: seriesData ?? defaultSeries()
     };
-    
+
     chartInstance.setOption(option);
   }
 };

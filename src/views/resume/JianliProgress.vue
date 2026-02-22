@@ -25,8 +25,25 @@
             <template #header>
               <span>AI 优化建议</span>
             </template>
-            <!-- 后续放 AIComment / ScoreRadar / KeyworkHighlight 组件 -->
-            <div class="placeholder-box">优化建议占位</div>
+            <div class="optimize-input">
+              <el-input
+                v-model="resumeText"
+                type="textarea"
+                :rows="10"
+                placeholder="粘贴简历文本或简历要点"
+              />
+              <el-button
+                type="primary"
+                size="large"
+                class="full-width"
+                :loading="aiLoading"
+                @click="generateSuggestions"
+              >
+                生成优化建议
+              </el-button>
+            </div>
+            <div v-if="aiSuggestion" class="ai-suggestion">{{ aiSuggestion }}</div>
+            <div v-else class="placeholder-box">暂无建议，点击生成</div>
           </el-card>
 
           <!-- 操作栏 -->
@@ -46,7 +63,45 @@
 </template>
 
 <script setup lang="ts">
-// 后续导入各子组件 & API
+import { ref } from 'vue'
+import { useUserStore } from '@/stores/api'
+import { requestDifyChatStream } from '@/utils/dify'
+
+const resumeText = ref('')
+const aiSuggestion = ref('')
+const aiLoading = ref(false)
+const userStore = useUserStore()
+
+const generateSuggestions = async () => {
+  if (!resumeText.value.trim()) return
+  aiLoading.value = true
+  aiSuggestion.value = ''
+  try {
+    const prompt = [
+      '你是资深招聘面试官，请基于以下简历内容给出优化建议。',
+      '请输出：整体评价、亮点、问题点、可量化改进建议。',
+      `简历内容：${resumeText.value}`
+    ].join('\n')
+
+    const result = await requestDifyChatStream(
+      {
+        query: prompt,
+        inputs: {},
+        user: String(userStore.user?.id || 'test_user'),
+      },
+      { token: userStore.token },
+      (text) => {
+        aiSuggestion.value = text
+      }
+    )
+
+    aiSuggestion.value = result.text
+  } catch (error) {
+    console.error('生成建议失败:', error)
+  } finally {
+    aiLoading.value = false
+  }
+}
 </script>
 
 <style scoped>
@@ -140,6 +195,25 @@
 .placeholder-box:hover {
   border-color: #c0c4cc;
   background: #f5f7fa;
+}
+
+.optimize-input {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ai-suggestion {
+  white-space: pre-wrap;
+  line-height: 1.6;
+  font-size: 14px;
+  color: #18181b;
+  background: #f8fafc;
+  border: 1px solid #e4e4e7;
+  border-radius: 10px;
+  padding: 16px;
+  min-height: 160px;
 }
 
 /* 按钮样式优化 */

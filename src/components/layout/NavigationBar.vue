@@ -58,7 +58,7 @@ const userStore = useUserStore()
 const navItems: Map<string, string> = new Map<string, string>([
   ['模拟面试', 'layout'],         
   ['面试会议', 'interview/dashboard'],     
-  ['社区交流', 'solutions'], 
+  ['社区交流', 'community'], 
   ['关于', 'about'],        
   ['联系', 'contact'],      
 ])
@@ -214,7 +214,6 @@ onMounted(() => {
   border-radius: 24px;
   cursor: pointer;
   transition: all 0.2s ease;
-  max-width: 280px;
 }
 
 .user-info:hover {

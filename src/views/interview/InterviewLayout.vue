@@ -2,9 +2,6 @@
   <div class="app-container">
     <InterviewTopBar />
     <div class="main-content-container">
-      <!-- <div class="side-bar">
-        <Sidebar :menuItems="interviewMenuItems" />
-      </div> -->
       <div class="main-content">
         <router-view />
       </div>
@@ -13,7 +10,6 @@
 </template>
 
 <script setup lang="ts">
-import Sidebar from '@/components/Sidebar.vue';
 import InterviewTopBar from '@/components/interview/InterviewTopBar.vue';
 
 // 面试系统菜单数据
@@ -37,7 +33,8 @@ const interviewMenuItems = [
 
 <style scoped>
 .app-container{
-  height: 100vh;
+  height: 100%;
+  min-height: 100%;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -58,7 +55,7 @@ const interviewMenuItems = [
 }
 .main-content{
   flex: 1;
-  padding: 24px 32px;
+  padding: 16px 20px;
   overflow: auto;
   background: #f8fafc;
 }

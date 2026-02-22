@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch, defineProps } from 'vue'
+import { ref, onMounted, onUnmounted, watch } from 'vue'
 import * as echarts from 'echarts'
 
 // 定义数据接口
@@ -186,6 +186,25 @@ const initChart = () => {
     
     const option = {
       backgroundColor: '#161627',
+      tooltip: {
+        trigger: 'item',
+        formatter: (params: {
+          value?: number[];
+          data?: { value?: number[] };
+          seriesName?: string;
+          name?: string;
+        }) => {
+          const indicatorNames = indicators.map((item) => item.name);
+          const value = Array.isArray(params?.value)
+            ? params.value
+            : Array.isArray(params?.data?.value)
+              ? params.data.value
+              : [];
+          const name = params?.seriesName || params?.name || '';
+          const rows = indicatorNames.map((label, index) => `${label}: ${value[index] ?? 0}`);
+          return [name, ...rows].filter(Boolean).join('<br/>');
+        }
+      },
       title: {
         text: title,
         left: 'center',
@@ -273,5 +292,6 @@ onUnmounted(() => {
   width: 100%;
   height: 100%;
   min-height: 400px;
+
 }
 </style>

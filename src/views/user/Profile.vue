@@ -877,14 +877,15 @@ onMounted(() => {
 .page-content {
   position: relative;
   z-index: 10;
-  max-width: 1800px;
-  margin: 0 auto;
-  padding: 48px 32px;
+  width: 100%;
+  margin: 0;
+  padding: 24px 20px;
+  box-sizing: border-box;
 }
 
 .profile-header {
   text-align: center;
-  margin-bottom: 56px;
+  margin-bottom: 32px;
   position: relative;
 }
 
@@ -1471,7 +1472,6 @@ onMounted(() => {
   }
 
   .profile-sidebar {
-    max-width: 400px;
     margin: 0 auto;
   }
 }

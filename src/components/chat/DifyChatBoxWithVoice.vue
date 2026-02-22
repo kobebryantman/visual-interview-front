@@ -58,7 +58,7 @@ interface DifyFile {
   id: string;
   name: string;
   size: number;
-  url: string;
+  mime_type: string;
 }
 
 interface Message {

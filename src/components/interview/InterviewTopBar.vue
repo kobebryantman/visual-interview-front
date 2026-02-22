@@ -132,8 +132,8 @@ const goToHome = () => {
   justify-content: space-between;
   height: 100%;
   padding: 0 32px;
-  max-width: 1600px;
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
 }
 
 .top-bar-left {

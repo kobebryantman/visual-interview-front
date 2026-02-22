@@ -118,11 +118,11 @@
           <div class="stats-grid">
             <div class="stat-card">
               <span class="stat-label">待筛选</span>
-              <span class="stat-value blue">12</span>
+              <span class="stat-value blue">{{ stats.pendingCount }}</span>
             </div>
             <div class="stat-card">
               <span class="stat-label">面试通过率</span>
-              <span class="stat-value green">32%</span>
+              <span class="stat-value green">{{ stats.passRate }}%</span>
             </div>
           </div>
         </section>
@@ -146,7 +146,8 @@
 import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import RecordCard from '@/components/interview/RecordCard.vue';
-import type { Meeting, InterviewRecord, ParticipantRole, MeetingStatus } from './types';
+import type { Meeting, InterviewRecord, ParticipantRole, MeetingStatus, InterviewStats } from './types';
+import { api } from '@/utils/user';
 
 const router = useRouter();
 const userRole = ref<ParticipantRole>('interviewer');
@@ -154,72 +155,67 @@ const joinRoomId = ref('');
 const editingMeeting = ref<Meeting | null>(null);
 const editingRecord = ref<InterviewRecord | null>(null);
 
-// 模拟数据
-const upcomingMeetings = ref<Meeting[]>([
-  {
-    id: '1',
-    roomId: '402-192-332',
-    candidateName: '陈默',
-    position: '资深后端开发',
-    startTime: '2024-01-15T10:30:00',
-    status: 'scheduled' as MeetingStatus,
-    duration: 60,
-    allowScreenShare: true,
-    enableAI: true,
-    allowRecord: true,
-    createdAt: '2024-01-14T10:00:00',
-  },
-  {
-    id: '2',
-    roomId: '583-721-904',
-    candidateName: '林小雨',
-    position: '产品经理',
-    startTime: '2024-01-15T14:00:00',
-    status: 'ongoing' as MeetingStatus,
-    duration: 45,
-    allowScreenShare: true,
-    enableAI: true,
-    allowRecord: true,
-    createdAt: '2024-01-14T11:00:00',
-  },
-]);
-
-const interviewRecords = ref<InterviewRecord[]>([
-  {
-    id: '1',
-    meetingId: 'm1',
-    candidateName: '林静宜',
-    candidateAvatar: '',
-    interviewerName: '王经理',
-    position: '产品经理初面',
-    score: 8.5,
-    tags: ['逻辑清晰', '产品感知度高', '建议复试'],
-    summary: '逻辑清晰，产品感知度极高，建议复试。',
-    date: '2024-10-23',
-    duration: 45,
-    reviewed: true,
-    status: 'pending'
-  },
-  {
-    id: '2',
-    meetingId: 'm2',
-    candidateName: '张明',
-    candidateAvatar: '',
-    interviewerName: '李总监',
-    position: '后端开发',
-    score: 6.0,
-    tags: ['基础一般', '需要提升'],
-    summary: '技术基础有待加强，建议观察。',
-    date: '2024-10-22',
-    duration: 30,
-    reviewed: true,
-    status: 'pending'
-  },
-]);
+// 真实数据
+const upcomingMeetings = ref<Meeting[]>([]);
+const interviewRecords = ref<InterviewRecord[]>([]);
+const stats = ref<InterviewStats>({
+  pendingCount: 0,
+  passRate: 0,
+  totalInterviews: 0
+});
 
 const formatTime = (timeStr: string) => {
+  if (!timeStr) return '';
   const date = new Date(timeStr);
   return date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+};
+
+const fetchDashboardData = async () => {
+  try {
+    // 1. 获取面试日程
+    const scheduleRes = await api.get('/visual-interview/schedule/list');
+    if (scheduleRes.data) {
+      upcomingMeetings.value = scheduleRes.data.map((item: any) => ({
+        id: item.id,
+        roomId: item.room_id,
+        candidateName: item.candidate_name,
+        position: item.position,
+        startTime: item.start_time,
+        status: item.status,
+        duration: 60, // 默认或从后端获取
+        // 其他字段...
+      }));
+    }
+
+    // 2. 获取历史记录
+    const historyRes = await api.get('/visual-interview/history/list');
+    if (historyRes.data) {
+      interviewRecords.value = historyRes.data.map((item: any) => ({
+        id: item.id,
+        candidateName: item.candidate_name || 'Unknown Candidate',
+        interviewerName: item.interviewer_name || 'AI Interviewer',
+        position: item.position,
+        score: item.totalScore || item.score || 0,
+        tags: item.tags || [],
+        summary: item.feedback || item.summary || '',
+        date: item.date,
+        result: item.result,
+        dimensions: item.fieldScores,
+      }));
+    }
+
+    // 3. 获取统计数据
+    const statsRes = await api.get('/visual-interview/stats');
+    if (statsRes.data) {
+      stats.value = {
+        pendingCount: statsRes.data.pending_count,
+        passRate: statsRes.data.pass_rate,
+        totalInterviews: statsRes.data.total_interviews
+      };
+    }
+  } catch (error) {
+    console.error('Failed to fetch dashboard data:', error);
+  }
 };
 
 const joinRoom = () => {
@@ -262,13 +258,17 @@ onMounted(() => {
     // 根据用户类型判断角色
     userRole.value = user.role === 'interviewer' ? 'interviewer' : 'interviewee';
   }
+  
+  fetchDashboardData();
 });
 </script>
 
 <style scoped>
 .interview-dashboard {
-  max-width: 1400px;
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
+  padding: 16px 20px;
+  box-sizing: border-box;
 }
 
 /* 头部 */
@@ -276,7 +276,7 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 
 .header-left {

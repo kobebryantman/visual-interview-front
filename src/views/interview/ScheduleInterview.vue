@@ -148,8 +148,8 @@
           <button @click="goBack" class="btn-cancel">
             取消
           </button>
-          <button @click="submitSchedule" class="btn-submit">
-            创建面试
+          <button @click="submitSchedule" class="btn-submit" :disabled="loading">
+            {{ loading ? '创建中...' : '创建面试' }}
           </button>
         </div>
       </div>
@@ -160,8 +160,10 @@
 <script setup lang="ts">
 import { ref, reactive } from 'vue';
 import { useRouter } from 'vue-router';
+import { api } from '@/utils/user';
 
 const router = useRouter();
+const loading = ref(false);
 
 const formData = reactive({
   candidateName: '',
@@ -192,28 +194,40 @@ const goBack = () => {
   router.push('/interview/dashboard');
 };
 
-const submitSchedule = () => {
+const submitSchedule = async () => {
   if (!formData.candidateName || !formData.position || !formData.date || !formData.time) {
     alert('请填写所有必填项');
     return;
   }
 
-  console.log('创建面试:', formData);
-  
-  // 生成房间号
-  const roomId = Math.random().toString(36).substring(2, 11).toUpperCase();
-  
-  alert(`面试创建成功！\n房间号：${roomId}`);
-  
-  // 返回工作台
-  router.push('/interview/dashboard');
+  loading.value = true;
+  try {
+    const startTime = `${formData.date}T${formData.time}:00`;
+    
+    const response = await api.post('/visual-interview/schedule', {
+      candidate_name: formData.candidateName,
+      position: formData.position,
+      start_time: startTime,
+      duration: parseInt(formData.duration)
+    });
+
+    if (response.data) {
+      alert(`面试创建成功！\n房间号：${response.data.room_id}`);
+      router.push('/interview/dashboard');
+    }
+  } catch (error: any) {
+    console.error('Failed to create schedule:', error);
+    alert(error.response?.data?.detail || '创建面试失败');
+  } finally {
+    loading.value = false;
+  }
 };
 </script>
 
 <style scoped>
 .schedule-interview {
-  max-width: 1200px;
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
 }
 
 .page-header {

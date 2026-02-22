@@ -68,18 +68,17 @@ defineProps<Props>()
 <style scoped>
 .page-header {
   position: relative;
-  padding: 60px 40px;
+  padding: 32px 24px;
   overflow: hidden;
   background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-  border-radius: 24px;
-  margin-bottom: 32px;
+  border-radius: 16px;
+  margin-bottom: 20px;
 }
 
 .header-content {
   position: relative;
   z-index: 2;
   text-align: left;
-  max-width: 800px;
 }
 
 /* 背景装饰元素 */
@@ -101,17 +100,17 @@ defineProps<Props>()
 }
 
 .bg-circle-1 {
-  width: 120px;
-  height: 120px;
-  top: -60px;
-  right: -60px;
+  width: 90px;
+  height: 90px;
+  top: -45px;
+  right: -45px;
   animation-delay: 0s;
 }
 
 .bg-circle-2 {
-  width: 80px;
-  height: 80px;
-  bottom: -40px;
+  width: 60px;
+  height: 60px;
+  bottom: -30px;
   left: 20%;
   animation-delay: 3s;
 }
@@ -123,7 +122,7 @@ defineProps<Props>()
 }
 
 .bg-line-1 {
-  width: 200px;
+  width: 160px;
   height: 2px;
   top: 30%;
   right: 0;
@@ -132,7 +131,7 @@ defineProps<Props>()
 }
 
 .bg-line-2 {
-  width: 150px;
+  width: 120px;
   height: 1px;
   bottom: 40%;
   left: 0;
@@ -159,8 +158,8 @@ defineProps<Props>()
 /* 主标题 - 三重阴影效果 */
 .page-title {
   position: relative;
-  margin: 0 0 20px 0;
-  font-size: 48px;
+  margin: 0 0 14px 0;
+  font-size: 32px;
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -202,10 +201,9 @@ defineProps<Props>()
 .golden-divider {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin: 24px 0;
+  gap: 12px;
+  margin: 16px 0;
   width: 100%;
-  max-width: 400px;
 }
 
 .divider-line {
@@ -242,16 +240,16 @@ defineProps<Props>()
 
 .divider-center {
   position: relative;
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .center-dot {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   background: #333;
   border-radius: 50%;
   position: relative;
@@ -261,8 +259,8 @@ defineProps<Props>()
 
 .center-ring {
   position: absolute;
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
   border: 2px solid #666;
   border-radius: 50%;
   animation: rotate 4s linear infinite;
@@ -280,30 +278,29 @@ defineProps<Props>()
 
 /* 副标题 */
 .page-subtitle {
-  font-size: 18px;
+  font-size: 14px;
   color: #666;
   font-weight: 400;
   line-height: 1.6;
   margin: 0;
-  max-width: 600px;
   opacity: 0.9;
 }
 
 /* 装饰性图标 */
 .header-icons {
   position: absolute;
-  right: 40px;
+  right: 24px;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
   flex-direction: row;
-  gap: 20px;
+  gap: 14px;
   z-index: 2;
 }
 
 .icon-decoration {
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
   opacity: 0.2;
   transition: all 0.3s ease;
   cursor: pointer;
@@ -341,46 +338,47 @@ defineProps<Props>()
 /* 响应式设计 */
 @media (max-width: 768px) {
   .page-header {
-    padding: 40px 24px;
-    margin-bottom: 24px;
+    padding: 24px 18px;
+    margin-bottom: 16px;
   }
   
   .page-title {
-    font-size: 36px;
+    font-size: 26px;
   }
   
   .golden-divider {
-    max-width: 300px;
+    width: 100%;
   }
   
   .header-icons {
-    right: 20px;
-    gap: 16px;
+    right: 16px;
+    gap: 12px;
   }
   
   .icon-decoration {
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
   }
 }
 
 @media (max-width: 480px) {
   .page-header {
-    padding: 32px 20px;
+    padding: 20px 14px;
   }
   
   .page-title {
-    font-size: 28px;
+    font-size: 22px;
   }
   
   .page-subtitle {
-    font-size: 16px;
+    font-size: 13px;
   }
   
   .golden-divider {
-    gap: 12px;
-    max-width: 250px;
+    gap: 10px;
+    width: 100%;
   }
+  
   
   .header-icons {
     display: none;

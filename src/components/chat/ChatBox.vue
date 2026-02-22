@@ -332,8 +332,7 @@ const dealTextBuffer = (currentText: string, message: any): any => {
     --line: #334155;
     --primary-light: rgba(79, 70, 229, 0.2);
     width: 100%;
-    max-width: 800px;
-    margin: 0 auto;
+    margin: 0;
     padding: 16px;
     box-sizing: border-box;
   }

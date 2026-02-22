@@ -187,282 +187,185 @@ function emitPageChange() {
 .pagination-wrapper {
   display: flex;
   justify-content: center;
-  padding: 20px 0;
+  padding: 12px 0;
+  width: 100%;
+  background: rgba(244, 244, 245, 0.95); /* Zinc-100 with opacity */
+  backdrop-filter: blur(8px);
+  border-top: 1px solid #e4e4e7;
 }
 
 .pagination-container {
   display: flex;
   align-items: center;
-  gap: 1px;
-  background: #ffffff;
-  border-radius: 8px;
-  padding: 4px;
-  box-shadow: 
-    0 4px 20px rgba(0, 0, 0, 0.08),
-    0 1px 3px rgba(0, 0, 0, 0.05),
-    inset 0 1px 2px rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  backdrop-filter: blur(10px);
+  gap: 8px;
 }
 
 .pagination-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
+  width: 32px;
   height: 32px;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: 6px;
-  color: #666;
+  background: #ffffff;
+  border: 1px solid #e4e4e7; /* Zinc-200 */
+  border-radius: 4px;
+  color: #18181b; /* Zinc-900 */
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  box-shadow: 
-    0 1px 2px rgba(0, 0, 0, 0.05),
-    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  transition: all 0.2s ease;
+  padding: 0;
 }
 
 .pagination-btn:hover:not(.disabled) {
-  background: #ffffff;
-  border-color: rgba(0, 0, 0, 0.15);
-  color: #333;
-  box-shadow: 
-    0 2px 8px rgba(0, 0, 0, 0.1),
-    0 1px 3px rgba(0, 0, 0, 0.08),
-    inset 0 1px 1px rgba(255, 255, 255, 0.95);
-  transform: translateY(-1px);
+  background: #f4f4f5; /* Zinc-100 */
+  border-color: #d4d4d8; /* Zinc-300 */
+  color: #000000;
+  transform: none;
+  box-shadow: none;
 }
 
 .pagination-btn:active:not(.disabled) {
-  background: #f8f8f8;
-  border-color: rgba(0, 0, 0, 0.12);
-  box-shadow: 
-    inset 0 2px 4px rgba(0, 0, 0, 0.05),
-    inset 0 1px 2px rgba(0, 0, 0, 0.03);
-  transform: translateY(0);
+  background: #e4e4e7; /* Zinc-200 */
+  transform: none;
 }
 
 .pagination-btn.disabled {
   opacity: 0.5;
   cursor: not-allowed;
-  background: rgba(245, 245, 245, 0.8);
-  color: #999;
-  box-shadow: none;
+  background: #f4f4f5;
+  color: #a1a1aa; /* Zinc-400 */
+  border-color: #e4e4e7;
 }
 
 .btn-icon {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   stroke-width: 2;
 }
 
 .page-numbers {
   display: flex;
   align-items: center;
-  gap: 1px;
+  gap: 8px;
 }
 
 .page-btn {
-  width: 36px;
+  min-width: 32px;
   height: 32px;
+  padding: 0 6px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: 6px;
-  font-size: 13px;
+  background: #ffffff;
+  border: 1px solid #e4e4e7;
+  border-radius: 4px;
+  font-size: 14px;
   font-weight: 500;
-  color: #666;
+  color: #18181b;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  font-family: 'Helvetica Neue', Arial, sans-serif;
-  box-shadow: 
-    0 1px 2px rgba(0, 0, 0, 0.05),
-    inset 0 1px 1px rgba(255, 255, 255, 0.9);
-  position: relative;
-  overflow: hidden;
+  transition: all 0.2s ease;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 .page-btn:hover {
-  background: #ffffff;
-  border-color: rgba(0, 0, 0, 0.15);
-  color: #333;
-  box-shadow: 
-    0 2px 8px rgba(0, 0, 0, 0.1),
-    0 1px 3px rgba(0, 0, 0, 0.08),
-    inset 0 1px 1px rgba(255, 255, 255, 0.95);
-  transform: translateY(-1px);
+  background: #f4f4f5;
+  border-color: #d4d4d8;
+  color: #000000;
+  transform: none;
+  box-shadow: none;
 }
 
 .page-btn.active {
-  background: #ffffff;
-  border-color: rgba(0, 0, 0, 0.2);
-  color: #333;
+  background: #18181b; /* Zinc-900 */
+  border-color: #18181b;
+  color: #ffffff;
   font-weight: 600;
-  box-shadow: 
-    inset 0 2px 4px rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.1);
-  transform: translateY(-1px);
+  box-shadow: none;
 }
 
 .page-btn:active {
-  background: #f8f8f8;
-  border-color: rgba(0, 0, 0, 0.12);
-  box-shadow: 
-    inset 0 2px 4px rgba(0, 0, 0, 0.05),
-    inset 0 1px 2px rgba(0, 0, 0, 0.03);
-  transform: translateY(0);
+  transform: none;
 }
 
 .btn-text {
-  position: relative;
-  z-index: 2;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.page-btn:hover .btn-text {
-  color: #333;
-  font-weight: 500;
+  line-height: 1;
 }
 
 .page-btn.active .btn-text {
-  color: #333;
-  font-weight: 600;
+  color: #ffffff;
 }
 
 .ellipsis {
-  padding: 0 8px;
+  padding: 0 4px;
   font-size: 14px;
-  color: #999;
-  font-weight: bold;
+  color: #71717a; /* Zinc-500 */
+  font-weight: normal;
   user-select: none;
-  font-family: 'Helvetica Neue', Arial, sans-serif;
+  line-height: 32px;
 }
 
 .quick-jump {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-left: 8px;
-  padding-left: 8px;
-  border-left: 1px solid rgba(0, 0, 0, 0.08);
+  gap: 8px;
+  margin-left: 16px;
+  padding-left: 16px;
+  border-left: 1px solid #e4e4e7;
+  height: 24px;
 }
 
 .jump-input {
-  width: 50px;
-  height: 28px;
+  width: 48px;
+  height: 32px;
   text-align: center;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: 6px;
-  font-size: 12px;
-  color: #666;
+  background: #ffffff;
+  border: 1px solid #e4e4e7;
+  border-radius: 4px;
+  font-size: 14px;
+  color: #18181b;
   outline: none;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  font-family: 'Helvetica Neue', Arial, sans-serif;
-  box-shadow: 
-    inset 0 1px 2px rgba(0, 0, 0, 0.05),
-    0 1px 1px rgba(255, 255, 255, 0.9);
+  transition: all 0.2s ease;
+  font-family: 'Inter', sans-serif;
+  box-shadow: none;
 }
 
 .jump-input:focus {
-  border-color: rgba(0, 0, 0, 0.15);
-  background: #ffffff;
-  color: #333;
-  box-shadow: 
-    0 0 0 2px rgba(0, 0, 0, 0.05),
-    inset 0 1px 2px rgba(0, 0, 0, 0.05);
+  border-color: #18181b;
+  box-shadow: 0 0 0 1px #18181b;
 }
 
 .jump-input::placeholder {
-  color: #aaa;
+  color: #a1a1aa;
+}
+
+/* 隐藏数字输入框的箭头 */
+.jump-input::-webkit-outer-spin-button,
+.jump-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .jump-btn {
-  padding: 6px 10px;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  color: #666;
+  height: 32px;
+  padding: 0 12px;
+  background: #ffffff;
+  border: 1px solid #e4e4e7;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #18181b;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  font-family: 'Helvetica Neue', Arial, sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  box-shadow: 
-    0 1px 2px rgba(0, 0, 0, 0.05),
-    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  transition: all 0.2s ease;
+  font-family: 'Inter', sans-serif;
+  box-shadow: none;
 }
 
 .jump-btn:hover {
-  background: #ffffff;
-  border-color: rgba(0, 0, 0, 0.15);
-  color: #333;
-  box-shadow: 
-    0 2px 8px rgba(0, 0, 0, 0.1),
-    0 1px 3px rgba(0, 0, 0, 0.08),
-    inset 0 1px 1px rgba(255, 255, 255, 0.95);
-  transform: translateY(-1px);
+  background: #f4f4f5;
+  border-color: #d4d4d8;
+  color: #000000;
 }
 
 .jump-btn:active {
-  background: #f8f8f8;
-  border-color: rgba(0, 0, 0, 0.12);
-  box-shadow: 
-    inset 0 2px 4px rgba(0, 0, 0, 0.05),
-    inset 0 1px 2px rgba(0, 0, 0, 0.03);
-  transform: translateY(0);
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .pagination-container {
-    flex-wrap: wrap;
-    gap: 2px;
-    padding: 4px;
-  }
-  
-  .page-numbers {
-    order: -1;
-    width: 100%;
-    justify-content: center;
-    gap: 2px;
-    margin-bottom: 8px;
-  }
-  
-  .quick-jump {
-    margin-left: 0;
-    padding-left: 0;
-    border-left: none;
-    width: 100%;
-    justify-content: center;
-    gap: 6px;
-  }
-  
-  .jump-input {
-    width: 60px;
-  }
-}
-
-@media (max-width: 480px) {
-  .page-btn,
-  .pagination-btn {
-    width: 32px;
-    height: 28px;
-    font-size: 12px;
-  }
-  
-  .ellipsis {
-    padding: 0 4px;
-    font-size: 12px;
-  }
-  
-  .jump-input {
-    width: 50px;
-  }
+  background: #e4e4e7;
 }
 </style>

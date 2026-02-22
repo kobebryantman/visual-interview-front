@@ -654,7 +654,6 @@ const submitTemplate = () => {
   background: #ffffff;
   border-radius: 16px;
   width: 90%;
-  max-width: 800px;
   max-height: 80vh;
   overflow-y: auto;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);

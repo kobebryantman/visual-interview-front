@@ -176,32 +176,32 @@ const toggleSubMenu = async (id: number, path: string) => {
 <style scoped>
 .admin-sidebar {
   height: 100%;
-  width: 80%;
-  background-color: #f9f9f9;
-  padding: 15px;
-  border-radius: 12px;
-  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+  width: 100%;
+  background-color: #ffffff;
+  padding: 12px;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  overflow-y: hidden;
+  overflow-y: auto;
 }
 
 .sidebar-header {
-  padding: 20px 16px;
+  padding: 14px 12px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .logo-icon {
-  width: 48px;
-  height: 48px;
+  width: 36px;
+  height: 36px;
   background: linear-gradient(135deg, #000000 0%, #333333 100%);
-  border-radius: 12px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -209,13 +209,13 @@ const toggleSubMenu = async (id: number, path: string) => {
 }
 
 .logo-icon svg {
-  width: 24px;
-  height: 24px;
+  width: 18px;
+  height: 18px;
 }
 
 .logo-text h3 {
   margin: 0;
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 700;
   color: #000000;
   line-height: 1.2;
@@ -223,7 +223,7 @@ const toggleSubMenu = async (id: number, path: string) => {
 
 .logo-text p {
   margin: 0;
-  font-size: 12px;
+  font-size: 11px;
   color: #6b7280;
   font-weight: 500;
 }
@@ -252,33 +252,33 @@ const toggleSubMenu = async (id: number, path: string) => {
 }
 
 .menu-title {
-  padding: 12px 16px;
-  border-radius: 8px;
+  padding: 10px 12px;
+  border-radius: 6px;
   cursor: pointer;
   font-weight: 500;
   color: #333;
   display: flex;
   align-items: center;
   gap: 12px;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
   background: transparent;
 }
 
 .menu-title:hover {
-  background-color: #eaeaea;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  background-color: #f3f4f6;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
 }
 
 .menu-title.active {
-  background-color: #ddd;
+  background-color: #e5e7eb;
   font-weight: 600;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
 }
 
 .menu-icon {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -286,8 +286,8 @@ const toggleSubMenu = async (id: number, path: string) => {
 }
 
 .menu-icon svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
 }
 
 .arrow {
@@ -305,40 +305,40 @@ const toggleSubMenu = async (id: number, path: string) => {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  margin-top: 4px;
+  margin-top: 2px;
   margin-left: auto;
   width: calc(100% - 16px);
   height: 0;
 }
 
 .submenu-item {
-  padding: 8px 16px;
-  border-radius: 8px;
+  padding: 6px 12px;
+  border-radius: 6px;
   cursor: pointer;
   color: #555;
   font-weight: 400;
-  font-size: 14px;
-  transition: all 0.25s ease;
-  background-color: #f9f9f9;
+  font-size: 12px;
+  transition: all 0.2s ease;
+  background-color: #f9fafb;
   margin-right: 25px;
   text-align: right;
 }
 
 .submenu-item:hover {
-  background-color: #e2e2e2;
-  color: #222;
-  transform: translateX(4px);
-}
-
-.submenu-item.active {
-  background-color: #d0d0d0;
-  font-weight: 600;
-  color: #111;
+  background-color: #eef2f7;
+  color: #111827;
   transform: translateX(2px);
 }
 
+.submenu-item.active {
+  background-color: #e5e7eb;
+  font-weight: 600;
+  color: #111827;
+  transform: translateX(1px);
+}
+
 .sidebar-footer {
-  padding: 16px;
+  padding: 12px;
   border-top: 1px solid rgba(0, 0, 0, 0.06);
   background: rgba(0, 0, 0, 0.02);
 }
@@ -350,10 +350,10 @@ const toggleSubMenu = async (id: number, path: string) => {
 }
 
 .admin-avatar {
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   background: linear-gradient(135deg, #000000 0%, #333333 100%);
-  border-radius: 10px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -361,8 +361,8 @@ const toggleSubMenu = async (id: number, path: string) => {
 }
 
 .admin-avatar svg {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
 }
 
 .admin-details {
@@ -372,13 +372,13 @@ const toggleSubMenu = async (id: number, path: string) => {
 }
 
 .admin-name {
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 600;
   color: #000000;
 }
 
 .admin-role {
-  font-size: 11px;
+  font-size: 10px;
   color: #6b7280;
   font-weight: 500;
 }

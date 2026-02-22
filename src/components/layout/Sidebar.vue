@@ -37,7 +37,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick, defineProps } from "vue"
+import { ref, nextTick } from "vue"
 import { useRouter, useRoute } from "vue-router"
 import gsap from "gsap"
 
@@ -80,7 +80,7 @@ const defaultMenuItems = [
       { id: 31, label: "简历优化", path: "/resume/help" },
       { id: 32, label: "简历模板", path: "/resume/templates" },
       { id: 33, label: "历史简历", path: "/resume/history" },
-      { id: 34, label: "简历生成", path: "/resume/generater" },
+      { id: 34, label: "简历生成", path: "/resume/generator" },
     ],
   },
   {
@@ -137,16 +137,15 @@ const toggleSubMenu = async (id: number, path: string) => {
 <style scoped>
 .sidebar {
   height: 100%;
-  width: 80%;
-  background-color: #f9f9f9;
-  padding: 15px;
-  border-radius: 12px;
-  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+  width: 100%;
+  background-color: transparent; /* Handled by Layout */
+  padding: 12px;
+  /* Removed border-radius and shadow to flatten the design */
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  overflow-y: hidden;
+  gap: 4px; /* Tighter gap */
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow-y: auto;
 }
 
 .menu-item {
@@ -155,33 +154,33 @@ const toggleSubMenu = async (id: number, path: string) => {
 }
 
 .menu-title {
-  padding: 12px 16px;
-  border-radius: 8px;
+  padding: 10px 12px;
+  border-radius: 6px;
   cursor: pointer;
   font-weight: 500;
-  color: #333;
+  color: #374151; /* Zinc-700 */
+  font-size: 14px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  transition: all 0.3s ease;
-  box-shadow: 0 0 0 rgba(0,0,0,0);
+  transition: all 0.2s ease;
 }
 
 .menu-title:hover {
-  background-color: #eaeaea;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  background-color: #f4f4f5; /* Zinc-100 */
+  color: #18181b; /* Zinc-900 */
 }
 
 .menu-title.active {
-  background-color: #ddd;
+  background-color: #f4f4f5; /* Zinc-100 */
   font-weight: 600;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  color: #18181b; /* Zinc-900 */
 }
 
 .arrow {
   font-size: 12px;
-  transition: transform 0.3s ease;
+  transition: transform 0.2s ease;
+  color: #9ca3af; /* Zinc-400 */
 }
 
 .arrow.open {
@@ -192,31 +191,31 @@ const toggleSubMenu = async (id: number, path: string) => {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  margin-top: 4px;
-  margin-left: 8px;
+  margin-top: 2px;
+  padding-left: 12px; /* Better indentation */
   height: 0;
 }
 
 .submenu-item {
-  padding: 8px 16px;
-  border-radius: 8px;
+  padding: 8px 12px;
+  border-radius: 6px;
   cursor: pointer;
-  color: #555;
+  color: #6b7280; /* Zinc-500 */
   font-weight: 400;
-  transition: all 0.25s ease;
-  background-color: #f9f9f9;
+  font-size: 13px;
+  transition: all 0.2s ease;
+  background-color: transparent;
+  border-left: 1px solid transparent; /* Alignment line placeholder */
 }
 
 .submenu-item:hover {
-  background-color: #e2e2e2;
-  color: #222;
-  transform: translateX(4px);
+  background-color: #f4f4f5; /* Zinc-100 */
+  color: #18181b; /* Zinc-900 */
 }
 
 .submenu-item.active {
-  background-color: #d0d0d0;
+  background-color: #f4f4f5; /* Zinc-100 */
   font-weight: 600;
-  color: #111;
-  transform: translateX(2px);
+  color: #18181b; /* Zinc-900 */
 }
 </style>

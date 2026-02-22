@@ -9,10 +9,21 @@
         <span>{{ props.updated_at }}</span>
       </div>
     </div>
+    <div class="actions">
+      <button class="action-btn" @click.stop="handlePrint" title="导出PDF">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 6 2 18 2 18 9"></polyline>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+          <rect x="6" y="14" width="12" height="8"></rect>
+        </svg>
+      </button>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { printResume } from '@/utils/print';
+
 export interface ResumeItem {
   id: number
     user_id: number
@@ -29,8 +40,21 @@ const props = defineProps<Props>()
 
 const emit = defineEmits<{
   click: [item: ResumeItem]
+  export: [item: ResumeItem]
 }>()
 const handleClick = () => emit('click', props)
+
+const handlePrint = () => {
+  let resumeDataObj;
+  try {
+    resumeDataObj = JSON.parse(props.resume_data || '{}');
+  } catch (e) {
+    console.error('Failed to parse resume data', e);
+    return;
+  }
+  const templateId = props.template_id || 1;
+  printResume(templateId, resumeDataObj, props.resume_name);
+}
 </script>
 
 <style scoped>
@@ -42,21 +66,58 @@ const handleClick = () => emit('click', props)
   --text-sub: #6b7280;
   --line: #e5e7eb;
   --radius: 8px;
-  --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  --shadow-hover: 0 8px 20px rgba(0, 0, 0, 0.12);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.1); /* 减弱阴影更像列表项 */
+  --shadow-hover: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
   position: relative;
   display: flex;
-  flex-direction: column;
+  flex-direction: row; /* 改为横向布局 */
+  align-items: center;
+  justify-content: space-between;
   background: var(--card-bg);
   border-radius: var(--radius);
   overflow: hidden;
   box-shadow: var(--shadow);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition: all 0.2s ease;
   cursor: pointer;
+  border: 1px solid #f3f4f6;
+  padding-right: 16px; /* 为操作按钮留空间 */
 }
 .video-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
   box-shadow: var(--shadow-hover);
+  border-color: #e5e7eb;
+}
+
+/* 操作区 */
+.actions {
+  display: flex;
+  gap: 8px;
+  opacity: 0; /* 默认隐藏，悬浮显示 */
+  transition: opacity 0.2s ease;
+}
+
+.video-card:hover .actions {
+  opacity: 1;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  border: 1px solid #e5e7eb;
+  background: white;
+  color: #4b5563;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.action-btn:hover {
+  background: #f3f4f6;
+  color: #111827;
+  border-color: #d1d5db;
 }
 
 /* 封面 */

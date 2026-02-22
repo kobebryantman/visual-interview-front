@@ -8,7 +8,7 @@
           <div class="loading-skeleton" v-for="i in 6" :key="i"></div>
         </div>
         <div v-else-if="records.length > 0" class="records-list">
-          <div class="record-item" v-for="record in records" :key="record.id" @click="viewRecord(record.id, record.question_id)">
+          <div class="record-item" v-for="record in displayedRecords" :key="record.id" @click="viewRecord(record.id, record.question_id)">
             <div class="record-header">
               <div class="record-info">
                 <span class="record-id">题目 #{{ record.question_id }}</span>
@@ -48,9 +48,8 @@
   </div>
 </template>
 
-
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import QuestionPagination, { type PageRange } from '@/components/interview/QuestionPagination.vue'
 import { PageHeader } from '@/components'
 import { api } from '@/utils/user'
@@ -62,6 +61,12 @@ const total = ref<number>(0)
 const loading = ref<boolean>(false)
 const currentPage = ref<number>(1)
 const pageSize = ref<number>(20)
+
+const displayedRecords = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  const end = start + pageSize.value
+  return records.value.slice(start, end)
+})
 
 const startPracticing = () => {
   router.push('/questions')
@@ -114,9 +119,8 @@ const loadRecords = async () => {
 }
 
 async function onPageChange(newRange: PageRange) {
-  currentPage.value = newRange.start
-  console.log('[父组件] 需要拉取区间：', newRange)
-  // TODO: 如果后端支持分页，可以在这里调用分页接口
+  // 目前使用前端分页，计算当前页码即可
+  currentPage.value = Math.ceil(newRange.start / pageSize.value)
 }
 
 onMounted(() => {
@@ -134,12 +138,13 @@ onMounted(() => {
 }
 
 .practice-history-page {
-  max-width: 1800px;
-  margin: 0 auto;
-  padding: 48px 32px;
+  width: 100%;
+  margin: 0;
+  padding: 24px 20px;
   height: 100%;
   display: flex;
   flex-direction: column;
+  position: relative;
 }
 
 .page-header {
@@ -165,23 +170,25 @@ onMounted(() => {
 .video-scroll-container {
   flex: 1;
   overflow: auto;
-  margin-bottom: 32px;
+  margin-bottom: 0; /* Changed from 32px to 0 as padding-bottom handles spacing */
+  padding-bottom: 80px; /* Space for fixed pagination */
 }
 
 .records-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
 .record-item {
   background: rgba(255, 255, 255, 0.95);
   border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: 12px;
-  padding: 20px;
+  border-radius: 10px;
+  padding: 16px;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  box-sizing: border-box;
 }
 
 .record-item:hover {
@@ -194,31 +201,32 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
-  padding-bottom: 12px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+
 }
 
 .record-info {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .record-id {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   color: #333;
-  padding: 4px 8px;
+  padding: 3px 6px;
   background: rgba(0, 0, 0, 0.04);
   border-radius: 4px;
 }
 
 .record-score {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
-  padding: 4px 12px;
-  border-radius: 6px;
+  padding: 3px 10px;
+  border-radius: 5px;
 }
 
 .record-score.correct {
@@ -232,10 +240,10 @@ onMounted(() => {
 }
 
 .record-points {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   color: #666;
-  padding: 4px 8px;
+  padding: 3px 6px;
   background: rgba(0, 0, 0, 0.04);
   border-radius: 4px;
 }
@@ -248,7 +256,7 @@ onMounted(() => {
 .record-content {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 .record-answer {
@@ -258,14 +266,14 @@ onMounted(() => {
 }
 
 .answer-label {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   color: #666;
   flex-shrink: 0;
 }
 
 .answer-text {
-  font-size: 14px;
+  font-size: 13px;
   color: #333;
   line-height: 1.6;
   word-wrap: break-word;
@@ -276,9 +284,9 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 12px;
   color: #666;
-  padding: 8px 12px;
+  padding: 6px 10px;
   background: rgba(0, 0, 0, 0.02);
   border-radius: 6px;
   align-self: flex-start;
@@ -313,17 +321,18 @@ onMounted(() => {
 }
 
 .empty-state {
-  min-height: 400px;
+  min-height: 280px;
   background: rgba(0, 0, 0, 0.02);
   border: 2px dashed rgba(0, 0, 0, 0.06);
-  border-radius: 16px;
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 48px;
+  padding: 32px 24px;
   text-align: center;
   transition: all 0.3s ease;
+  box-sizing: border-box;
 }
 
 .empty-state:hover {
@@ -332,32 +341,32 @@ onMounted(() => {
 }
 
 .empty-icon {
-  font-size: 64px;
-  margin-bottom: 24px;
+  font-size: 48px;
+  margin-bottom: 16px;
   opacity: 0.5;
 }
 
 .empty-state h3 {
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 600;
   color: #374151;
-  margin: 0 0 12px 0;
+  margin: 0 0 8px 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
 }
 
 .empty-state p {
-  font-size: 15px;
+  font-size: 13px;
   color: #6b7280;
-  margin: 0 0 24px 0;
+  margin: 0 0 16px 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
 }
 
 .practice-button {
-  padding: 12px 24px;
+  padding: 8px 16px;
   background: rgba(0, 0, 0, 0.08);
   border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: 8px;
-  font-size: 14px;
+  border-radius: 6px;
+  font-size: 13px;
   font-weight: 500;
   color: #374151;
   cursor: pointer;
@@ -371,13 +380,11 @@ onMounted(() => {
 }
 
 .pagination-container {
-  height: 60px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: rgba(255, 255, 255, 0.8);
-  border-top: 1px solid rgba(0, 0, 0, 0.04);
-  padding-top: 16px;
+  width: 100%;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
 }
 
 @media (max-width: 768px) {
@@ -430,3 +437,4 @@ onMounted(() => {
   }
 }
 </style>
+

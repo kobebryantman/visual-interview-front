@@ -1,117 +1,146 @@
 <template>
   <div class="page-wrapper">
-    <div class="solve-page">
-      <!-- 左侧：题目信息 -->
-      <div class="question-panel">
-        <div class="panel-header">
-          <div class="header-left">
-            <span :class="['difficulty-badge', question.difficulty]">
-              {{ difficultyText }}
-            </span>
-            <span class="category-badge">{{ question.category }}</span>
-          </div>
-          <div class="header-right">
-            <QuestionFavorite v-if="!isFavorited" :item="question" />
-            <QuestionCancelFavorite v-else :item="question" />
-          </div>
+    <div class="solve-container">
+      <!-- 顶部操作栏 -->
+      <div class="top-bar">
+        <div class="left-actions">
+          <button class="back-btn" @click="router.back()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <h1 class="page-title">
+            <span class="id-badge">#{{ question.id }}</span>
+            {{ question.title }}
+          </h1>
         </div>
-
-        <div class="question-content">
-          <h1 class="question-title">{{ question.title }}</h1>
-          <div class="question-description" v-html="question.description"></div>
-        </div>
-
-        <div class="panel-footer">
-          <div class="stats">
-            <span class="stat-item">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 2v20M2 12h20" />
-              </svg>
-              {{ question.time_limit || "无限制" }}
-            </span>
-            <span class="stat-item">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 12a9 9 0 1 1-9 9 9 9 0 0 1 9-9 9 9 0 0 1-9 9 9 9 0 0 1 9 9z" />
-              </svg>
-              {{ question.memory_limit || "无限制" }}
-            </span>
+        <div class="right-actions">
+          <div class="timer-display" v-if="timer > 0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 6v6l4 2" />
+            </svg>
+            {{ formatTime(timer) }}
           </div>
+          <button class="submit-btn" @click="submitAnswer" :disabled="loading || !answer.trim()">
+            <span v-if="loading">提交中...</span>
+            <span v-else>提交运行</span>
+          </button>
         </div>
       </div>
 
-      <!-- 右侧：答题区域 -->
-      <div class="answer-panel">
-        <div class="panel-header">
-          <div class="tabs">
-            <button
-              v-for="tab in tabs"
-              :key="tab.id"
-              :class="['tab-btn', { active: activeTab === tab.id }]"
-              @click="activeTab = tab.id"
-            >
-              {{ tab.name }}
-            </button>
-          </div>
-          <div class="header-actions">
-            <button class="action-btn" @click="resetAnswer" title="重置">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M3 12a9 9 0 1 0 9-9 9 9 0 0 1-9 9 9 9 0 0 1-9-9 9 9 0 0 1 9 9z" />
-                <path d="M12 8v8M8 12h8" />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        <div class="answer-content">
-          <!-- 答案输入 -->
-          <div v-show="activeTab === 'answer'" class="answer-input-section">
-            <div class="answer-header">
-              <span class="answer-label">你的答案</span>
-              <span class="answer-timer" v-if="timer > 0">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M12 6v6l4 2" />
-                </svg>
-                做题用时: {{ formatTime(timer) }}
-              </span>
-            </div>
-            <textarea
-              v-model="answer"
-              class="answer-textarea"
-              placeholder="请输入你的答案..."
-              :disabled="loading"
-              @input="onAnswerInput"
-            ></textarea>
-          </div>
-
-          <!-- 答案解析 -->
-          <div v-show="activeTab === 'solution'" class="solution-section">
-            <div class="solution-content" v-if="showSolution">
-              <div class="solution-header">
-                <h3>参考答案</h3>
+      <div class="main-content">
+        <div class="content-wrapper">
+          <!-- 左侧：题目描述 -->
+          <div class="left-panel">
+            <div class="panel-header">
+              <div class="tabs">
+                <div class="tab-item active">题目描述</div>
+                <div class="tab-item">评论 ({{ commentCount }})</div>
               </div>
-              <div class="solution-body" v-html="question.standard_answer"></div>
             </div>
-            <div class="solution-placeholder" v-else>
-              <p>提交答案后查看参考答案</p>
+
+            <div class="panel-scroll-content">
+              <div class="question-header">
+                <div class="tags-row">
+                  <span :class="['difficulty-tag', question.difficulty]">
+                    {{ difficultyText }}
+                  </span>
+                  <span class="category-tag">{{ question.category }}</span>
+                </div>
+
+                <div class="meta-row">
+                  <div class="meta-item">
+                    <span class="label">时间限制</span>
+                    <span class="value">{{ question.time_limit || "1000ms" }}</span>
+                  </div>
+                  <div class="meta-item">
+                    <span class="label">内存限制</span>
+                    <span class="value">{{ question.memory_limit || "128MB" }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="question-body markdown-body" v-html="question.description"></div>
+
+              <div class="action-bar">
+                <QuestionFavorite v-if="!isFavorited" :item="question" @click="toggleFavorite" />
+                <QuestionCancelFavorite v-else :item="question" @click="toggleFavorite" />
+              </div>
             </div>
           </div>
-        </div>
+          <!-- 右侧：代码编辑 -->
+          <div class="right-panel">
+            <div class="panel-header">
+              <div class="tabs">
+                <button
+                  v-for="tab in tabs"
+                  :key="tab.id"
+                  :class="['tab-btn', { active: activeTab === tab.id }]"
+                  @click="activeTab = tab.id"
+                >
+                  {{ tab.name }}
+                </button>
+              </div>
+              <div class="editor-actions">
+                <button class="icon-btn" @click="resetAnswer" title="重置代码">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 12a9 9 0 1 0 9-9 9 9 0 0 1-9 9 9 9 0 0 1-9-9 9 9 0 0 1 9 9z" />
+                    <path d="M12 8v8M8 12h8" />
+                  </svg>
+                </button>
+              </div>
+            </div>
 
-        <div class="panel-footer">
-          <div class="footer-right">
-            <button class="submit-btn" @click="submitAnswer" :disabled="loading || !answer.trim()">
-              <span v-if="loading">提交中...</span>
-              <span v-else>提交答案</span>
-            </button>
+            <div class="editor-container">
+              <div v-show="activeTab === 'answer'" class="code-editor-wrapper">
+                <textarea
+                  v-model="answer"
+                  class="code-editor"
+                  placeholder="// 在此输入你的代码..."
+                  spellcheck="false"
+                  :disabled="loading"
+                  @input="onAnswerInput"
+                ></textarea>
+              </div>
+
+              <div v-show="activeTab === 'solution'" class="solution-wrapper">
+                <div class="solution-content" v-if="showSolution">
+                  <div class="solution-body markdown-body" v-html="question.standard_answer"></div>
+                </div>
+                <div class="empty-state" v-else>
+                  <div class="icon">🔒</div>
+                  <p>提交答案并通过后查看解析</p>
+                </div>
+              </div>
+
+              <div v-show="activeTab === 'evaluation'" class="evaluation-wrapper">
+                <div class="evaluation-actions">
+                  <button
+                    class="evaluate-btn"
+                    :disabled="evaluationLoading || !answer.trim()"
+                    @click="generateEvaluation"
+                  >
+                    <span v-if="evaluationLoading">生成中...</span>
+                    <span v-else>生成评价</span>
+                  </button>
+                </div>
+                <div v-if="evaluationText" class="evaluation-content">
+                  {{ evaluationText }}
+                </div>
+                <div v-else class="empty-state">
+                  <div class="icon">🤖</div>
+                  <p>{{ answer.trim() ? '点击生成获得 AI 评价' : '先输入答案再生成评价' }}</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-
-    <!-- 评论区域 -->
-    <div class="comments-container">
-      <Comments entityType="Question" :entityId="questionId" />
+      <!-- 底部评论区 -->
+      <div class="comments-container">
+        <Comments entityType="Question" :entityId="questionId" @count="updateCommentCount" />
+      </div>
     </div>
   </div>
 </template>
@@ -120,21 +149,24 @@
 import { ref, computed, onMounted, onUnmounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { api } from "@/utils/user";
+import { requestDifyChatStream } from "@/utils/dify";
 import QuestionFavorite from "@/components/interview/QuestionFavorite.vue";
 import QuestionCancelFavorite from "@/components/interview/QuestionCancelFavorite.vue";
 import Comments from "@/components/community/Comments.vue";
-
+import { useUserStore } from "@/stores/api";
+const userStore = useUserStore();
 const route = useRoute();
 const router = useRouter();
 
 const questionId = computed(() => parseInt(route.params.id as string));
+const commentCount = ref(0);
 
 const question = ref({
   id: 0,
-  title: "",
+  title: "加载中...",
   description: "",
   difficulty: "easy",
-  category: "",
+  category: "算法",
   time_limit: "",
   memory_limit: "",
   standard_answer: "",
@@ -149,13 +181,14 @@ const activeTab = ref("answer");
 const timer = ref(0);
 const timerInterval = ref<number | null>(null);
 const hasStartedTyping = ref(false);
+const evaluationText = ref("");
+const evaluationLoading = ref(false);
 
 const tabs = [
-  { id: "answer", name: "答案" },
-  { id: "solution", name: "答案解析" },
+  { id: "answer", name: "代码编辑" },
+  { id: "solution", name: "题解" },
+  { id: "evaluation", name: "AI 评价" },
 ];
-
-
 
 const difficultyText = computed(() => {
   const map: Record<string, string> = {
@@ -165,6 +198,10 @@ const difficultyText = computed(() => {
   };
   return map[question.value.difficulty] || "未知";
 });
+
+const updateCommentCount = (count: number) => {
+  commentCount.value = count;
+};
 
 onMounted(async () => {
   await loadQuestion();
@@ -186,7 +223,7 @@ async function loadQuestion() {
     loading.value = false;
   }
 }
-loadQuestion();
+
 async function checkFavorite() {
   try {
     const response = await api.get(`/favorited/${questionId.value}`);
@@ -195,8 +232,6 @@ async function checkFavorite() {
     console.error("检查收藏状态失败:", error);
   }
 }
-
-
 
 async function toggleFavorite() {
   try {
@@ -208,27 +243,26 @@ async function toggleFavorite() {
 }
 
 function resetAnswer() {
-  answer.value = "";
+  if (confirm("确定要重置代码吗？")) {
+    answer.value = "";
+  }
 }
 
 async function submitAnswer() {
-  if (!answer.value.trim()) {
-    return;
-  }
+  if (!answer.value.trim()) return;
 
   try {
     loading.value = true;
-
     const response = await api.post("/record/", {
       question_id: questionId.value,
       user_answer: answer.value,
-      time_used: Math.floor(Number(timer.value) / 1000)
+      time_used: Math.floor(Number(timer.value) / 1000),
     });
 
     showSolution.value = true;
-
+    // 这里可以使用更友好的 Toast 提示
     alert(
-      `提交成功！\n正确性: ${response.data.is_correct ? "正确" : "错误"}\n得分: ${
+      `运行成功！\n状态: ${response.data.is_correct ? "通过" : "未通过"}\n得分: ${
         response.data.score
       }`
     );
@@ -242,6 +276,7 @@ async function submitAnswer() {
 }
 
 function startTimer() {
+  if (timerInterval.value) return;
   timer.value = 0;
   timerInterval.value = window.setInterval(() => {
     timer.value += 1000;
@@ -268,609 +303,522 @@ function formatTime(ms: number): string {
   const remainingSeconds = seconds % 60;
   return `${minutes.toString().padStart(2, "0")}:${remainingSeconds.toString().padStart(2, "0")}`;
 }
+
+const stripHtml = (html: string) => html.replace(/<[^>]*>/g, "").trim();
+
+const generateEvaluation = async () => {
+  if (!answer.value.trim()) return;
+  evaluationLoading.value = true;
+  evaluationText.value = "";
+  try {
+    const prompt = [
+      "你是面试官，请对候选人的答案进行评价，并给出改进建议。",
+      `题目：${question.value.title}`,
+      `题目描述：${stripHtml(question.value.description)}`,
+      `参考答案：${stripHtml(question.value.standard_answer || "")}`,
+      `我的答案：${answer.value}`,
+      "请输出：总体评价、问题点、改进建议。",
+    ].join("\n");
+
+    const result = await requestDifyChatStream(
+      {
+        query: prompt,
+        inputs: {},
+        user: String(userStore.user?.id || "test_user"),
+      },
+      { token: userStore.token },
+      (text) => {
+        evaluationText.value = text;
+      }
+    );
+
+    evaluationText.value = result.text;
+  } catch (error) {
+    console.error("生成评价失败:", error);
+  } finally {
+    evaluationLoading.value = false;
+  }
+};
 </script>
 
 <style scoped>
 .page-wrapper {
   width: 100%;
-  min-height: 100vh;
-  background: #f8f9fa;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 24px 0;
-}
-
-.solve-page {
-  display: flex;
-  gap: 24px;
-  width: 100%;
-  max-width: 1600px;
-  padding: 0 24px;
-  box-sizing: border-box;
-  margin-bottom: 24px;
-}
-
-.question-panel,
-.answer-panel {
-  flex: 1;
-  background: #ffffff;
-  border-radius: 16px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  height: 100%;
+  background: #f4f4f5; /* Zinc-100 */
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid #e8e8e8;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-.question-panel {
-  flex: 1;
-  max-width: 50%;
+.solve-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
-.answer-panel {
-  flex: 1;
-}
-
-.panel-header {
+/* Top Bar */
+.top-bar {
+  height: 56px;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #e4e4e7; /* Zinc-200 */
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 24px;
-  border-bottom: 1px solid #e8e8e8;
-  background: #fafafa;
+  padding: 0 16px;
+  flex-shrink: 0;
+  z-index: 10;
 }
 
-.header-left {
+.left-actions {
   display: flex;
-  gap: 12px;
   align-items: center;
+  gap: 12px;
 }
 
-.difficulty-badge {
-  padding: 6px 14px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.difficulty-badge.easy {
-  background: #f0f0f0;
-  color: #666;
-  border: 1px solid #e0e0e0;
-}
-
-.difficulty-badge.medium {
-  background: #e8e8e8;
-  color: #555;
-  border: 1px solid #d8d8d8;
-}
-
-.difficulty-badge.hard {
-  background: #e0e0e0;
-  color: #333;
-  border: 1px solid #d0d0d0;
-}
-
-.category-badge {
-  padding: 6px 14px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 500;
-  background: #f5f5f5;
-  color: #666;
-  border: 1px solid #e8e8e8;
-}
-
-.header-right {
-  display: flex;
-  gap: 8px;
-}
-
-.favorite-btn {
-  width: 40px;
-  height: 40px;
-  border: 1px solid #e8e8e8;
-  background: #ffffff;
-  border-radius: 8px;
-  cursor: pointer;
+.back-btn {
+  width: 32px;
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
+  border: 1px solid #e4e4e7;
+  background: #fff;
+  border-radius: 6px;
+  color: #52525b; /* Zinc-600 */
+  cursor: pointer;
   transition: all 0.2s ease;
-  color: #999;
 }
 
-.favorite-btn:hover {
-  background: #f5f5f5;
-  color: #666;
-  border-color: #d8d8d8;
+.back-btn:hover {
+  background: #f4f4f5;
+  color: #18181b;
 }
 
-.favorite-btn.active {
-  color: #333;
-  background: #f0f0f0;
+.back-btn svg {
+  width: 18px;
+  height: 18px;
 }
 
-.favorite-btn svg {
-  width: 20px;
-  height: 20px;
-}
-
-.question-content {
-  flex: 1;
-  padding: 28px 24px;
-  overflow-y: auto;
-  background: #ffffff;
-}
-
-.question-title {
-  font-size: 26px;
-  font-weight: 700;
-  color: #1a1a1a;
-  margin: 0 0 20px 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
-    "Microsoft YaHei", sans-serif;
-  line-height: 1.4;
-}
-
-.question-description {
-  font-size: 15px;
-  line-height: 1.8;
-  color: #4a4a4a;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
-    "Microsoft YaHei", sans-serif;
-}
-
-.question-description >>> pre {
-  background: #f8f9fa;
-  padding: 16px;
-  border-radius: 8px;
-  overflow-x: auto;
-  border: 1px solid #e8e8e8;
-}
-
-.question-description >>> code {
-  background: #f0f0f0;
-  padding: 3px 8px;
-  border-radius: 4px;
-  font-family: "Courier New", monospace;
-  font-size: 13px;
-  color: #333;
-}
-
-.panel-footer {
-  padding: 16px 24px;
-  border-top: 1px solid #e8e8e8;
-  background: #fafafa;
-}
-
-.stats {
-  display: flex;
-  gap: 24px;
-}
-
-.stat-item {
+.page-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #18181b;
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
-  color: #666;
-  font-weight: 500;
+  margin: 0;
 }
 
-.stat-item svg {
-  width: 18px;
-  height: 18px;
+.id-badge {
+  font-size: 12px;
+  background: #f4f4f5;
+  color: #71717a;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: monospace;
+}
+
+.right-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.timer-display {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: monospace;
+  font-size: 14px;
+  color: #52525b;
+  background: #fff;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid #e4e4e7;
+}
+
+.timer-display svg {
+  width: 16px;
+  height: 16px;
+  color: #71717a;
+}
+
+.submit-btn {
+  height: 32px;
+  padding: 0 16px;
+  background: #18181b; /* Zinc-900 */
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.submit-btn:hover:not(:disabled) {
+  background: #27272a; /* Zinc-800 */
+  transform: translateY(-1px);
+}
+
+.submit-btn:disabled {
+  background: #a1a1aa;
+  cursor: not-allowed;
+}
+
+/* Main Content */
+.main-content {
+  /* Use viewport height calculation to force size */
+  height: calc(100vh - 470px); 
+  display: flex;
+  overflow: hidden;
+  background: #fff;
+  flex-shrink: 0;
+  border-bottom: 1px solid #e4e4e7;
+  flex-direction: column;
+}
+.content-wrapper {
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+  height: 100%;
+}
+
+/* Left Panel */
+.left-panel {
+  width: 40%;
+  min-width: 350px;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #e4e4e7;
+  background: #fff;
+}
+
+.panel-header {
+  height: 48px;
+  border-bottom: 1px solid #e4e4e7;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  background: #fafafa; /* Zinc-50 */
+  flex-shrink: 0;
 }
 
 .tabs {
   display: flex;
-  gap: 4px;
-  background: #f0f0f0;
-  padding: 4px;
-  border-radius: 8px;
+  gap: 24px;
+  height: 100%;
+}
+
+.tab-item {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: #71717a;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.2s;
+}
+
+.tab-item:hover {
+  color: #18181b;
+}
+
+.tab-item.active {
+  color: #18181b;
+  font-weight: 600;
+}
+
+.tab-item.active::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: #18181b;
+}
+
+.panel-scroll-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+.question-header {
+  margin-bottom: 24px;
+}
+
+.tags-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.difficulty-tag {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.difficulty-tag.easy {
+  background: #ecfdf5;
+  color: #059669;
+}
+.difficulty-tag.medium {
+  background: #fffbeb;
+  color: #d97706;
+}
+.difficulty-tag.hard {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.category-tag {
+  background: #f4f4f5;
+  color: #52525b;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.meta-row {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: #71717a;
+}
+
+.meta-item .label {
+  margin-right: 4px;
+}
+
+.meta-item .value {
+  color: #18181b;
+  font-weight: 500;
+}
+
+.question-body {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #27272a;
+  margin-bottom: 32px;
+}
+
+.action-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.divider {
+  height: 1px;
+  background: #e4e4e7;
+  margin: 24px -24px;
+}
+
+/* Right Panel */
+.right-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #fafafa;
+  overflow: hidden;
+}
+
+.right-panel .panel-header {
+  justify-content: space-between;
 }
 
 .tab-btn {
-  padding: 8px 20px;
-  border: none;
+  height: 100%;
   background: transparent;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 500;
-  color: #666;
+  border: none;
+  font-size: 13px;
+  color: #71717a;
   cursor: pointer;
-  transition: all 0.2s ease;
+  padding: 0 12px;
+  position: relative;
+  transition: all 0.2s;
 }
 
 .tab-btn:hover {
-  color: #333;
+  color: #18181b;
+  background: #f4f4f5;
 }
 
 .tab-btn.active {
-  background: #ffffff;
-  color: #333;
+  color: #18181b;
   font-weight: 600;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  background: #fff;
+  border-top: 2px solid #18181b; /* Top highlight for editor tabs */
+  border-bottom: 1px solid transparent; /* Cover bottom border */
+  margin-bottom: -1px;
 }
 
-.header-actions {
+.editor-actions {
   display: flex;
   gap: 8px;
 }
 
-.action-btn {
-  width: 40px;
-  height: 40px;
-  border: 1px solid #e8e8e8;
-  background: #ffffff;
-  border-radius: 8px;
-  cursor: pointer;
+.icon-btn {
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s ease;
-  color: #999;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #71717a;
+  cursor: pointer;
+  transition: all 0.2s;
 }
 
-.action-btn:hover {
-  background: #f5f5f5;
-  color: #666;
-  border-color: #d8d8d8;
+.icon-btn:hover {
+  background: #e4e4e7;
+  color: #18181b;
 }
 
-.action-btn svg {
-  width: 18px;
-  height: 18px;
-}
-
-.answer-content {
-  flex: 1;
-  overflow-y: auto;
-  background: #ffffff;
-}
-
-.answer-input-section {
-  height: 100%;
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-}
-
-.answer-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-
-.answer-label {
-  font-size: 15px;
-  font-weight: 600;
-  color: #1a1a1a;
-}
-
-.answer-timer {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: #666;
-  background: #f0f0f0;
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-weight: 600;
-  border: 1px solid #e8e8e8;
-}
-
-.answer-timer svg {
+.icon-btn svg {
   width: 16px;
   height: 16px;
 }
 
-.answer-textarea {
-  width: 100%;
+.editor-container {
   flex: 1;
-  min-height: 400px;
-  padding: 20px;
-  border: 1px solid #e8e8e8;
-  border-radius: 12px;
-  font-size: 14px;
-  font-family: "Courier New", monospace;
-  line-height: 1.6;
-  color: #333;
+  position: relative;
+  background: #fff;
+}
+
+.code-editor-wrapper {
+  height: 100%;
+  width: 100%;
+}
+
+.code-editor {
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  border: none;
   resize: none;
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  background: #fff;
+  color: #18181b;
   outline: none;
-  transition: all 0.2s ease;
-  background: #fafafa;
 }
 
-.answer-textarea:focus {
-  border-color: #333;
-  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
-  background: #ffffff;
-}
-
-.answer-textarea::placeholder {
-  color: #aaa;
-}
-
-.answer-textarea:disabled {
-  background: #f8f9fa;
-  cursor: not-allowed;
-  color: #999;
-}
-
-.testcase-section {
+.solution-wrapper {
+  height: 100%;
+  overflow-y: auto;
   padding: 24px;
 }
 
-.testcase-item {
-  background: #f8f9fa;
-  border: 1px solid #e8e8e8;
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 16px;
-}
-
-.testcase-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-
-.testcase-title {
-  font-size: 15px;
-  font-weight: 600;
-  color: #1a1a1a;
-}
-
-.testcase-status {
-  font-size: 12px;
-  font-weight: 600;
-  padding: 6px 12px;
-  border-radius: 6px;
-}
-
-.testcase-status.pass {
-  background: #e8f5e9;
-  color: #4caf50;
-  border: 1px solid #c8e6c9;
-}
-
-.testcase-status.fail {
-  background: #ffebee;
-  color: #f44336;
-  border: 1px solid #ffcdd2;
-}
-
-.testcase-status.untested {
-  background: #f5f5f5;
-  color: #999;
-  border: 1px solid #e8e8e8;
-}
-
-.testcase-body {
+.evaluation-wrapper {
+  height: 100%;
+  overflow-y: auto;
+  padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-
-.testcase-row {
-  display: flex;
-  gap: 12px;
-  font-size: 13px;
-}
-
-.testcase-row .label {
-  font-weight: 600;
-  color: #666;
-  min-width: 70px;
-}
-
-.testcase-row .value {
-  flex: 1;
-  background: #ffffff;
-  padding: 12px 16px;
-  border-radius: 8px;
-  font-family: "Courier New", monospace;
-  color: #333;
-  border: 1px solid #e8e8e8;
-}
-
-.solution-section {
-  padding: 24px;
-}
-
-.solution-placeholder {
-  padding: 60px 24px;
-  text-align: center;
-  color: #999;
-  font-size: 15px;
-  background: #f8f9fa;
-  border-radius: 12px;
-  border: 1px dashed #e8e8e8;
-}
-
-.solution-content {
-  background: #f8f9fa;
-  border: 1px solid #e8e8e8;
-  border-radius: 12px;
-  padding: 24px;
-}
-
-.solution-header {
-  margin-bottom: 20px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #e8e8e8;
-}
-
-.solution-header h3 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-  color: #1a1a1a;
-}
-
-.solution-body {
-  font-size: 14px;
-  line-height: 1.8;
-  color: #4a4a4a;
-  font-family: "Courier New", monospace;
-}
-
-.panel-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px 24px;
-  border-top: 1px solid #e8e8e8;
-  background: #fafafa;
-}
-
-.footer-left {
-  display: flex;
   gap: 16px;
 }
 
-.timer {
+.evaluation-actions {
   display: flex;
+  justify-content: flex-end;
+}
+
+.evaluate-btn {
+  height: 32px;
+  padding: 0 16px;
+  background: #18181b;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.evaluate-btn:disabled {
+  background: #a1a1aa;
+  cursor: not-allowed;
+}
+
+.evaluation-content {
+  white-space: pre-wrap;
+  line-height: 1.6;
+  font-size: 14px;
+  color: #18181b;
+  background: #f8fafc;
+  border: 1px solid #e4e4e7;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.empty-state {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  font-size: 15px;
-  font-weight: 600;
-  color: #666;
-  font-family: "Courier New", monospace;
-}
-
-.timer svg {
-  width: 20px;
-  height: 20px;
-}
-
-.footer-right {
-  display: flex;
+  justify-content: center;
+  color: #a1a1aa;
   gap: 12px;
 }
 
-.submit-btn {
-  padding: 12px 32px;
-  background: linear-gradient(135deg, #333 0%, #555 100%);
-  border: none;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #fff;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.submit-btn:hover:not(:disabled) {
-  background: linear-gradient(135deg, #444 0%, #666 100%);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  transform: translateY(-2px);
-}
-
-.submit-btn:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: none;
-}
-
-.submit-btn:disabled {
+.empty-state .icon {
+  font-size: 32px;
   opacity: 0.5;
-  cursor: not-allowed;
-  background: #e0e0e0;
 }
 
+/* Markdown Styles */
+:deep(.markdown-body) {
+  font-size: 14px;
+  color: #3f3f46;
+}
+:deep(.markdown-body h1),
+:deep(.markdown-body h2),
+:deep(.markdown-body h3) {
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+  color: #18181b;
+}
+:deep(.markdown-body p) {
+  margin-bottom: 1em;
+}
+:deep(.markdown-body code) {
+  background: #f4f4f5;
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-family: monospace;
+  color: #ef4444;
+}
+:deep(.markdown-body pre) {
+  background: #f4f4f5;
+  padding: 12px;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 1em 0;
+  align-items: center;
+}
+
+/* Comments Container */
 .comments-container {
-  width: 100%;
-  max-width: 1800px;
-  margin: 0 auto;
-  padding: 0 40px;
-  box-sizing: border-box;
-}
-
-/* 响应式设计 */
-@media (max-width: 1200px) {
-  .solve-page {
-    flex-direction: column;
-  }
-
-  .question-panel {
-    max-width: 100%;
-    min-height: 450px;
-  }
-
-  .answer-panel {
-    min-height: 450px;
-  }
-
-  .comments-container {
-    padding: 0 20px;
-  }
-}
-
-@media (max-width: 768px) {
-  .page-wrapper {
-    padding: 16px 0;
-  }
-
-  .solve-page {
-    padding: 0 16px;
-    gap: 16px;
-    margin-bottom: 16px;
-  }
-
-  .comments-container {
-    padding: 0 16px;
-  }
-
-  .question-title {
-    font-size: 22px;
-  }
-
-  .answer-textarea {
-    min-height: 300px;
-  }
-
-  .panel-header {
-    padding: 16px 20px;
-  }
-
-  .question-content {
-    padding: 20px;
-  }
-
-  .answer-input-section {
-    padding: 20px;
-  }
-}
-
-/* 滚动条样式 */
-.question-content::-webkit-scrollbar,
-.answer-content::-webkit-scrollbar {
-  width: 6px;
-}
-
-.question-content::-webkit-scrollbar-track,
-.answer-content::-webkit-scrollbar-track {
-  background: #f0f0f0;
-}
-
-.question-content::-webkit-scrollbar-thumb,
-.answer-content::-webkit-scrollbar-thumb {
-  background: #ccc;
-  border-radius: 3px;
-}
-
-.question-content::-webkit-scrollbar-thumb:hover,
-.answer-content::-webkit-scrollbar-thumb:hover {
-  background: #999;
+  padding: 16px 24px;
+  background: #f9fafb; /* Lighter gray */
+  flex-shrink: 0;
+  border-top: 1px solid #e4e4e7;
 }
 </style>

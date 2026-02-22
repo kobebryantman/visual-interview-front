@@ -23,7 +23,9 @@
     "element-plus": "^2.11.8",
     "gasp": "^0.0.2",
     "gsap": "^3.13.0",
+    "html2canvas": "^1.4.1",
     "jsonc-parser": "^3.3.1",
+    "jspdf": "^4.1.0",
     "mediasoup-client": "^3.18.6",
     "pinia": "^3.0.3",
     "pinia-plugin-persistedstate": "^4.7.1",
@@ -31,7 +33,8 @@
     "three": "^0.182.0",
     "vite-plugin-static-copy": "^3.1.4",
     "vue": "^3.5.22",
-    "vue-router": "^4.6.3"
+    "vue-router": "^4.6.3",
+    "vue3-sfc-loader": "^0.9.5"
   },
   "devDependencies": {
     "@tsconfig/node22": "^22.0.2",

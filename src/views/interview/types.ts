@@ -6,7 +6,7 @@ export type InterviewStatus = 'pending' | 'passed' | 'rejected' | 'pending_revie
 
 // 会议/面试预约
 export interface Meeting {
-  id: string;
+  id: string | number; // Updated to support number from backend
   roomId: string;
   title?: string;
   position: string;
@@ -17,35 +17,36 @@ export interface Meeting {
   interviewerName?: string;
   startTime: string;
   endTime?: string;
-  duration: number; // 分钟
+  duration?: number; // 分钟
   status: MeetingStatus;
   hasPassword?: boolean;
   password?: string;
-  allowScreenShare: boolean;
-  enableAI: boolean;
-  allowRecord: boolean;
+  allowScreenShare?: boolean;
+  enableAI?: boolean;
+  allowRecord?: boolean;
   resumeUrl?: string; // 简历附件URL
   description?: string;
-  createdAt: string;
+  createdAt?: string;
 }
 
 // 面试记录/评价
 export interface InterviewRecord {
-  id: string;
-  meetingId: string;
+  id: string | number;
+  meetingId?: string;
   candidateName: string;
   candidateAvatar?: string;
   interviewerName: string;
   interviewerAvatar?: string;
   position: string;
   score: number; // 0-10
+  result?: string; // pass, reject, pending
   tags: string[];
   summary: string;
   detailedReview?: string;
   date: string;
-  duration: number;
-  reviewed: boolean;
-  status: InterviewStatus;
+  duration?: number;
+  reviewed?: boolean;
+  status?: InterviewStatus;
   // 评价维度
   dimensions?: {
     technical?: number; // 技术能力
@@ -55,6 +56,13 @@ export interface InterviewRecord {
     potential?: number; // 发展潜力
   };
 }
+
+export interface InterviewStats {
+  pendingCount: number;
+  passRate: number;
+  totalInterviews: number;
+}
+
 
 // 会议参与者
 export interface Participant {

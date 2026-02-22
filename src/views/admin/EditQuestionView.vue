@@ -349,7 +349,6 @@ onMounted(() => {
   border-radius: 16px;
   padding: 32px;
   width: 100%;
-  max-width: 600px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 

@@ -1,109 +1,127 @@
 <template>
   <div class="comments-section">
     <div class="comments-panel">
+      <!-- 头部：标题与排序/统计 -->
       <div class="panel-header">
-        <h3>讨论区</h3>
-        <span class="comment-count">{{ comments.length }} 条评论</span>
+        <div class="header-left">
+          <h3>讨论</h3>
+          <span class="count-badge" v-if="comments.length">{{ comments.length }}</span>
+        </div>
+        <div class="header-right">
+          <!-- 预留排序功能 -->
+        </div>
       </div>
 
-      <div class="comments-content">
-        <!-- 发表评论 -->
-        <div class="comment-input-section">
-          <textarea
-            v-model="newComment"
-            class="comment-textarea"
-            placeholder="发表你的看法..."
-            rows="3"
-          ></textarea>
-          <div class="comment-input-actions">
-            <button
-              class="submit-comment-btn"
-              @click="submitComment"
-              :disabled="!newComment.trim()"
-            >
-              发表评论
-            </button>
+      <div class="comments-body">
+        <!-- 输入框区域 -->
+        <div class="input-area">
+          <div class="user-avatar">
+            <div class="avatar-circle">我</div>
+          </div>
+          <div class="input-wrapper">
+            <textarea
+              v-model="newComment"
+              class="comment-input"
+              placeholder="发表你的看法..."
+              rows="1"
+              @focus="isInputFocused = true"
+              @blur="handleInputBlur"
+            ></textarea>
+            <div class="input-footer" v-show="isInputFocused || newComment">
+              <button
+                class="submit-btn"
+                @click="submitComment"
+                :disabled="!newComment.trim()"
+              >
+                评论
+              </button>
+            </div>
           </div>
         </div>
 
         <!-- 评论列表 -->
-        <div class="comments-list">
+        <div class="list-area">
+          <div v-if="comments.length === 0" class="empty-state">
+            暂无评论，来抢沙发吧~
+          </div>
+          
           <div class="comment-item" v-for="comment in comments" :key="comment.id">
-            <div class="comment-avatar">
-              <div class="avatar-placeholder">{{ comment.user_id }}</div>
+            <div class="item-avatar">
+              <div class="avatar-circle">{{ comment.user_id }}</div>
             </div>
-            <div class="comment-body">
-              <div class="comment-header">
-                <span class="comment-user">用户{{ comment.user_id }}</span>
-                <span class="comment-time">{{ formatCommentTime(comment.created_at) }}</span>
+            
+            <div class="item-content">
+              <div class="item-header">
+                <span class="username">用户 {{ comment.user_id }}</span>
+                <span class="time">{{ formatCommentTime(comment.created_at) }}</span>
               </div>
-              <div class="comment-content">{{ comment.content }}</div>
-              <div class="comment-actions">
+              
+              <div class="item-text">{{ comment.content }}</div>
+              
+              <div class="item-actions">
                 <button 
-                  class="comment-action-btn" 
+                  class="action-btn" 
                   :class="{ active: comment.is_liked }"
                   @click="comment.is_liked ? unlikeComment(comment.id) : likeComment(comment.id)"
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path
-                      d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"
-                    />
+                    <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
                   </svg>
-                  {{ comment.likes_count }}
+                  <span v-if="comment.likes_count">{{ comment.likes_count }}</span>
+                  <span v-else>赞</span>
                 </button>
-                <button class="comment-action-btn" @click="startReply(comment.id)">
+                
+                <button class="action-btn" @click="startReply(comment.id)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                  </svg>
                   回复
                 </button>
               </div>
-              
+
               <!-- 回复输入框 -->
-              <div v-if="replyingTo === comment.id" class="reply-input-section">
+              <div v-if="replyingTo === comment.id" class="reply-box">
                 <textarea
                   v-model="replyContent"
-                  class="reply-textarea"
-                  placeholder="回复评论..."
+                  class="reply-input"
+                  placeholder="写下你的回复..."
                   rows="2"
+                  ref="replyInputRef"
                 ></textarea>
-                <div class="reply-input-actions">
-                  <button class="cancel-reply-btn" @click="cancelReply">取消</button>
+                <div class="reply-footer">
+                  <button class="cancel-btn" @click="cancelReply">取消</button>
                   <button 
-                    class="submit-reply-btn" 
+                    class="confirm-btn" 
                     @click="submitReply(comment.id)"
                     :disabled="!replyContent.trim()"
                   >
-                    发送回复
+                    回复
                   </button>
                 </div>
               </div>
-              
-              <!-- 回复列表 -->
+
+              <!-- 回复列表 (嵌套) -->
               <div v-if="comment.replies && comment.replies.length > 0" class="replies-list">
-                <div 
-                  class="reply-item" 
-                  v-for="reply in comment.replies" 
-                  :key="reply.id"
-                >
-                  <div class="reply-avatar">
-                    <div class="avatar-placeholder">{{ reply.user_id }}</div>
+                <div class="reply-item" v-for="reply in comment.replies" :key="reply.id">
+                  <div class="item-avatar small">
+                    <div class="avatar-circle small">{{ reply.user_id }}</div>
                   </div>
-                  <div class="reply-body">
-                    <div class="reply-header">
-                      <span class="reply-user">用户{{ reply.user_id }}</span>
-                      <span class="reply-time">{{ formatCommentTime(reply.created_at) }}</span>
+                  <div class="item-content">
+                    <div class="item-header">
+                      <span class="username">用户 {{ reply.user_id }}</span>
+                      <span class="time">{{ formatCommentTime(reply.created_at) }}</span>
                     </div>
-                    <div class="reply-content">{{ reply.content }}</div>
-                    <div class="reply-actions">
+                    <div class="item-text">{{ reply.content }}</div>
+                    <div class="item-actions">
                       <button 
-                        class="comment-action-btn" 
+                        class="action-btn"
                         :class="{ active: reply.is_liked }"
                         @click="reply.is_liked ? unlikeComment(reply.id) : likeComment(reply.id)"
                       >
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <path
-                            d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"
-                          />
+                          <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
                         </svg>
-                        {{ reply.likes_count }}
+                        <span v-if="reply.likes_count">{{ reply.likes_count }}</span>
                       </button>
                     </div>
                   </div>
@@ -118,7 +136,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, nextTick } from 'vue'
 import { api } from '@/utils/user'
 
 const props = defineProps<{
@@ -126,10 +144,16 @@ const props = defineProps<{
   entityId: number
 }>()
 
+const emit = defineEmits<{
+  (e: 'count', count: number): void
+}>()
+
 const comments = ref<any[]>([])
 const newComment = ref('')
 const replyingTo = ref<number | null>(null)
 const replyContent = ref('')
+const isInputFocused = ref(false)
+const replyInputRef = ref<HTMLTextAreaElement | null>(null)
 
 onMounted(async () => {
   await loadComments()
@@ -139,15 +163,14 @@ async function loadComments() {
   try {
     const response = await api.get(`/comments/entity/${props.entityType}/${props.entityId}`)
     comments.value = response.data
+    emit('count', comments.value.length)
   } catch (error) {
     console.error('加载评论失败:', error)
   }
 }
 
 async function submitComment() {
-  if (!newComment.value.trim()) {
-    return
-  }
+  if (!newComment.value.trim()) return
 
   try {
     const response = await api.post('/comments/', {
@@ -157,17 +180,16 @@ async function submitComment() {
     })
     
     comments.value.unshift(response.data)
+    emit('count', comments.value.length)
     newComment.value = ''
+    isInputFocused.value = false
   } catch (error) {
     console.error('发表评论失败:', error)
-    alert('发表评论失败，请重试')
   }
 }
 
 async function submitReply(commentId: number) {
-  if (!replyContent.value.trim()) {
-    return
-  }
+  if (!replyContent.value.trim()) return
 
   try {
     const response = await api.post('/comments/', {
@@ -189,27 +211,13 @@ async function submitReply(commentId: number) {
     replyingTo.value = null
   } catch (error) {
     console.error('回复评论失败:', error)
-    alert('回复评论失败，请重试')
   }
 }
 
 async function likeComment(commentId: number) {
   try {
     await api.post(`/comments/${commentId}/like`)
-    
-    const updateLikes = (commentList: any[]) => {
-      for (const comment of commentList) {
-        if (comment.id === commentId) {
-          comment.likes_count++
-          comment.is_liked = true
-        }
-        if (comment.replies) {
-          updateLikes(comment.replies)
-        }
-      }
-    }
-    
-    updateLikes(comments.value)
+    updateLikes(comments.value, commentId, 1, true)
   } catch (error) {
     console.error('点赞失败:', error)
   }
@@ -218,33 +226,42 @@ async function likeComment(commentId: number) {
 async function unlikeComment(commentId: number) {
   try {
     await api.delete(`/comments/${commentId}/like`)
-    
-    const updateLikes = (commentList: any[]) => {
-      for (const comment of commentList) {
-        if (comment.id === commentId) {
-          comment.likes_count--
-          comment.is_liked = false
-        }
-        if (comment.replies) {
-          updateLikes(comment.replies)
-        }
-      }
-    }
-    
-    updateLikes(comments.value)
+    updateLikes(comments.value, commentId, -1, false)
   } catch (error) {
     console.error('取消点赞失败:', error)
+  }
+}
+
+function updateLikes(list: any[], id: number, delta: number, status: boolean) {
+  for (const item of list) {
+    if (item.id === id) {
+      item.likes_count += delta
+      item.is_liked = status
+      return
+    }
+    if (item.replies) {
+      updateLikes(item.replies, id, delta, status)
+    }
   }
 }
 
 function startReply(commentId: number) {
   replyingTo.value = commentId
   replyContent.value = ''
+  nextTick(() => {
+    // Focus reply input if needed (requires ref array handling)
+  })
 }
 
 function cancelReply() {
   replyingTo.value = null
   replyContent.value = ''
+}
+
+function handleInputBlur() {
+  if (!newComment.value) {
+    isInputFocused.value = false
+  }
 }
 
 function formatCommentTime(time: string) {
@@ -259,7 +276,7 @@ function formatCommentTime(time: string) {
   if (minutes < 1) return '刚刚'
   if (minutes < 60) return `${minutes}分钟前`
   if (hours < 24) return `${hours}小时前`
-  if (days < 7) return `${days}天前`
+  if (days < 30) return `${days}天前`
   
   return date.toLocaleDateString('zh-CN')
 }
@@ -267,401 +284,291 @@ function formatCommentTime(time: string) {
 
 <style scoped>
 .comments-section {
-  width: 100%;
-  max-width: 1600px;
-  padding: 0 24px;
-  box-sizing: border-box;
-  margin: 0 auto;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  font-family: 'Inter', sans-serif;
 }
 
 .comments-panel {
-  background: #ffffff;
-  border-radius: 16px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  border: 1px solid #e8e8e8;
-  min-height: 500px;
+  height: 100%;
 }
 
-.comments-panel .panel-header {
+.panel-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid #e4e4e7;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 24px;
-  border-bottom: 1px solid #e8e8e8;
-  background: #fafafa;
+  background: #fff;
 }
 
-.comments-panel .panel-header h3 {
-  font-size: 18px;
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-left h3 {
+  font-size: 15px;
   font-weight: 600;
-  color: #1a1a1a;
+  color: #18181b;
   margin: 0;
 }
 
-.comment-count {
-  font-size: 14px;
-  color: #999;
+.count-badge {
+  background: #f4f4f5;
+  color: #52525b;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 12px;
   font-weight: 500;
-  background: #f0f0f0;
-  padding: 6px 12px;
-  border-radius: 20px;
 }
 
-.comments-content {
+.comments-body {
   flex: 1;
   overflow-y: auto;
-  padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 28px;
 }
 
-.comment-input-section {
-  background: #f8f9fa;
-  border-radius: 12px;
+.input-area {
   padding: 20px;
-  border: 1px solid #e8e8e8;
+  border-bottom: 1px solid #e4e4e7;
+  display: flex;
+  gap: 12px;
+  background: #fafafa;
 }
 
-.comment-textarea {
-  width: 100%;
-  min-height: 100px;
-  padding: 16px;
-  border: 1px solid #e8e8e8;
-  border-radius: 8px;
+.user-avatar {
+  flex-shrink: 0;
+}
+
+.avatar-circle {
+  width: 36px;
+  height: 36px;
+  background: #18181b;
+  color: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 14px;
+  font-weight: 500;
+}
+
+.input-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.comment-input {
+  width: 100%;
+  min-height: 40px;
+  padding: 10px 12px;
+  border: 1px solid #e4e4e7;
+  border-radius: 8px;
+  background: #fff;
+  color: #18181b;
   font-family: inherit;
-  resize: vertical;
-  background: #ffffff;
-  transition: all 0.2s ease;
-  box-sizing: border-box;
-  line-height: 1.6;
-}
-
-.comment-textarea:focus {
+  font-size: 14px;
+  line-height: 1.5;
+  resize: none;
+  transition: all 0.2s;
   outline: none;
-  border-color: #333;
-  background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
 }
 
-.comment-input-actions {
+.comment-input:focus {
+  border-color: #a1a1aa;
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(24, 24, 27, 0.05);
+}
+
+.input-footer {
   display: flex;
   justify-content: flex-end;
-  margin-top: 16px;
 }
 
-.submit-comment-btn {
-  padding: 10px 24px;
-  background: linear-gradient(135deg, #333 0%, #555 100%);
-  border: none;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
+.submit-btn {
+  background: #18181b;
   color: #fff;
+  border: none;
+  padding: 6px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.2s;
 }
 
-.submit-comment-btn:hover:not(:disabled) {
-  background: linear-gradient(135deg, #444 0%, #666 100%);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  transform: translateY(-2px);
+.submit-btn:hover:not(:disabled) {
+  background: #27272a;
 }
 
-.submit-comment-btn:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: none;
-}
-
-.submit-comment-btn:disabled {
-  opacity: 0.5;
+.submit-btn:disabled {
+  background: #e4e4e7;
+  color: #a1a1aa;
   cursor: not-allowed;
-  background: #e0e0e0;
 }
 
-.comments-list {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+.list-area {
+  flex: 1;
+  padding: 0 20px 20px;
+}
+
+.empty-state {
+  padding: 40px 0;
+  text-align: center;
+  color: #a1a1aa;
+  font-size: 14px;
 }
 
 .comment-item {
   display: flex;
-  gap: 16px;
-  padding: 20px;
-  background: #f8f9fa;
-  border-radius: 12px;
-  border: 1px solid #e8e8e8;
-  transition: all 0.2s ease;
+  gap: 12px;
+  padding: 20px 0;
+  border-bottom: 1px solid #f4f4f5;
 }
 
-.comment-item:hover {
-  background: #f0f0f0;
-  border-color: #d8d8d8;
+.comment-item:last-child {
+  border-bottom: none;
 }
 
-.comment-avatar {
-  flex-shrink: 0;
+.item-avatar .avatar-circle {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+  background: #f4f4f5;
+  color: #52525b;
 }
 
-.avatar-placeholder {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #666 0%, #999 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.comment-body {
+.item-content {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 
-.comment-header {
+.item-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
 }
 
-.comment-user {
-  font-size: 15px;
-  font-weight: 600;
-  color: #1a1a1a;
-}
-
-.comment-time {
+.username {
   font-size: 13px;
-  color: #999;
+  font-weight: 600;
+  color: #18181b;
 }
 
-.comment-content {
+.time {
+  font-size: 12px;
+  color: #a1a1aa;
+}
+
+.item-text {
   font-size: 14px;
-  color: #4a4a4a;
-  line-height: 1.7;
+  line-height: 1.6;
+  color: #3f3f46;
+  margin-bottom: 8px;
+  white-space: pre-wrap;
 }
 
-.comment-actions {
+.item-actions {
   display: flex;
-  gap: 20px;
-  margin-top: 6px;
+  gap: 16px;
 }
 
-.comment-action-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 16px;
+.action-btn {
   background: transparent;
   border: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #71717a;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.action-btn:hover {
+  color: #18181b;
+}
+
+.action-btn.active {
+  color: #ef4444;
+}
+
+.action-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.reply-box {
+  margin-top: 12px;
+  padding-left: 0;
+}
+
+.reply-input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #e4e4e7;
   border-radius: 6px;
   font-size: 13px;
-  color: #999;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.comment-action-btn svg {
-  width: 16px;
-  height: 16px;
-}
-
-.comment-action-btn:hover {
-  background: #e8e8e8;
-  color: #666;
-}
-
-.comment-action-btn:active {
-  transform: scale(0.98);
-}
-
-.comment-action-btn.active {
-  color: #333;
-  background: #e0e0e0;
-}
-
-.comment-action-btn.active svg {
-  fill: #333;
-  stroke: #333;
-}
-
-.reply-input-section {
-  margin-top: 16px;
-  padding: 16px;
-  background: #f0f0f0;
-  border-radius: 12px;
-  border: 1px solid #e8e8e8;
-}
-
-.reply-textarea {
-  width: 100%;
-  min-height: 80px;
-  padding: 12px 16px;
-  border: 1px solid #e8e8e8;
-  border-radius: 8px;
-  font-size: 14px;
-  font-family: inherit;
+  margin-bottom: 8px;
   resize: none;
   outline: none;
-  transition: all 0.2s ease;
-  background: #ffffff;
-  line-height: 1.6;
 }
 
-.reply-textarea:focus {
-  border-color: #333;
-  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+.reply-input:focus {
+  border-color: #a1a1aa;
 }
 
-.reply-input-actions {
+.reply-footer {
   display: flex;
   justify-content: flex-end;
-  gap: 12px;
-  margin-top: 12px;
+  gap: 8px;
 }
 
-.cancel-reply-btn {
-  padding: 8px 16px;
-  border: 1px solid #e8e8e8;
-  background: #ffffff;
-  border-radius: 8px;
-  font-size: 13px;
-  color: #666;
+.cancel-btn {
+  background: transparent;
+  border: 1px solid #e4e4e7;
+  color: #52525b;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 12px;
   cursor: pointer;
-  transition: all 0.2s ease;
 }
 
-.cancel-reply-btn:hover {
-  background: #f5f5f5;
-  color: #333;
-}
-
-.submit-reply-btn {
-  padding: 8px 16px;
-  border: none;
-  background: #333;
+.confirm-btn {
+  background: #18181b;
   color: #fff;
-  border-radius: 8px;
-  font-size: 13px;
+  border: none;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 12px;
   cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.submit-reply-btn:hover {
-  background: #555;
-}
-
-.submit-reply-btn:disabled {
-  background: #ccc;
-  cursor: not-allowed;
 }
 
 .replies-list {
-  margin-top: 16px;
-  padding-left: 20px;
-  border-left: 2px solid #e8e8e8;
+  margin-top: 12px;
+  padding-left: 12px;
+  border-left: 2px solid #f4f4f5;
 }
 
 .reply-item {
   display: flex;
-  gap: 12px;
-  padding: 16px 0;
-  border-bottom: 1px solid #e8e8e8;
-}
-
-.reply-item:last-child {
-  border-bottom: none;
-}
-
-.reply-avatar {
-  flex-shrink: 0;
-}
-
-.reply-avatar .avatar-placeholder {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #666 0%, #999 100%);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.reply-body {
-  flex: 1;
-  min-width: 0;
-}
-
-.reply-header {
-  display: flex;
-  align-items: center;
   gap: 10px;
-  margin-bottom: 6px;
+  padding: 12px 0;
 }
 
-.reply-user {
-  font-size: 14px;
-  font-weight: 600;
-  color: #1a1a1a;
-}
-
-.reply-time {
-  font-size: 12px;
-  color: #999;
-}
-
-.reply-content {
-  font-size: 14px;
-  color: #4a4a4a;
-  line-height: 1.6;
-  word-wrap: break-word;
-}
-
-.reply-actions {
-  display: flex;
-  gap: 12px;
-  margin-top: 10px;
-}
-
-/* 响应式设计 */
-@media (max-width: 768px) {
-  .comments-section {
-    padding: 0 16px;
-  }
-
-  .comments-content {
-    padding: 20px;
-  }
-}
-
-/* 滚动条样式 */
-.comments-content::-webkit-scrollbar {
-  width: 6px;
-}
-
-.comments-content::-webkit-scrollbar-track {
-  background: #f0f0f0;
-}
-
-.comments-content::-webkit-scrollbar-thumb {
-  background: #ccc;
-  border-radius: 3px;
-}
-
-.comments-content::-webkit-scrollbar-thumb:hover {
-  background: #999;
+.item-avatar.small .avatar-circle {
+  width: 24px;
+  height: 24px;
+  font-size: 10px;
 }
 </style>

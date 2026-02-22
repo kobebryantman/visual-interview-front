@@ -176,20 +176,23 @@ const onPageChange = async (newRange: PageRange) => {
 /* 页面容器 */
 .page-wrapper {
   width: 100%;
-  height: 100%;
+  min-height: 100%;
   overflow-x: hidden;
   background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
-  padding: 40px 0;
+  padding: 24px 0 0 0;
+  box-sizing: border-box;
+  position: relative;
 }
 
 /* 主页面容器 */
 .favorites-page {
-  max-width: 1800px;
-  margin: 0 auto;
-  padding: 0 24px;
+  width: 100%;
+  margin: 0;
+  padding: 0 16px 80px 16px;
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-height: 100%;
 }
 
 /* 收藏题目容器 */
@@ -225,23 +228,24 @@ const onPageChange = async (newRange: PageRange) => {
 /* 收藏题目网格 */
 .favorites-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-  gap: 24px;
-  padding: 20px 0;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  padding: 12px 0;
 }
 
 /* 收藏题目卡片 */
 .favorite-card {
   background: rgba(255, 255, 255, 0.9);
-  border-radius: 20px;
-  padding: 24px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
   backdrop-filter: blur(10px);
   transition: all 0.3s ease;
   cursor: pointer;
   border: 2px solid transparent;
   position: relative;
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 .favorite-card::before {
@@ -252,12 +256,12 @@ const onPageChange = async (newRange: PageRange) => {
   right: 0;
   height: 2px;
   background: linear-gradient(90deg, #333333 0%, #666666 100%);
-  border-radius: 20px 20px 0 0;
+  border-radius: 14px 14px 0 0;
 }
 
 .favorite-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
   border-color: #999999;
 }
 
@@ -266,14 +270,14 @@ const onPageChange = async (newRange: PageRange) => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 /* 难度标签 */
 .difficulty-badge {
-  padding: 6px 12px;
+  padding: 4px 10px;
   border-radius: 20px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
 }
@@ -295,10 +299,10 @@ const onPageChange = async (newRange: PageRange) => {
 
 /* 卡片标题 */
 .card-title {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
   color: #333333;
-  margin: 0 0 12px 0;
+  margin: 0 0 10px 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   line-height: 1.4;
   display: -webkit-box;
@@ -312,33 +316,33 @@ const onPageChange = async (newRange: PageRange) => {
 .card-meta {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: 6px;
+  margin-bottom: 12px;
   flex-wrap: wrap;
 }
 
 .category {
-  font-size: 14px;
+  font-size: 13px;
   color: #666666;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
 }
 
 .dot {
-  font-size: 14px;
+  font-size: 13px;
   color: #999999;
 }
 
 .tags {
-  font-size: 14px;
+  font-size: 13px;
   color: #666666;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
 }
 
 /* 卡片描述 */
 .card-description {
-  font-size: 14px;
+  font-size: 13px;
   color: #666666;
-  margin: 0 0 20px 0;
+  margin: 0 0 14px 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   line-height: 1.5;
   display: -webkit-box;
@@ -353,12 +357,12 @@ const onPageChange = async (newRange: PageRange) => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-top: 16px;
+  padding-top: 12px;
   border-top: 1px solid #e0e0e0;
 }
 
 .card-stats {
-  font-size: 14px;
+  font-size: 12px;
   color: #666666;
   font-weight: 500;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
@@ -425,7 +429,6 @@ const onPageChange = async (newRange: PageRange) => {
   color: #666666;
   margin: 0 0 32px 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-  max-width: 400px;
   line-height: 1.5;
 }
 
@@ -449,14 +452,12 @@ const onPageChange = async (newRange: PageRange) => {
 
 /* 分页容器 */
 .pagination-container {
-  height: 80px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border-radius: 20px;
-  padding: 0 32px;
-  backdrop-filter: blur(10px);
-  border: 1px solid black;
+  width: 100%;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  margin-top: 0;
 }
 
 /* 响应式设计 */

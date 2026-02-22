@@ -80,7 +80,6 @@ const handleStreamEnd = () => {
 
 .chat-container {
   width: 100%;
-  max-width: 1200px;
   height: 100%;
   background-color: #ffffff;
   border-radius: 12px;
