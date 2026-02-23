@@ -104,7 +104,10 @@ export class MediaService {
         routerRtpCapabilities
       });
       
-      console.log('Mediasoup device initialized successfully');
+      console.debug('Mediasoup device initialized successfully', {
+        canProduceAudio: this.device.canProduce('audio'),
+        canProduceVideo: this.device.canProduce('video'),
+      });
     } catch (error) {
       console.error('Failed to initialize mediasoup device:', error);
       throw error;
@@ -132,8 +135,8 @@ export class MediaService {
         peerId
       );
 
-      console.log('🔍 [DEBUG] Send transport options from backend:', transportOptions);
-      console.log('🔍 [DEBUG] Send transport ID:', transportOptions.id);
+      console.debug('🔍 [DEBUG] Send transport options from backend:', transportOptions);
+      console.debug('🔍 [DEBUG] Send transport ID:', transportOptions.id);
 
       // 保存后端返回的 transport ID
       this.sendTransportId = transportOptions.id;
@@ -159,8 +162,8 @@ export class MediaService {
       // 处理传输生产
       this.sendTransport.on('produce', async ({ kind, rtpParameters }: { kind: MediaKind; rtpParameters: RtpParameters }, callback: Function, errback: Function) => {
         try {
-          console.log('🔍 [DEBUG] Transport produce event triggered, kind:', kind);
-          console.log('🔍 [DEBUG] RTP parameters:', rtpParameters);
+          console.debug('🔍 [DEBUG] Transport produce event triggered, kind:', kind);
+          console.debug('🔍 [DEBUG] RTP parameters:', rtpParameters);
           
           const producerOptions = await mediasoupService.createProducer(
             transportOptions.id,
@@ -170,11 +173,11 @@ export class MediaService {
             peerId
           );
           
-          console.log('🔍 [DEBUG] Producer options returned from backend:', producerOptions);
-          console.log('🔍 [DEBUG] Producer ID:', producerOptions?.id);
+          console.debug('🔍 [DEBUG] Producer options returned from backend:', producerOptions);
+          console.debug('🔍 [DEBUG] Producer ID:', producerOptions?.id);
           
           const callbackData = { producerId: producerOptions.id };
-          console.log('🔍 [DEBUG] Calling callback with:', callbackData);
+          console.debug('🔍 [DEBUG] Calling callback with:', callbackData);
           callback(callbackData);
           
           // 通知 producer 创建成功
@@ -187,7 +190,7 @@ export class MediaService {
         }
       });
 
-      console.log('Send transport created successfully');
+      console.debug('Send transport created successfully');
       return this.sendTransport;
     } catch (error) {
       console.error('Failed to create send transport:', error);
@@ -200,9 +203,9 @@ export class MediaService {
    */
   async createRecvTransport(roomId: string, peerId: string) {
     try {
-      console.log('🔍 [DEBUG] Creating receive transport...');
-      console.log('🔍 [DEBUG] Room ID:', roomId);
-      console.log('🔍 [DEBUG] Peer ID:', peerId);
+      console.debug('🔍 [DEBUG] Creating receive transport...');
+      console.debug('🔍 [DEBUG] Room ID:', roomId);
+      console.debug('🔍 [DEBUG] Peer ID:', peerId);
       
       if (!this.device) {
         throw new Error('Mediasoup device not initialized');
@@ -216,8 +219,8 @@ export class MediaService {
         peerId
       );
 
-      console.log('🔍 [DEBUG] Receive transport options from backend:', transportOptions);
-      console.log('🔍 [DEBUG] Receive transport ID:', transportOptions.id);
+      console.debug('🔍 [DEBUG] Receive transport options from backend:', transportOptions);
+      console.debug('🔍 [DEBUG] Receive transport ID:', transportOptions.id);
 
       // 保存后端返回的 transport ID
       this.recvTransportId = transportOptions.id;
@@ -230,12 +233,12 @@ export class MediaService {
         dtlsParameters: transportOptions.dtlsParameters
       });
 
-      console.log('🔍 [DEBUG] Client receive transport created:', this.recvTransport.id);
+      console.debug('🔍 [DEBUG] Client receive transport created:', this.recvTransport.id);
 
       // 处理传输连接
       this.recvTransport.on('connect', async ({ dtlsParameters }: { dtlsParameters: DtlsParameters }, callback: Function, errback: Function) => {
         try {
-          console.log('🔍 [DEBUG] Receive transport connect event triggered');
+          console.debug('🔍 [DEBUG] Receive transport connect event triggered');
           await mediasoupService.connectTransport(transportOptions.id, dtlsParameters);
           callback();
         } catch (error) {
@@ -244,7 +247,7 @@ export class MediaService {
         }
       });
 
-      console.log('Receive transport created successfully');
+      console.debug('Receive transport created successfully');
       return this.recvTransport;
     } catch (error) {
       console.error('Failed to create receive transport:', error);
@@ -501,16 +504,16 @@ export class MediaService {
         throw new Error('Receive transport ID not set');
       }
 
-      console.log('🔍 [DEBUG] createConsumer called with:', { producerId, kind, roomId, peerId });
-      console.log('🔍 [DEBUG] Client receive transport ID:', this.recvTransport.id);
-      console.log('🔍 [DEBUG] Backend receive transport ID:', this.recvTransportId);
+      console.debug('🔍 [DEBUG] createConsumer called with:', { producerId, kind, roomId, peerId });
+      console.debug('🔍 [DEBUG] Client receive transport ID:', this.recvTransport.id);
+      console.debug('🔍 [DEBUG] Backend receive transport ID:', this.recvTransportId);
 
       // mediasoup 中屏幕共享也是 video 类型，通过 appData 来区分
       const mediaKind = kind === 'screen' ? 'video' : kind;
 
       // 从后端获取 RTP 能力
       const rtpCapabilities = await mediasoupService.getRouterRtpCapabilities();
-      console.log('🔍 [DEBUG] RTP capabilities retrieved:', rtpCapabilities);
+      console.debug('🔍 [DEBUG] RTP capabilities retrieved:', rtpCapabilities);
 
       // 调用后端 API 创建消费者，获取消费者参数
       const consumerParams = await mediasoupService.createConsumer(
@@ -522,7 +525,7 @@ export class MediaService {
         kind
       );
       
-      console.log('🔍 [DEBUG] Consumer params from backend:', consumerParams);
+      console.debug('🔍 [DEBUG] Consumer params from backend:', consumerParams);
 
       if (!consumerParams) {
         throw new Error('Consumer params is undefined');
@@ -538,12 +541,12 @@ export class MediaService {
       });
 
       this.consumers.set(consumer.id, consumer);
-      console.log(`Consumer created for producer ${producerId} (${kind})`);
+      console.debug(`Consumer created for producer ${producerId} (${kind})`);
 
       // 恢复 consumer 以开始接收数据
       // 在 mediasoup 中，consumer 创建后默认是 paused 状态
       await consumer.resume();
-      console.log(`🔍 [DEBUG] Consumer resumed: ${consumer.id}`);
+      console.debug(`🔍 [DEBUG] Consumer resumed: ${consumer.id}`);
 
       // 返回消费者的流，用于显示远程视频
       return consumer.track ? new MediaStream([consumer.track]) : null;
@@ -741,6 +744,32 @@ export class MediaService {
         }
       }
       this.consumers.clear();
+
+      // 关闭所有 Transport
+      if (this.sendTransport) {
+        try {
+          this.sendTransport.close();
+        } catch (error) {
+          console.error('Failed to close send transport:', error);
+        }
+        this.sendTransport = null;
+        this.sendTransportId = null;
+      }
+
+      if (this.recvTransport) {
+        try {
+          this.recvTransport.close();
+        } catch (error) {
+          console.error('Failed to close recv transport:', error);
+        }
+        this.recvTransport = null;
+        this.recvTransportId = null;
+      }
+
+      // 清理设备
+      if (this.device) {
+        this.device = null;
+      }
 
       console.log('All media closed successfully');
     } catch (error) {

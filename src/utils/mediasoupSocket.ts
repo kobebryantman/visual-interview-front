@@ -6,6 +6,7 @@ interface ConnectionOptions {
   userId: number;
   peerId: string;
   verifyRoom?: boolean;
+  autoJoin?: boolean;
 }
 
 export class MediasoupSocketClient {
@@ -46,10 +47,11 @@ export class MediasoupSocketClient {
             this.currentRoom = options.roomId;
             this.currentPeerId = options.peerId;
             this.currentUserId = options.userId;
-            
-            // 先设置好监听器，再加入房间（确保能收到 room-info 事件）
-            // 注意：监听器应该在外部设置好，这里只是加入房间
-            this.joinRoom(options.roomId, options.peerId);
+
+            const shouldAutoJoin = options.autoJoin !== false;
+            if (shouldAutoJoin) {
+              this.joinRoom(options.roomId, options.peerId);
+            }
           }
           
           resolve();
@@ -57,6 +59,10 @@ export class MediasoupSocketClient {
 
         this.socket.on('disconnect', () => {
           console.log('Disconnected from Mediasoup WebSocket server');
+        });
+
+        this.socket.onAny((event, ...args) => {
+          console.debug('[MediasoupSocket] event', event, args);
         });
 
         this.socket.on('connect_error', (error) => {

@@ -21,7 +21,7 @@
     </div>
 
     <!-- 多人视频网格 -->
-    <div v-else class="video-grid" :class="`grid-${Math.min(remoteStreams.size + 1, 4)}`">
+    <div v-else class="video-grid" :class="`grid-${Math.min(remoteStreamEntries.length + 1, 4)}`">
       <!-- 本地视频 -->
       <div class="video-item local">
         <div class="video-label">
@@ -49,12 +49,8 @@
       </div>
 
       <!-- 远程视频列表 -->
-      <div 
-        v-for="[producerId, stream] in remoteStreams" 
-        :key="producerId"
-        class="video-item remote"
-      >
-        <div class="video-label">{{ remoteUsername }}</div>
+      <div v-for="[producerId, stream] in remoteStreamEntries" :key="producerId" class="video-item remote">
+        <div class="video-label">{{ remoteStreamNames.get(producerId) || '对方' }}</div>
         <video
           :srcObject="stream"
           autoplay
@@ -89,17 +85,18 @@ interface Props {
   isRemoteScreenSharing: boolean;
   isCurrentUserScreenSharing: boolean;
   remoteScreenSharerName: string;
-  remoteUsername: string;
   mediaStream?: MediaStream | null;
   screenShareStream?: MediaStream | null;
-  remoteStreams: Map<string, MediaStream>;
+  remoteStreamEntries: Array<[string, MediaStream]>;
+  remoteStreamNames: Map<string, string>;
   remoteScreenShareStream?: MediaStream | null;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   mediaStream: null,
   screenShareStream: null,
-  remoteStreams: () => new Map(),
+  remoteStreamEntries: () => [],
+  remoteStreamNames: () => new Map(),
   remoteScreenShareStream: null
 });
 
@@ -107,9 +104,9 @@ const props = withDefaults(defineProps<Props>(), {
 const remoteScreenVideo = ref<HTMLVideoElement | null>(null);
 
 // 监听 remoteStreams 变化
-watch(() => props.remoteStreams, (newStreams) => {
-  console.log('🔍 [DEBUG VideoArea] remoteStreams changed, count:', newStreams.size);
-  newStreams.forEach((stream, producerId) => {
+watch(() => props.remoteStreamEntries, (newEntries) => {
+  console.log('🔍 [DEBUG VideoArea] remoteStreams changed, count:', newEntries.length);
+  newEntries.forEach(([producerId, stream]) => {
     console.log(`  - ${producerId}:`, stream?.id, 'video tracks:', stream?.getVideoTracks().length);
   });
 }, { deep: true, immediate: true });
