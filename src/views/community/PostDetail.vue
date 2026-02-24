@@ -5,20 +5,21 @@
     </div>
     
     <div v-else-if="post" class="post-content-wrapper">
-      <!-- 导航栏 -->
       <div class="nav-bar">
         <button class="back-btn" @click="$router.back()">
           ← 返回列表
         </button>
       </div>
 
-      <!-- 帖子主体 -->
       <div class="post-header">
         
         <div class="author-info">
-          <div class="avatar">{{ post.author_name?.charAt(0) || 'U' }}</div>
+          <div class="avatar">
+            <img v-if="authorAvatar" :src="authorAvatar" :alt="authorName" />
+            <span v-else>{{ authorName.charAt(0) || 'U' }}</span>
+          </div>
           <div class="info-text">
-            <span class="name">{{ post.author_name || '匿名用户' }}</span>
+            <span class="name">{{ authorName }}</span>
             <span class="meta">
               发布于 {{ formatDate(post.created_at) }} · 
               {{ post.views_count }} 阅读
@@ -27,10 +28,34 @@
         </div>
       </div>
 
+      <div v-if="post.topics && post.topics.length" class="topic-tags">
+        <span
+          v-for="topic in post.topics"
+          :key="topic"
+          class="topic-tag"
+          @click="goToTopic(topic)"
+        >
+          ##{{ topic }}##
+        </span>
+      </div>
+
+      <div v-if="relatedTopics.length" class="related-topics">
+        <div class="related-title">相关话题</div>
+        <div class="related-tags">
+          <span
+            v-for="topic in relatedTopics"
+            :key="topic.title"
+            class="related-tag"
+            @click="goToTopic(topic.title)"
+          >
+            ##{{ topic.title }}##
+          </span>
+        </div>
+      </div>
+
       <div class="post-body">
         <div class="text-content">{{ post.content }}</div>
         
-        <!-- 图片展示 -->
         <div v-if="post.images && post.images.length" class="image-gallery">
           <img 
             v-for="(img, idx) in post.images" 
@@ -42,7 +67,6 @@
         </div>
       </div>
 
-      <!-- 评论区 -->
       <div class="comments-section-wrapper">
         <div class="section-title">
           <h3>全部评论 ({{ post.comments_count }})</h3>
@@ -58,18 +82,45 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
-import { postApi, type Post } from '@/utils/postApi'
+import { ref, onMounted, watch, computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { postApi, type Post, type Topic } from '@/utils/postApi'
 import Comments from '@/components/community/Comments.vue'
 import { ElMessage } from 'element-plus'
+import { useUserStore } from '@/stores/api'
 
 const route = useRoute()
+const router = useRouter()
+const userStore = useUserStore()
 const post = ref<Post | null>(null)
 const loading = ref(true)
+const relatedTopics = ref<Topic[]>([])
+const authorName = computed(() => {
+  if (!post.value) return '匿名用户'
+  const currentUser = userStore.user
+  if (currentUser && post.value.user_id === currentUser.id) {
+    return currentUser.username || currentUser.full_name || currentUser.email || post.value.author_name || '匿名用户'
+  }
+  return post.value.author_name || '匿名用户'
+})
+const authorAvatar = computed(() => {
+  if (!post.value) return ''
+  const currentUser = userStore.user
+  if (currentUser && post.value.user_id === currentUser.id) {
+    return currentUser.avatar_url || post.value.author_avatar || ''
+  }
+  return post.value.author_avatar || ''
+})
 
 onMounted(async () => {
   const id = Number(route.params.id)
+  if (id) {
+    await loadPost(id)
+  }
+})
+
+watch(() => route.params.id, async (value) => {
+  const id = Number(value)
   if (id) {
     await loadPost(id)
   }
@@ -80,6 +131,7 @@ async function loadPost(id: number) {
   try {
     const res = await postApi.getPost(id)
     post.value = res.data
+    await loadRelatedTopics(id)
   } catch (e) {
     console.error(e)
     ElMessage.error('加载帖子详情失败')
@@ -88,10 +140,23 @@ async function loadPost(id: number) {
   }
 }
 
+async function loadRelatedTopics(id: number) {
+  try {
+    const res = await postApi.getPostRelatedTopics(id, { limit: 8 })
+    relatedTopics.value = res.data
+  } catch (e) {
+    console.error(e)
+  }
+}
+
 function updateCommentCount(count: number) {
   if (post.value) {
     post.value.comments_count = count
   }
+}
+
+function goToTopic(title: string) {
+  router.push(`/community/topic/${encodeURIComponent(title)}`)
 }
 
 function formatDate(dateStr: string) {
@@ -103,8 +168,7 @@ function formatDate(dateStr: string) {
 .detail-container {
   width: 100%;
   margin: 0;
-  padding: 24px;
-  min-height: 100vh;
+  padding: 0;
   box-sizing: border-box;
 }
 
@@ -154,6 +218,51 @@ function formatDate(dateStr: string) {
   margin-bottom: 24px;
 }
 
+.topic-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 24px 0;
+}
+
+.topic-tag {
+  font-size: 12px;
+  color: #2563eb;
+  background: #eff6ff;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.related-topics {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 0 0 24px 0;
+}
+
+.related-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #18181b;
+}
+
+.related-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.related-tag {
+  font-size: 12px;
+  color: #2563eb;
+  background: #eff6ff;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
 .avatar {
   width: 40px;
   height: 40px;
@@ -166,6 +275,12 @@ function formatDate(dateStr: string) {
   color: #52525b;
   font-weight: 600;
   border: 1px solid #e4e4e7;
+}
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
 
 .info-text {

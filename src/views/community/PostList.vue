@@ -1,88 +1,97 @@
 <template>
-  <div class="community-container">
-    <div class="main-column">
-      <!-- 顶部操作栏 -->
-      <div class="action-bar">
-        <h2 class="page-title">全部讨论</h2>
-        <div class="action-right">
-          <div class="sort-tabs">
-            <button 
-              class="sort-btn" 
-              :class="{ active: sortBy === 'newest' }"
-              @click="changeSort('newest')"
-            >最新</button>
-            <button 
-              class="sort-btn" 
-              :class="{ active: sortBy === 'popular' }"
-              @click="changeSort('popular')"
-            >最热</button>
-          </div>
-          <button class="create-btn" @click="showCreateModal = true">
-            <span class="icon">+</span> 发布帖子
-          </button>
+  <div class="community-feed">
+    <div class="feed-header">
+      <div class="header-left">
+        <h2 class="feed-title">{{ feedTitle }}</h2>
+        <div class="sort-options">
+          <span 
+            class="sort-item" 
+            :class="{ active: sortBy === 'newest' }"
+            @click="changeSort('newest')"
+          >最新</span>
+          <span class="divider">|</span>
+          <span 
+            class="sort-item" 
+            :class="{ active: sortBy === 'popular' }"
+            @click="changeSort('popular')"
+          >热门</span>
         </div>
       </div>
+      <button class="create-btn" @click="showCreateModal = true">
+        <span class="icon">+</span> 发布
+      </button>
+    </div>
 
-      <!-- 帖子列表 -->
-      <div class="post-list" v-loading="loading">
-        <div v-if="posts.length === 0 && !loading" class="empty-state">
-          <div class="empty-icon">📝</div>
-          <p>暂无帖子，来发布第一条吧！</p>
+    <div class="post-list" v-loading="loading">
+      <div v-if="posts.length === 0 && !loading" class="empty-state">
+        <div class="empty-icon">📝</div>
+        <p>{{ emptyText }}</p>
+      </div>
+
+      <div 
+        v-for="post in posts" 
+        :key="post.id" 
+        class="post-card"
+        @click="goToDetail(post.id)"
+      >
+        <div class="card-header">
+          <div class="author-avatar">
+            <img v-if="resolveAuthorAvatar(post)" :src="resolveAuthorAvatar(post)" :alt="resolveAuthorName(post)" />
+            <span v-else>{{ resolveAuthorName(post).charAt(0) || 'U' }}</span>
+          </div>
+          <div class="author-meta">
+            <span class="author-name">{{ resolveAuthorName(post) }}</span>
+            <span class="post-time">{{ formatDate(post.created_at) }}</span>
+          </div>
         </div>
 
-        <div 
-          v-for="post in posts" 
-          :key="post.id" 
-          class="post-card"
-          @click="goToDetail(post.id)"
-        >
-          <div class="post-content-wrapper">
-            <p class="post-excerpt">
-              <span v-if="post.is_pinned" class="pinned-tag">置顶</span>
-              {{ getExcerpt(post.content) }}
-            </p>
-            
-            <!-- 图片预览 grid (最多3张) -->
-            <div v-if="post.images && post.images.length" class="image-grid">
-              <div 
-                v-for="(img, idx) in post.images.slice(0, 3)" 
-                :key="idx" 
-                class="image-item"
-                :style="{ backgroundImage: `url(${img})` }"
-              ></div>
-              <div v-if="post.images.length > 3" class="more-images">
-                +{{ post.images.length - 3 }}
-              </div>
-            </div>
+        <div class="card-content">
+          <h3 class="post-title" v-if="getExcerpt(post.content).length > 0">{{ getTitle(post.content) }}</h3>
+          <p class="post-text">{{ getBody(post.content) }}</p>
 
-            <div class="post-meta">
-              <div class="meta-left">
-                <span class="author">
-                  <span class="avatar-small">{{ post.author_name?.charAt(0) || 'U' }}</span>
-                  {{ post.author_name || '匿名用户' }}
-                </span>
-                <span class="divider">·</span>
-                <span class="time">{{ formatDate(post.created_at) }}</span>
-              </div>
-              
-              <div class="meta-right">
-                <span class="stat-item">
-                  <i class="icon-eye"></i> {{ post.views_count }}
-                </span>
-                <span class="stat-item">
-                  <i class="icon-message"></i> {{ post.comments_count }}
-                </span>
-                <span class="stat-item">
-                  <i class="icon-heart"></i> {{ post.likes_count }}
-                </span>
+          <div v-if="post.topics && post.topics.length" class="topic-tags">
+            <span
+              v-for="topic in post.topics"
+              :key="topic"
+              class="topic-tag"
+              @click.stop="goToTopic(topic)"
+            >
+              ##{{ topic }}##
+            </span>
+          </div>
+          
+          <div v-if="post.images && post.images.length" class="image-grid" :class="gridClass(post.images.length)">
+            <div 
+              v-for="(img, idx) in post.images.slice(0, 9)" 
+              :key="idx" 
+              class="image-item"
+              :style="{ backgroundImage: `url(${img})` }"
+              @click.stop="previewImage(img)"
+            >
+              <div v-if="idx === 8 && post.images.length > 9" class="more-mask">
+                +{{ post.images.length - 9 }}
               </div>
             </div>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <div class="action-item">
+            <i class="icon-share"></i>
+            <span>分享</span>
+          </div>
+          <div class="action-item">
+            <i class="icon-message"></i>
+            <span>{{ post.comments_count || '评论' }}</span>
+          </div>
+          <div class="action-item">
+            <i class="icon-thumb"></i>
+            <span>{{ post.likes_count || '点赞' }}</span>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 发帖弹窗 -->
     <div v-if="showCreateModal" class="modal-overlay" @click.self="showCreateModal = false">
       <div class="modal-content">
         <div class="modal-header">
@@ -99,6 +108,25 @@
             ></textarea>
           </div>
           
+          <div class="form-group">
+            <input
+              v-model="tempTopic"
+              placeholder="添加话题（可选，回车添加）"
+              class="input-title"
+              @keydown.enter.prevent="addTopic"
+            />
+            <div class="topic-preview-list" v-if="newPostTopics.length">
+              <span
+                v-for="topic in newPostTopics"
+                :key="topic"
+                class="topic-chip"
+              >
+                ##{{ topic }}##
+                <button class="remove-chip" @click="removeTopic(topic)">×</button>
+              </span>
+            </div>
+          </div>
+
           <div class="form-group">
              <input 
               v-model="tempImageUrl" 
@@ -131,18 +159,26 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { postApi, type Post, type PostCreate } from '@/utils/postApi'
 import { ElMessage } from 'element-plus'
+import { useUserStore } from '@/stores/api'
 
+const props = withDefaults(defineProps<{ isMyPosts?: boolean }>(), { isMyPosts: false })
 const router = useRouter()
+const userStore = useUserStore()
 const posts = ref<Post[]>([])
 const loading = ref(false)
 const showCreateModal = ref(false)
 const newPost = ref<PostCreate>({ content: '', category: 'general', images: [] })
 const tempImageUrl = ref('')
+const tempTopic = ref('')
+const newPostTopics = ref<string[]>([])
 const sortBy = ref<'newest' | 'popular'>('newest')
+const feedTitle = computed(() => (props.isMyPosts ? '我发布的帖子' : '全部帖子'))
+const emptyText = computed(() => (props.isMyPosts ? '暂无已发布帖子' : '暂无帖子，来抢沙发吧！'))
+const currentUser = computed(() => userStore.user)
 
 onMounted(() => {
   loadPosts()
@@ -151,7 +187,9 @@ onMounted(() => {
 async function loadPosts() {
   loading.value = true
   try {
-    const res = await postApi.getPosts({ sort_by: sortBy.value })
+    const res = props.isMyPosts
+      ? await postApi.getMyPosts({ sort_by: sortBy.value })
+      : await postApi.getPosts({ sort_by: sortBy.value })
     posts.value = res.data
   } catch (e) {
     console.error(e)
@@ -161,8 +199,26 @@ async function loadPosts() {
   }
 }
 
+function resolveAuthorName(post: Post) {
+  if (currentUser.value && post.user_id === currentUser.value.id) {
+    return currentUser.value.username || currentUser.value.full_name || currentUser.value.email || post.author_name || '匿名用户'
+  }
+  return post.author_name || '匿名用户'
+}
+
+function resolveAuthorAvatar(post: Post) {
+  if (currentUser.value && post.user_id === currentUser.value.id) {
+    return currentUser.value.avatar_url || post.author_avatar || ''
+  }
+  return post.author_avatar || ''
+}
+
 function goToDetail(id: number) {
   router.push(`/community/post/${id}`)
+}
+
+function goToTopic(title: string) {
+  router.push(`/community/topic/${encodeURIComponent(title)}`)
 }
 
 function changeSort(type: 'newest' | 'popular') {
@@ -175,12 +231,15 @@ async function createPost() {
   if (!newPost.value.content.trim()) return
   
   try {
-    // 默认为 general
     newPost.value.category = 'general'
+    const contentWithTopics = appendTopics(newPost.value.content, newPostTopics.value)
+    newPost.value.content = contentWithTopics
     await postApi.createPost(newPost.value)
     ElMessage.success('发布成功')
     showCreateModal.value = false
     newPost.value = { content: '', category: 'general', images: [] }
+    newPostTopics.value = []
+    tempTopic.value = ''
     loadPosts()
   } catch (e) {
     console.error(e)
@@ -196,13 +255,66 @@ function addImage() {
   }
 }
 
+function addTopic() {
+  const topic = tempTopic.value.trim()
+  if (!topic) return
+  if (!newPostTopics.value.includes(topic)) {
+    newPostTopics.value.push(topic)
+  }
+  tempTopic.value = ''
+}
+
+function removeTopic(topic: string) {
+  newPostTopics.value = newPostTopics.value.filter((t) => t !== topic)
+}
+
 function removeImage(idx: number) {
   newPost.value.images?.splice(idx, 1)
 }
 
 function getExcerpt(content: string) {
   if (!content) return ''
-  return content.length > 150 ? content.substring(0, 150) + '...' : content
+  return content
+}
+
+function getTitle(content: string) {
+  // Simple heuristic: first line or first 30 chars
+  const firstLine = content.split('\n')[0]
+  return firstLine.length > 30 ? firstLine.substring(0, 30) + '...' : firstLine
+}
+
+function getBody(content: string) {
+  const lines = content.split('\n')
+  if (lines.length > 1) {
+    return lines.slice(1).join('\n').substring(0, 100) + '...'
+  }
+  return content.length > 30 ? content.substring(30, 130) + '...' : ''
+}
+
+function gridClass(count: number) {
+  if (count === 1) return 'grid-1'
+  if (count === 2) return 'grid-2'
+  if (count === 4) return 'grid-2' // 2x2
+  return 'grid-3' // 3x3 default
+}
+
+function previewImage(url: string) {
+  window.open(url, '_blank')
+}
+
+function appendTopics(content: string, topics: string[]) {
+  if (!topics.length) return content
+  const exists = new Set<string>()
+  const matches = content.match(/##(.*?)##/g) || []
+  for (const m of matches) {
+    const t = m.replace(/^##|##$/g, '').trim()
+    if (t) exists.add(t)
+  }
+  const toAdd = topics.filter((t) => !exists.has(t))
+  if (!toAdd.length) return content
+  const suffix = toAdd.map((t) => `##${t}##`).join(' ')
+  const separator = content.endsWith('\n') ? '' : '\n'
+  return `${content}${separator}${suffix}`
 }
 
 function formatDate(dateStr: string) {
@@ -210,7 +322,6 @@ function formatDate(dateStr: string) {
   const now = new Date()
   const diff = now.getTime() - date.getTime()
   
-  // Less than 24 hours
   if (diff < 24 * 60 * 60 * 1000) {
     if (diff < 60 * 60 * 1000) {
       const mins = Math.max(1, Math.floor(diff / (60 * 1000)))
@@ -219,445 +330,419 @@ function formatDate(dateStr: string) {
     const hours = Math.floor(diff / (60 * 60 * 1000))
     return `${hours}小时前`
   }
-  
   return date.toLocaleDateString()
 }
 </script>
 
 <style scoped>
-.community-container {
+.community-feed {
   width: 100%;
-  margin: 0;
-  padding: 32px;
-  box-sizing: border-box;
 }
 
-/* Action Bar */
-.action-bar {
+/* Header */
+.feed-header {
+  background: #fff;
+  padding: 16px 20px;
+  border-radius: 8px;
+  margin-bottom: 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 32px;
-  padding: 0 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  border: 1px solid #f4f4f5;
 }
 
-.page-title {
-  font-size: 28px;
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.feed-title {
+  margin: 0;
+  font-size: 18px;
   font-weight: 700;
   color: #18181b;
-  margin: 0;
-  letter-spacing: -0.5px;
 }
 
-.action-right {
+.sort-options {
   display: flex;
   align-items: center;
-  gap: 16px;
-}
-
-.sort-tabs {
-  display: flex;
-  background: #f4f4f5;
-  padding: 4px;
-  border-radius: 8px;
-}
-
-.sort-btn {
-  padding: 6px 16px;
-  border: none;
-  background: transparent;
-  color: #71717a;
+  gap: 12px;
   font-size: 14px;
+}
+
+.sort-item {
   cursor: pointer;
-  border-radius: 6px;
-  transition: all 0.2s;
-  font-weight: 500;
-}
-
-.sort-btn:hover {
-  color: #18181b;
-}
-
-.sort-btn.active {
-  background: #fff;
-  color: #18181b;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-}
-
-.create-btn {
-  background: #18181b;
-  color: white;
-  border: none;
-  padding: 12px 24px;
-  border-radius: 9999px;
-  cursor: pointer;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: all 0.2s;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.create-btn:hover {
-  background: #27272a;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
-}
-
-/* Post List */
-.post-list {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.post-card {
-  background: rgba(255, 255, 255, 0.8); /* Slightly transparent */
-  backdrop-filter: blur(12px); /* Glassmorphism */
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: 16px;
-  padding: 24px;
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-}
-
-.post-card:hover {
-  background: rgba(255, 255, 255, 0.95);
-  border-color: #e4e4e7;
-  box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.08);
-  transform: translateY(-2px);
-}
-
-.post-excerpt {
-  color: #3f3f46;
-  font-size: 16px;
-  line-height: 1.6;
-  margin-bottom: 20px;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.pinned-tag {
-  background: #fff1f2;
-  color: #e11d48;
-  font-size: 12px;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-weight: 600;
-  margin-right: 8px;
-  display: inline-block;
-  vertical-align: middle;
-}
-
-.image-grid {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.image-item {
-  width: 160px;
-  height: 160px;
-  border-radius: 12px;
-  background-size: cover;
-  background-position: center;
-  border: 1px solid #f4f4f5;
-  transition: transform 0.2s;
-}
-
-.image-item:hover {
-  transform: scale(1.02);
-}
-
-.more-images {
-  width: 160px;
-  height: 160px;
-  border-radius: 12px;
-  background: #f4f4f5;
   color: #71717a;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  transition: color 0.2s;
+}
+
+.sort-item.active {
+  color: #3b82f6;
   font-weight: 600;
-  font-size: 18px;
-  border: 1px solid #e4e4e7;
 }
 
-.post-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-top: 16px;
-  border-top: 1px solid #f4f4f5;
-  color: #a1a1aa;
-  font-size: 13px;
-}
-
-.meta-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.author {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #52525b;
-  font-weight: 500;
-}
-
-.avatar-small {
-  width: 24px;
-  height: 24px;
-  background: #f4f4f5;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  color: #71717a;
-  border: 1px solid #e4e4e7;
+.sort-item:hover {
+  color: #3b82f6;
 }
 
 .divider {
   color: #e4e4e7;
 }
 
-.meta-right {
-  display: flex;
-  gap: 20px;
-}
-
-.stat-item {
+.create-btn {
+  background: #3b82f6;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 14px;
   display: flex;
   align-items: center;
   gap: 6px;
-  transition: color 0.2s;
+  transition: background 0.2s;
 }
 
-.stat-item:hover {
-  color: #71717a;
+.create-btn:hover {
+  background: #2563eb;
 }
 
-/* Empty State */
-.empty-state {
-  text-align: center;
-  padding: 80px 0;
+/* Post Card */
+.post-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.post-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  border: 1px solid #f4f4f5;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.post-card:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.author-avatar {
+  width: 40px;
+  height: 40px;
+  background: #f4f4f5;
+  border-radius: 4px; /* Square with radius, typical of Tieba */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #52525b;
+  font-weight: 600;
+  border: 1px solid #e4e4e7;
+}
+.author-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.author-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.author-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #27272a;
+}
+
+.post-time {
+  font-size: 12px;
   color: #a1a1aa;
 }
 
-.empty-icon {
-  font-size: 64px;
-  margin-bottom: 24px;
-  opacity: 0.5;
+.card-content {
+  margin-bottom: 16px;
 }
 
-/* Modal */
+.post-title {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #18181b;
+  line-height: 1.4;
+}
+
+.post-text {
+  margin: 0;
+  font-size: 14px;
+  color: #52525b;
+  line-height: 1.6;
+}
+
+.topic-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.topic-tag {
+  font-size: 12px;
+  color: #2563eb;
+  background: #eff6ff;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.topic-preview-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.topic-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #2563eb;
+  background: #eff6ff;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.remove-chip {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: #94a3b8;
+  font-size: 12px;
+  padding: 0;
+}
+
+/* Image Grid */
+.image-grid {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.grid-1 {
+  grid-template-columns: 1fr;
+  max-width: 300px;
+}
+
+.grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+  max-width: 400px;
+}
+
+.grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 500px;
+}
+
+.image-item {
+  aspect-ratio: 1;
+  background-size: cover;
+  background-position: center;
+  background-color: #f4f4f5;
+  border-radius: 4px;
+  position: relative;
+}
+
+.more-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 600;
+  border-radius: 4px;
+}
+
+/* Footer */
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #f4f4f5;
+  padding-top: 12px;
+  margin-top: 4px;
+}
+
+.action-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #71717a;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+.action-item:hover {
+  background: #f4f4f5;
+  color: #18181b;
+}
+
+/* Icons mock */
+.icon-share, .icon-message, .icon-thumb {
+  width: 16px;
+  height: 16px;
+  background-color: currentColor;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+/* You can replace these with actual SVGs or icon components */
+.icon-share { mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpolyline points='16 6 12 2 8 6' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='12' y1='2' x2='12' y2='15' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.icon-message { mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.icon-thumb { mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+
+/* Modal Styles */
 .modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.6);
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   z-index: 1000;
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(4px);
 }
 
 .modal-content {
-  background: #fff;
-  width: 640px;
-  max-width: 90%;
-  border-radius: 24px;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  animation: modalIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes modalIn {
-  from { opacity: 0; transform: scale(0.95) translateY(10px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
+  background: white;
+  width: 90%;
+  max-width: 600px;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
 }
 
 .modal-header {
-  padding: 24px 32px;
-  border-bottom: 1px solid #f4f4f5;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-bottom: 24px;
 }
 
 .modal-header h2 {
   margin: 0;
   font-size: 20px;
-  font-weight: 600;
-  color: #18181b;
 }
 
 .close-btn {
-  background: transparent;
+  background: none;
   border: none;
-  font-size: 28px;
-  color: #a1a1aa;
+  font-size: 24px;
   cursor: pointer;
-  line-height: 1;
-  transition: color 0.2s;
-}
-
-.close-btn:hover {
-  color: #18181b;
-}
-
-.modal-body {
-  padding: 32px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.input-title {
-  width: 100%;
-  padding: 12px 16px;
-  font-size: 16px;
-  border: 1px solid #e4e4e7;
-  border-radius: 12px;
-  outline: none;
-  transition: all 0.2s;
-  background: #f8fafc;
-}
-
-.input-title:focus {
-  border-color: #18181b;
-  background: #fff;
-  box-shadow: 0 0 0 4px rgba(24, 24, 27, 0.1);
-}
-
-.input-category {
-  padding: 10px 16px;
-  border: 1px solid #e4e4e7;
-  border-radius: 12px;
-  outline: none;
-  background: #fff;
+  color: #71717a;
 }
 
 .input-content {
   width: 100%;
-  height: 240px;
-  padding: 16px;
+  height: 120px;
+  padding: 12px;
   border: 1px solid #e4e4e7;
-  border-radius: 12px;
-  resize: vertical;
+  border-radius: 8px;
+  resize: none;
   font-family: inherit;
-  font-size: 16px;
-  outline: none;
-  transition: all 0.2s;
-  background: #f8fafc;
-  line-height: 1.6;
+  margin-bottom: 16px;
 }
 
-.input-content:focus {
-  border-color: #18181b;
-  background: #fff;
-  box-shadow: 0 0 0 4px rgba(24, 24, 27, 0.1);
-}
-
-.modal-footer {
-  padding: 24px 32px;
-  border-top: 1px solid #f4f4f5;
-  display: flex;
-  justify-content: flex-end;
-  gap: 16px;
-  background: #fff;
-}
-
-.cancel-btn {
-  padding: 10px 24px;
+.input-title {
+  width: 100%;
+  padding: 10px;
   border: 1px solid #e4e4e7;
-  background: white;
-  border-radius: 9999px;
-  cursor: pointer;
-  color: #52525b;
-  font-weight: 500;
-  transition: all 0.2s;
-}
-
-.cancel-btn:hover {
-  background: #f4f4f5;
-}
-
-.confirm-btn {
-  padding: 10px 32px;
-  background: #18181b;
-  color: white;
-  border: none;
-  border-radius: 9999px;
-  cursor: pointer;
-  font-weight: 500;
-  transition: all 0.2s;
-}
-
-.confirm-btn:hover {
-  background: #27272a;
-  transform: translateY(-1px);
-}
-
-.confirm-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
+  border-radius: 8px;
+  margin-bottom: 12px;
 }
 
 .image-preview-list {
   display: flex;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
-  margin-top: 12px;
 }
 
 .preview-item {
   position: relative;
-  width: 100px;
-  height: 100px;
+  width: 80px;
+  height: 80px;
 }
 
 .preview-item img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 8px;
-  border: 1px solid #e4e4e7;
+  border-radius: 4px;
 }
 
 .remove-btn {
   position: absolute;
   top: -6px;
   right: -6px;
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
   background: #ef4444;
   color: white;
-  border-radius: 50%;
-  border: 2px solid #fff;
+  border: none;
+  font-size: 12px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  transition: transform 0.2s;
 }
 
-.remove-btn:hover {
-  transform: scale(1.1);
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.cancel-btn {
+  padding: 8px 16px;
+  border: 1px solid #e4e4e7;
+  background: white;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.confirm-btn {
+  padding: 8px 24px;
+  background: #18181b;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.confirm-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 </style>

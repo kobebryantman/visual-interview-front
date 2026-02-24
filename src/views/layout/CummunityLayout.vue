@@ -3,6 +3,7 @@
     <TopBarVue />
     <el-main class="main-content">
       <div class="content-wrapper">
+        <!-- Background Decorations -->
         <div class="bg-decoration left-top">
           <svg width="400" height="400" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="200" cy="200" r="150" stroke="#E4E4E7" stroke-width="1" stroke-dasharray="10 10" opacity="0.5"/>
@@ -18,14 +19,32 @@
           </svg>
         </div>
 
-        <router-view />
+        <!-- Grid Layout -->
+        <div class="community-grid">
+          <div class="left-col">
+            <div class="sticky-sidebar">
+              <CummunitySidebar />
+            </div>
+          </div>
+          
+          <div class="center-col">
+            <router-view />
+          </div>
+          
+          <div class="right-col">
+            <div class="sticky-sidebar">
+              <CummunityRightSidebar />
+            </div>
+          </div>
+        </div>
+
       </div>
     </el-main>
   </el-container>
 </template>
 
 <script lang="ts" setup>
-import { TopBarVue } from "@/components/index"
+import { TopBarVue, CummunitySidebar, CummunityRightSidebar } from "@/components/index"
 </script>
 
 <style scoped>
@@ -49,11 +68,24 @@ import { TopBarVue } from "@/components/index"
 
 .content-wrapper {
   width: 100%;
-  margin: 0;
+  max-width: 1280px;
+  margin: 0 auto;
   padding: 24px;
   min-height: 100%;
   position: relative;
   box-sizing: border-box;
+}
+
+.community-grid {
+  display: grid;
+  grid-template-columns: 200px 1fr 280px; /* Left Sidebar, Content, Right Sidebar */
+  gap: 24px;
+  align-items: start;
+}
+
+.sticky-sidebar {
+  position: sticky;
+  top: 24px;
 }
 
 .bg-decoration {
@@ -72,5 +104,24 @@ import { TopBarVue } from "@/components/index"
   bottom: -50px;
   right: -50px;
   transform: rotate(15deg);
+}
+
+/* Responsive adjustments */
+@media (max-width: 1100px) {
+  .community-grid {
+    grid-template-columns: 180px 1fr;
+  }
+  .right-col {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .community-grid {
+    grid-template-columns: 1fr;
+  }
+  .left-col {
+    display: none;
+  }
 }
 </style>

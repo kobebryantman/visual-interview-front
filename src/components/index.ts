@@ -32,6 +32,7 @@ export { default as ModuleCardDemoVue } from "./resume/ModuleCard/ModuleCardDemo
 export { default as QuestionFavorite } from "./interview/QuestionFavorite.vue"
 export { default as QuestionCancelFavorite } from "./interview/QuestionCancelFavorite.vue"
 export { default as CummunitySidebar } from "./layout/CummunitySidebar.vue"
+export { default as CummunityRightSidebar } from "./layout/CummunityRightSidebar.vue"
 export { default as ResumeScrollerVue } from "./resume/ResumePage/ResumeScroll.vue"
 export { default as ControlResume } from "./resume/ControlResume.vue"
 export { default as TopBarVue } from "./layout/TopBar.vue"

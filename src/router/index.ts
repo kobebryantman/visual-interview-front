@@ -104,7 +104,9 @@ const router = createRouter({
       redirect: "/community/posts",
       children: [
         { path: "posts", component: () => import("@/views/community/PostList.vue") },
+        { path: "my-posts", component: () => import("@/views/community/PostList.vue"), props: { isMyPosts: true } },
         { path: "post/:id", component: () => import("@/views/community/PostDetail.vue") },
+        { path: "topic/:title", component: () => import("@/views/community/TopicDetail.vue") },
       ]
     },
     {
