@@ -11,7 +11,7 @@
         >
           <span class="rank" :class="{ 'top-3': index < 3 }">{{ index + 1 }}</span>
           <span class="topic-text">{{ formatTopic(topic.title) }}</span>
-          <span class="heat">{{ topic.heat }}w</span>
+          <span class="heat">{{ topic.posts_count }}</span>
         </li>
       </ul>
       <div class="more-container">
@@ -125,7 +125,7 @@ const goToPost = (id: number) => {
 }
 
 function formatTopic(title: string) {
-  return `##${title}##`
+  return title
 }
 </script>
 
