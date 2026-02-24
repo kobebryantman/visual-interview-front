@@ -67,7 +67,7 @@
 import { ref } from "vue";
 import { ChatBoxVue } from "@/components";
 import { ConversationVue } from "@/components";
-import type { Message } from "@/components/Conversation.vue";
+import type { Message } from "@/components/chat/Conversation.vue";
 import GetCaremaVue from "@/components/GetCarema.vue";
 const messages = ref<Array<Message>>([]);
 </script>

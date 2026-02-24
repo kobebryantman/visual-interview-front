@@ -34,18 +34,11 @@
 <script setup lang="ts">
 import { computed, ref, nextTick, watch } from 'vue';
 import { useUserStore } from '@/stores/api';
+import type { DifyFile } from '@/utils/dify';
 
 const userStore = useUserStore();
 
 const userAvatar = computed(() => userStore.user?.avatar_url);
-
-export interface DifyFile {
-  id: string;
-  name: string;
-  size: number;
-  url: string;
-}
-
 export interface Message {
   role: 'user' | 'ai';
   content: string;

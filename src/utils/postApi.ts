@@ -46,12 +46,8 @@ export interface RelatedPost {
 }
 
 export const postApi = {
-  getPosts: async (params?: { skip?: number; limit?: number; category?: string; sort_by?: 'newest' | 'popular'; topic?: string }) => {
+  getPosts: async (params?: { skip?: number; limit?: number; category?: string; sort_by?: 'newest' | 'popular'; topic?: string; author_id?: number }) => {
     return api.get<Post[]>('/posts/', { params })
-  },
-
-  getMyPosts: async (params?: { skip?: number; limit?: number; sort_by?: 'newest' | 'popular' }) => {
-    return api.get<Post[]>('/posts/me', { params })
   },
   
   getPost: async (id: number) => {
@@ -77,17 +73,9 @@ export const postApi = {
   getRelatedTopics: async (title: string, params?: { limit?: number }) => {
     return api.get<Topic[]>(`/topics/${encodeURIComponent(title)}/related-topics`, { params })
   },
-
-  getRelatedPosts: async (title: string, params?: { limit?: number }) => {
-    return api.get<RelatedPost[]>(`/topics/${encodeURIComponent(title)}/related-posts`, { params })
-  },
-
+  
   getFollowedTopics: async () => {
     return api.get<Topic[]>('/topics/followed')
-  },
-
-  isTopicFollowed: async (title: string) => {
-    return api.get<boolean>(`/topics/${encodeURIComponent(title)}/followed`)
   },
 
   followTopic: async (title: string) => {
@@ -96,6 +84,10 @@ export const postApi = {
 
   unfollowTopic: async (title: string) => {
     return api.delete(`/topics/${encodeURIComponent(title)}/follow`)
+  },
+
+  getRelatedPosts: async (title: string, params?: { limit?: number }) => {
+    return api.get<RelatedPost[]>(`/topics/${encodeURIComponent(title)}/related-posts`, { params })
   },
   
   createPost: async (data: PostCreate) => {

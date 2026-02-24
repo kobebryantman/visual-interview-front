@@ -76,7 +76,7 @@
 
 <script lang="ts" setup>
 import { ref } from "vue";
-import GetCaremaVue from "@/components/GetCarema.vue";
+import GetCaremaVue from "@/components/media/GetCarema.vue";
 
 // 摄像头状态
 const localCameraEnabled = ref(true);

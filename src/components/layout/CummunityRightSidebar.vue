@@ -10,8 +10,8 @@
           @click="goToTopic(topic.title)"
         >
           <span class="rank" :class="{ 'top-3': index < 3 }">{{ index + 1 }}</span>
-          <span class="topic-text">{{ topic.title }}</span>
-          <span class="heat">{{ topic.posts_count }}帖</span>
+          <span class="topic-text">{{ formatTopic(topic.title) }}</span>
+          <span class="heat">{{ topic.heat }}w</span>
         </li>
       </ul>
       <div class="more-container">
@@ -21,11 +21,11 @@
       </div>
     </div>
 
-    <div v-if="isTopicPage" class="sidebar-card related-topics">
-      <h3 class="card-title">🔗 相关话题</h3>
+    <div v-if="isTopicPage" class="sidebar-card related-posts">
+      <h3 class="card-title">📖 相关帖子</h3>
       <ul class="related-list">
-        <li v-for="(topic, index) in relatedTopics" :key="index" class="related-item" @click="goToTopic(topic.title)">
-          <span class="related-text">{{ topic.title }}</span>
+        <li v-for="(post, index) in relatedPosts" :key="index" class="related-item" @click="goToPost(post.id)">
+          <span class="related-text">{{ post.title }}</span>
         </li>
       </ul>
     </div>
@@ -35,7 +35,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { postApi, type Topic } from '@/utils/postApi'
+import { postApi, type Topic, type RelatedPost } from '@/utils/postApi'
 
 const router = useRouter()
 const route = useRoute()
@@ -45,7 +45,7 @@ const isTopicPage = computed(() => {
 })
 
 const hotTopics = ref<Topic[]>([])
-const relatedTopics = ref<Topic[]>([])
+const relatedPosts = ref<RelatedPost[]>([])
 const hotTopicOffset = ref(0)
 const hotTopicLimit = 5
 const hotTopicMax = 30
@@ -55,11 +55,11 @@ const loadingRelated = ref(false)
 
 onMounted(() => {
   loadHotTopics(true)
-  loadRelatedTopics()
+  loadRelatedPosts()
 })
 
 watch(() => route.params.title, () => {
-  loadRelatedTopics()
+  loadRelatedPosts()
 })
 
 async function loadHotTopics(reset = false) {
@@ -94,17 +94,17 @@ async function loadHotTopics(reset = false) {
   }
 }
 
-async function loadRelatedTopics() {
+async function loadRelatedPosts() {
   if (!isTopicPage.value) {
-    relatedTopics.value = []
+    relatedPosts.value = []
     return
   }
   if (loadingRelated.value) return
   loadingRelated.value = true
   try {
     const title = decodeURIComponent(route.params.title as string)
-    const res = await postApi.getRelatedTopics(title, { limit: 6 })
-    relatedTopics.value = res.data
+    const res = await postApi.getRelatedPosts(title, { limit: 6 })
+    relatedPosts.value = res.data
   } catch (e) {
     console.error(e)
   } finally {
@@ -120,6 +120,13 @@ const goToTopic = (title: string) => {
   router.push(`/community/topic/${encodeURIComponent(title)}`)
 }
 
+const goToPost = (id: number) => {
+  router.push(`/community/post/${id}`)
+}
+
+function formatTopic(title: string) {
+  return `##${title}##`
+}
 </script>
 
 <style scoped>

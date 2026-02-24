@@ -3,6 +3,7 @@ export interface DifyFile {
   name: string;
   size: number;
   mime_type: string;
+  url?: string;
 }
 
 export interface DifyChatRequest {

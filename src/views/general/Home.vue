@@ -68,7 +68,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import NavigationBarVue from "@/components/layout/NavigationBar.vue";
 const features = [
@@ -95,10 +95,12 @@ const data = [
   { label: 'AI 场景覆盖', value: '120+' }
 ]
 
-const particlesCanvas = ref(null)
+defineOptions({ name: 'HomeView' })
+
+const particlesCanvas = ref<HTMLCanvasElement | null>(null)
 
 function scrollToCTA() {
-  document.querySelector('#cta').scrollIntoView({ behavior: 'smooth' })
+  document.querySelector('#cta')?.scrollIntoView({ behavior: 'smooth' })
 }
 
 onMounted(() => {
@@ -107,17 +109,21 @@ onMounted(() => {
 
 function initParticles() {
   const canvas = particlesCanvas.value
+  if (!canvas) return
   const ctx = canvas.getContext('2d')
-  const particles = []
+  if (!ctx) return
+  const renderCanvas = canvas
+  const renderCtx = ctx
+  const particles: { x: number, y: number, r: number, vx: number, vy: number }[] = []
   const count = 80
 
-  canvas.width = window.innerWidth
-  canvas.height = window.innerHeight
+  renderCanvas.width = window.innerWidth
+  renderCanvas.height = window.innerHeight
 
   for (let i = 0; i < count; i++) {
     particles.push({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
+      x: Math.random() * renderCanvas.width,
+      y: Math.random() * renderCanvas.height,
       r: Math.random() * 2 + 1,
       vx: Math.random() * 0.6 - 0.3,
       vy: Math.random() * 0.6 - 0.3
@@ -125,19 +131,19 @@ function initParticles() {
   }
 
   function render() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height)
-    ctx.fillStyle = 'rgba(100,100,100,0.3)'
+    renderCtx.clearRect(0, 0, renderCanvas.width, renderCanvas.height)
+    renderCtx.fillStyle = 'rgba(100,100,100,0.3)'
 
     particles.forEach(p => {
       p.x += p.vx
       p.y += p.vy
 
-      if (p.x < 0 || p.x > canvas.width) p.vx *= -1
-      if (p.y < 0 || p.y > canvas.height) p.vy *= -1
+      if (p.x < 0 || p.x > renderCanvas.width) p.vx *= -1
+      if (p.y < 0 || p.y > renderCanvas.height) p.vy *= -1
 
-      ctx.beginPath()
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
-      ctx.fill()
+      renderCtx.beginPath()
+      renderCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
+      renderCtx.fill()
     })
 
     requestAnimationFrame(render)

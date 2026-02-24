@@ -13,7 +13,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { Message } from './Conversation.vue';
+import type { Message } from '../chat/Conversation.vue';
 
 // 接收messages数组作为props
 const props = defineProps<{

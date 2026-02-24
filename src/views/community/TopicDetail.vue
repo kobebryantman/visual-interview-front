@@ -8,7 +8,7 @@
           <p class="topic-stats">{{ topicStats.posts }} 帖子 · {{ formatCount(topicStats.views) }} 阅读</p>
         </div>
       </div>
-      <button class="follow-btn" :class="{ active: isFollowed }" :disabled="followLoading" @click="toggleFollow">
+      <button class="follow-btn" @click="toggleFollow" :class="{ followed: isFollowed }">
         {{ isFollowed ? '已关注' : '关注话题' }}
       </button>
     </div>
@@ -40,12 +40,14 @@
         @click="goToDetail(post.id)"
       >
         <div class="card-header">
-          <div class="author-avatar">
-            <img v-if="resolveAuthorAvatar(post)" :src="resolveAuthorAvatar(post)" :alt="resolveAuthorName(post)" />
-            <span v-else>{{ resolveAuthorName(post).charAt(0) || 'U' }}</span>
-          </div>
+          <img 
+            v-if="post.author_avatar" 
+            :src="post.author_avatar" 
+            class="author-avatar-img"
+          />
+          <div v-else class="author-avatar">{{ post.author_name?.charAt(0) || 'U' }}</div>
           <div class="author-meta">
-            <span class="author-name">{{ resolveAuthorName(post) }}</span>
+            <span class="author-name">{{ post.author_name || '匿名用户' }}</span>
             <span class="post-time">{{ formatDate(post.created_at) }}</span>
           </div>
         </div>
@@ -103,8 +105,8 @@
 import { ref, onMounted, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { postApi, type Post, type Topic, type TopicStats } from '@/utils/postApi'
-import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/stores/api'
+import { ElMessage } from 'element-plus'
 
 const route = useRoute()
 const router = useRouter()
@@ -112,12 +114,10 @@ const userStore = useUserStore()
 const posts = ref<Post[]>([])
 const loading = ref(false)
 const relatedTopics = ref<Topic[]>([])
-const isFollowed = ref(false)
-const followLoading = ref(false)
-const currentUser = computed(() => userStore.user)
 
 const topicTitle = computed(() => decodeURIComponent(route.params.title as string))
 const topicStats = ref<TopicStats>({ posts: 0, views: 0 })
+const isFollowed = ref(false)
 
 watch(() => route.params.title, () => {
   loadTopicData()
@@ -138,7 +138,11 @@ async function loadTopicData() {
     posts.value = postsRes.data
     topicStats.value = statsRes.data
     relatedTopics.value = relatedRes.data
-    await loadFollowStatus()
+    
+    // Check follow status if logged in
+    if (userStore.isLoggedIn) {
+      checkFollowStatus()
+    }
   } catch (e) {
     console.error(e)
     ElMessage.error('加载帖子失败')
@@ -147,27 +151,38 @@ async function loadTopicData() {
   }
 }
 
-function resolveAuthorName(post: Post) {
-  if (currentUser.value && post.user_id === currentUser.value.id) {
-    return currentUser.value.username || currentUser.value.full_name || currentUser.value.email || post.author_name || '匿名用户'
-  }
-  return post.author_name || '匿名用户'
-}
-
-function resolveAuthorAvatar(post: Post) {
-  if (currentUser.value && post.user_id === currentUser.value.id) {
-    return currentUser.value.avatar_url || post.author_avatar || ''
-  }
-  return post.author_avatar || ''
-}
-
-async function loadFollowStatus() {
+async function checkFollowStatus() {
   try {
-    const res = await postApi.isTopicFollowed(topicTitle.value)
-    isFollowed.value = res.data
+    const res = await postApi.getFollowedTopics()
+    const followed = res.data
+    isFollowed.value = followed.some(t => t.title === topicTitle.value)
+  } catch (e) {
+    console.error('Failed to check follow status', e)
+  }
+}
+
+async function toggleFollow() {
+  if (!topicTitle.value) return
+  if (!userStore.isLoggedIn) {
+    ElMessage.warning('请先登录')
+    router.push('/login')
+    return
+  }
+  
+  try {
+    if (isFollowed.value) {
+      await postApi.unfollowTopic(topicTitle.value)
+      isFollowed.value = false
+      ElMessage.success('已取消关注')
+    } else {
+      await postApi.followTopic(topicTitle.value)
+      isFollowed.value = true
+      ElMessage.success('关注成功')
+    }
+    window.dispatchEvent(new Event('followed-topics-updated'))
   } catch (e) {
     console.error(e)
-    isFollowed.value = false
+    ElMessage.error('操作失败')
   }
 }
 
@@ -185,7 +200,7 @@ function getExcerpt(content: string) {
 }
 
 function getTitle(content: string) {
-  const firstLine = content.split('\n')[0]
+  const firstLine = content.split('\n')[0] ?? ''
   return firstLine.length > 30 ? firstLine.substring(0, 30) + '...' : firstLine
 }
 
@@ -221,26 +236,6 @@ function formatCount(value: number) {
     return `${Math.floor(value / 100) / 10}k`
   }
   return `${value}`
-}
-
-async function toggleFollow() {
-  if (followLoading.value) return
-  followLoading.value = true
-  try {
-    if (isFollowed.value) {
-      await postApi.unfollowTopic(topicTitle.value)
-      isFollowed.value = false
-    } else {
-      await postApi.followTopic(topicTitle.value)
-      isFollowed.value = true
-    }
-    window.dispatchEvent(new CustomEvent('followed-topics-updated'))
-  } catch (e) {
-    console.error(e)
-    ElMessage.error('关注操作失败')
-  } finally {
-    followLoading.value = false
-  }
 }
 </script>
 
@@ -307,13 +302,17 @@ async function toggleFollow() {
   background: #27272a;
 }
 
-.follow-btn.active {
-  background: #0f172a;
+.follow-btn.followed {
+  background: #e4e4e7;
+  color: #18181b;
 }
 
-.follow-btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
+.author-avatar-img {
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  object-fit: cover;
+  border: 1px solid #e4e4e7;
 }
 
 .related-topics {
@@ -392,12 +391,6 @@ async function toggleFollow() {
   color: #52525b;
   font-weight: 600;
   border: 1px solid #e4e4e7;
-}
-.author-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 4px;
 }
 
 .author-meta {

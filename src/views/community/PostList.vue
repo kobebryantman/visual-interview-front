@@ -2,7 +2,7 @@
   <div class="community-feed">
     <div class="feed-header">
       <div class="header-left">
-        <h2 class="feed-title">{{ feedTitle }}</h2>
+        <h2 class="feed-title">全部帖子</h2>
         <div class="sort-options">
           <span 
             class="sort-item" 
@@ -25,7 +25,7 @@
     <div class="post-list" v-loading="loading">
       <div v-if="posts.length === 0 && !loading" class="empty-state">
         <div class="empty-icon">📝</div>
-        <p>{{ emptyText }}</p>
+        <p>暂无帖子，来抢沙发吧！</p>
       </div>
 
       <div 
@@ -35,12 +35,14 @@
         @click="goToDetail(post.id)"
       >
         <div class="card-header">
-          <div class="author-avatar">
-            <img v-if="resolveAuthorAvatar(post)" :src="resolveAuthorAvatar(post)" :alt="resolveAuthorName(post)" />
-            <span v-else>{{ resolveAuthorName(post).charAt(0) || 'U' }}</span>
-          </div>
+          <img 
+            v-if="post.author_avatar" 
+            :src="post.author_avatar" 
+            class="author-avatar-img"
+          />
+          <div v-else class="author-avatar">{{ post.author_name?.charAt(0) || 'U' }}</div>
           <div class="author-meta">
-            <span class="author-name">{{ resolveAuthorName(post) }}</span>
+            <span class="author-name">{{ post.author_name || '匿名用户' }}</span>
             <span class="post-time">{{ formatDate(post.created_at) }}</span>
           </div>
         </div>
@@ -159,15 +161,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { postApi, type Post, type PostCreate } from '@/utils/postApi'
 import { ElMessage } from 'element-plus'
-import { useUserStore } from '@/stores/api'
 
-const props = withDefaults(defineProps<{ isMyPosts?: boolean }>(), { isMyPosts: false })
 const router = useRouter()
-const userStore = useUserStore()
 const posts = ref<Post[]>([])
 const loading = ref(false)
 const showCreateModal = ref(false)
@@ -176,9 +175,6 @@ const tempImageUrl = ref('')
 const tempTopic = ref('')
 const newPostTopics = ref<string[]>([])
 const sortBy = ref<'newest' | 'popular'>('newest')
-const feedTitle = computed(() => (props.isMyPosts ? '我发布的帖子' : '全部帖子'))
-const emptyText = computed(() => (props.isMyPosts ? '暂无已发布帖子' : '暂无帖子，来抢沙发吧！'))
-const currentUser = computed(() => userStore.user)
 
 onMounted(() => {
   loadPosts()
@@ -187,9 +183,7 @@ onMounted(() => {
 async function loadPosts() {
   loading.value = true
   try {
-    const res = props.isMyPosts
-      ? await postApi.getMyPosts({ sort_by: sortBy.value })
-      : await postApi.getPosts({ sort_by: sortBy.value })
+    const res = await postApi.getPosts({ sort_by: sortBy.value })
     posts.value = res.data
   } catch (e) {
     console.error(e)
@@ -197,20 +191,6 @@ async function loadPosts() {
   } finally {
     loading.value = false
   }
-}
-
-function resolveAuthorName(post: Post) {
-  if (currentUser.value && post.user_id === currentUser.value.id) {
-    return currentUser.value.username || currentUser.value.full_name || currentUser.value.email || post.author_name || '匿名用户'
-  }
-  return post.author_name || '匿名用户'
-}
-
-function resolveAuthorAvatar(post: Post) {
-  if (currentUser.value && post.user_id === currentUser.value.id) {
-    return currentUser.value.avatar_url || post.author_avatar || ''
-  }
-  return post.author_avatar || ''
 }
 
 function goToDetail(id: number) {
@@ -279,7 +259,7 @@ function getExcerpt(content: string) {
 
 function getTitle(content: string) {
   // Simple heuristic: first line or first 30 chars
-  const firstLine = content.split('\n')[0]
+  const firstLine = content.split('\n')[0] ?? ''
   return firstLine.length > 30 ? firstLine.substring(0, 30) + '...' : firstLine
 }
 
@@ -450,11 +430,13 @@ function formatDate(dateStr: string) {
   font-weight: 600;
   border: 1px solid #e4e4e7;
 }
-.author-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+
+.author-avatar-img {
+  width: 40px;
+  height: 40px;
   border-radius: 4px;
+  object-fit: cover;
+  border: 1px solid #e4e4e7;
 }
 
 .author-meta {

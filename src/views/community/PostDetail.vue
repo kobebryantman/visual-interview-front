@@ -14,12 +14,10 @@
       <div class="post-header">
         
         <div class="author-info">
-          <div class="avatar">
-            <img v-if="authorAvatar" :src="authorAvatar" :alt="authorName" />
-            <span v-else>{{ authorName.charAt(0) || 'U' }}</span>
-          </div>
+          <img v-if="post.author_avatar" :src="post.author_avatar" class="avatar-img" />
+          <div v-else class="avatar">{{ post.author_name?.charAt(0) || 'U' }}</div>
           <div class="info-text">
-            <span class="name">{{ authorName }}</span>
+            <span class="name">{{ post.author_name || '匿名用户' }}</span>
             <span class="meta">
               发布于 {{ formatDate(post.created_at) }} · 
               {{ post.views_count }} 阅读
@@ -82,35 +80,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch, computed } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { postApi, type Post, type Topic } from '@/utils/postApi'
 import Comments from '@/components/community/Comments.vue'
 import { ElMessage } from 'element-plus'
-import { useUserStore } from '@/stores/api'
 
 const route = useRoute()
 const router = useRouter()
-const userStore = useUserStore()
 const post = ref<Post | null>(null)
 const loading = ref(true)
 const relatedTopics = ref<Topic[]>([])
-const authorName = computed(() => {
-  if (!post.value) return '匿名用户'
-  const currentUser = userStore.user
-  if (currentUser && post.value.user_id === currentUser.id) {
-    return currentUser.username || currentUser.full_name || currentUser.email || post.value.author_name || '匿名用户'
-  }
-  return post.value.author_name || '匿名用户'
-})
-const authorAvatar = computed(() => {
-  if (!post.value) return ''
-  const currentUser = userStore.user
-  if (currentUser && post.value.user_id === currentUser.id) {
-    return currentUser.avatar_url || post.value.author_avatar || ''
-  }
-  return post.value.author_avatar || ''
-})
 
 onMounted(async () => {
   const id = Number(route.params.id)
@@ -276,11 +256,13 @@ function formatDate(dateStr: string) {
   font-weight: 600;
   border: 1px solid #e4e4e7;
 }
-.avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+
+.avatar-img {
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #e4e4e7;
 }
 
 .info-text {

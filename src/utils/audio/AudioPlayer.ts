@@ -138,17 +138,23 @@ export class AudioPlayer {
     const fadeSamples = Math.min(Math.floor(sampleRate * fadeDurationSec), Math.floor(samples.length / 2));
     if (fadeSamples <= 0) return;
 
-    // 淡入
+        // 淡入
     for (let i = 0; i < fadeSamples; i++) {
       const gain = i / fadeSamples;
-      samples[i] *= gain;
+      const sample = samples[i];
+      if (sample !== undefined) {
+        samples[i] = sample * gain;
+      }
     }
 
     // 淡出
     for (let i = 0; i < fadeSamples; i++) {
       const idx = samples.length - 1 - i;
       const gain = i / fadeSamples;
-      samples[idx] *= gain;
+      const sample = samples[idx];
+      if (sample !== undefined) {
+        samples[idx] = sample * gain;
+      }
     }
   }
 
