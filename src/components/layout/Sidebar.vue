@@ -145,7 +145,7 @@ const toggleSubMenu = async (id: number, path: string) => {
   flex-direction: column;
   gap: 4px; /* Tighter gap */
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  overflow-y: auto;
+  overflow-y: hidden;
 }
 
 .menu-item {

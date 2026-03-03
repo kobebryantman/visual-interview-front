@@ -160,7 +160,12 @@ export const useRoomManager = (serverUrl: string, router: { push: (path: string)
           status: response.data.data?.status,
           isScreenSharing: response.data.data?.is_screen_sharing,
         });
-        currentRoom.value = response.data.data;
+        const nextRoom = response.data.data as RoomDetail;
+        if (screenShareStream.value && currentUserId.value) {
+          nextRoom.is_screen_sharing = true;
+          nextRoom.screen_sharer_id = currentUserId.value;
+        }
+        currentRoom.value = nextRoom;
         myRole.value = response.data.data.my_role || null;
         participants.value = response.data.data.participants;
         identifyCurrentUserFromRoom();

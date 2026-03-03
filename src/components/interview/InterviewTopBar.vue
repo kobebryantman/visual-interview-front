@@ -133,6 +133,7 @@ const goToHome = () => {
   height: 100%;
   padding: 0 32px;
   width: 100%;
+  box-sizing: border-box;
   margin: 0;
 }
 

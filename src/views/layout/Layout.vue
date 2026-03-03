@@ -51,7 +51,8 @@ const isFullScreenPage = computed(() => {
   width: 100%;
 }
 .side-bar{
-  overflow-y: auto;
+  overflow-y: hidden;
+  box-sizing: border-box;
   overflow-x: hidden;
   width: 240px; /* 默认宽度 */
   background: white;
