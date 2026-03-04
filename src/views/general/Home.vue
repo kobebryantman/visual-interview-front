@@ -48,6 +48,57 @@
       </div>
     </section>
 
+    <!-- Interactive Showcase -->
+    <section class="interactive-showcase" id="showcase">
+      <h2>功能展示</h2>
+      <div class="showcase-container">
+        <!-- 左侧列表 -->
+        <div class="showcase-list">
+          <div
+            v-for="(item, index) in showcaseItems"
+            :key="index"
+            class="showcase-item"
+            :class="{ active: activeIndex === index }"
+            @mouseenter="handleMouseEnter(index)"
+          >
+            <div class="item-number">{{ String(index + 1).padStart(2, '0') }}</div>
+            <div class="item-content">
+              <h3>{{ item.title }}</h3>
+              <p>{{ item.description }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧图片展示 -->
+        <div
+          class="showcase-image"
+          @mousemove="handleImageMouseMove"
+          @mouseleave="handleImageMouseLeave"
+        >
+          <transition name="fade" mode="out-in">
+            <component
+              :is="showcaseItems[activeIndex].useComponent ? components[showcaseItems[activeIndex].componentName] : 'img'"
+              :key="activeIndex"
+              v-bind="showcaseItems[activeIndex].useComponent ? {} : {
+                src: showcaseItems[activeIndex].image,
+                alt: showcaseItems[activeIndex].title,
+                class: 'image-display'
+              }"
+            />
+          </transition>
+          <!-- 滑动提示 -->
+          <div class="slide-hint" v-if="showSlideHint">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M15 19l-7-7 7-7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M9 5l7 7-7 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Data -->
     <section class="data" id="data">
       <h2>数据指标</h2>
@@ -71,6 +122,15 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import NavigationBarVue from "@/components/layout/NavigationBar.vue";
+import SmartResumeIllustration from "@/components/SmartResumeIllustration.vue";
+import AIInterviewerIllustration from "@/components/AIInterviewerIllustration.vue";
+
+// 组件映射
+const components = {
+  SmartResumeIllustration,
+  AIInterviewerIllustration
+}
+
 const features = [
   {
     title: 'AI 模拟面试',
@@ -95,6 +155,90 @@ const data = [
   { label: 'AI 场景覆盖', value: '120+' }
 ]
 
+// 展示区数据
+const activeIndex = ref(0)
+const showcaseItems = [
+  {
+    title: 'AI面试官',
+    description: '基于大语言模型，模拟真实面试场景，提供专业提问和即时反馈',
+    image: '',
+    useComponent: true,
+    componentName: 'AIInterviewerIllustration'
+  },
+  {
+    title: '智能简历定制',
+    description: 'AI 辅助优化简历内容，突出个人优势，提升面试通过率',
+    image: '',
+    useComponent: true,
+    componentName: 'SmartResumeIllustration'
+  },
+  {
+    title: '实时反馈分析',
+    description: '即时分析你的回答质量，提供改进建议和评分',
+    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=600&fit=crop',
+    useComponent: false
+  },
+  {
+    title: '多维度评估',
+    description: '从内容、表达、逻辑等多个维度全面评估面试表现',
+    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=600&fit=crop',
+    useComponent: false
+  }
+]
+
+// 鼠标悬停处理
+function handleMouseEnter(index: number) {
+  activeIndex.value = index
+}
+
+// 图片滑动切换逻辑
+let lastMouseX = 0
+let isSliding = false
+let slideTimeout: number | null = null
+const showSlideHint = ref(true)
+
+function handleImageMouseMove(event: MouseEvent) {
+  const currentX = event.clientX
+  const deltaX = currentX - lastMouseX
+
+  // 如果鼠标移动超过阈值，触发切换
+  if (Math.abs(deltaX) > 50 && !isSliding) {
+    isSliding = true
+
+    if (deltaX > 0) {
+      // 向右滑动，切换到上一张
+      activeIndex.value = (activeIndex.value - 1 + showcaseItems.length) % showcaseItems.length
+    } else {
+      // 向左滑动，切换到下一张
+      activeIndex.value = (activeIndex.value + 1) % showcaseItems.length
+    }
+
+    // 防抖处理，避免连续触发
+    if (slideTimeout) {
+      clearTimeout(slideTimeout)
+    }
+    slideTimeout = window.setTimeout(() => {
+      isSliding = false
+      lastMouseX = currentX
+    }, 300)
+  }
+
+  lastMouseX = currentX
+}
+
+function handleImageMouseLeave() {
+  isSliding = false
+  lastMouseX = 0
+}
+
+// 3秒后隐藏滑动提示
+onMounted(() => {
+  initParticles()
+  setTimeout(() => {
+    showSlideHint.value = false
+  }, 3000)
+})
+
 defineOptions({ name: 'HomeView' })
 
 const particlesCanvas = ref<HTMLCanvasElement | null>(null)
@@ -103,8 +247,12 @@ function scrollToCTA() {
   document.querySelector('#cta')?.scrollIntoView({ behavior: 'smooth' })
 }
 
+// 3秒后隐藏滑动提示
 onMounted(() => {
   initParticles()
+  setTimeout(() => {
+    showSlideHint.value = false
+  }, 3000)
 })
 
 function initParticles() {
@@ -266,6 +414,216 @@ function initParticles() {
   box-shadow: 0 8px 30px rgba(0,0,0,0.08);
 }
 
+/* 展示区样式 */
+.interactive-showcase {
+  padding: 100px 60px;
+  background: #f9fafb;
+  position: relative;
+  z-index: 2;
+}
+.interactive-showcase h2 {
+  text-align: center;
+  font-size: 42px;
+  font-weight: 700;
+  margin-bottom: 60px;
+}
+.showcase-container {
+  display: flex;
+  gap: 60px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.showcase-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.showcase-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 24px;
+  background: #f9fafb;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+  position: relative;
+  overflow: hidden;
+}
+.showcase-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: #000000;
+  transform: scaleY(0);
+  transition: transform 0.3s ease;
+}
+.showcase-item:hover {
+  background: #ffffff;
+  border-color: #000000;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+.showcase-item:hover::before {
+  transform: scaleY(1);
+}
+.showcase-item.active {
+  background: #f0f9ff;
+  border-color: #0ea5e9;
+  box-shadow: 0 6px 24px rgba(14, 165, 233, 0.15);
+}
+.showcase-item.active::before {
+  transform: scaleY(1);
+  background: #0ea5e9;
+}
+.showcase-item.active .item-number {
+  color: #0ea5e9;
+  opacity: 1;
+}
+.showcase-item.active .item-content h3 {
+  color: #0ea5e9;
+}
+.item-number {
+  font-size: 32px;
+  font-weight: 700;
+  color: #000000;
+  opacity: 0.3;
+  transition: all 0.3s;
+  min-width: 50px;
+}
+.showcase-item:hover .item-number {
+  opacity: 1;
+  color: #0ea5e9;
+}
+.showcase-item.active .item-number {
+  color: #0ea5e9;
+  opacity: 1;
+}
+.item-content h3 {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #000000;
+  transition: color 0.3s ease;
+}
+.item-content p {
+  font-size: 15px;
+  color: #666;
+  line-height: 1.6;
+  transition: color 0.3s ease;
+}
+.showcase-item:hover .item-content h3 {
+  color: #0ea5e9;
+}
+.showcase-item:hover .item-content p {
+  color: #333;
+}
+.showcase-item.active .item-content h3 {
+  color: #0ea5e9;
+}
+.showcase-item.active .item-content p {
+  color: #0c4a6e;
+}
+.showcase-image {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f9fafb;
+  border-radius: 16px;
+  overflow: hidden;
+  min-height: 400px;
+  position: relative;
+  cursor: grab;
+  padding: 20px;
+}
+.showcase-image:active {
+  cursor: grabbing;
+}
+.image-display {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+.showcase-image:hover .image-display {
+  transform: scale(1.02);
+}
+.showcase-image > :deep(.smart-resume-illustration) {
+  width: 100%;
+  height: 100%;
+}
+.showcase-image > :deep(.ai-interviewer-illustration) {
+  width: 100%;
+  height: 100%;
+}
+.slide-hint {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 30px;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.3);
+  transition: opacity 0.5s ease;
+}
+.slide-hint svg {
+  color: rgba(255, 255, 255, 0.8);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+  animation: pulse 2s ease-in-out infinite;
+}
+.slide-hint svg:first-child {
+  animation-delay: 0s;
+}
+.slide-hint svg:last-child {
+  animation-delay: 1s;
+}
+@keyframes pulse {
+  0%, 100% {
+    transform: translateX(0);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translateX(-5px);
+    opacity: 1;
+  }
+}
+.slide-hint svg:last-child {
+  animation-name: pulse-right;
+}
+@keyframes pulse-right {
+  0%, 100% {
+    transform: translateX(0);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translateX(5px);
+    opacity: 1;
+  }
+}
+
+/* 过渡动画 */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.fade-enter-from {
+  opacity: 0;
+  transform: translateX(20px);
+}
+.fade-leave-to {
+  opacity: 0;
+  transform: translateX(-20px);
+}
+
 .data {
   padding: 100px 60px;
   text-align: center;
@@ -321,8 +679,12 @@ function initParticles() {
 }
 
 @media(max-width:900px){
-  .hero-title{ font-size:42px; } 
-  .features-grid{ grid-template-columns:1fr; } 
+  .hero-title{ font-size:42px; }
+  .features-grid{ grid-template-columns:1fr; }
   .data-grid{ flex-direction: column; gap: 40px; }
+  .showcase-container{ flex-direction: column; }
+  .showcase-image{ min-height: 300px; }
+  .item-number{ font-size: 24px; min-width: 40px; }
+  .interactive-showcase h2{ font-size: 32px; }
 } 
 </style>
