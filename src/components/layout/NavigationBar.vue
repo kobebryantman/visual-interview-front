@@ -88,14 +88,17 @@ onMounted(() => {
 <style scoped>
 .nav-bar {
   width: 100%;
-  position: relative;
+  position: fixed;
+  top: 0;
+  left: 0;
   display: flex;
   align-items: center;
   padding: 16px 32px;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.9);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   overflow: hidden;
   box-sizing: border-box;
+  z-index: 1000;
 }
 
 .logo {
