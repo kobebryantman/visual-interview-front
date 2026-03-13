@@ -32,7 +32,8 @@ import {
   InterviewDetailView,
   SolveQuestionView,
   RecordDetailView,
-  DifyChatView
+  DifyChatView,
+  AboutView
 } from "@/views/index";
 
 // 面试系统视图
@@ -96,6 +97,7 @@ const router = createRouter({
         { path: "/record", component: RecordView },
         { path: "/record/:id", component: InterviewDetailView },
         { path: "/dify-chat", component: DifyChatView },
+        { path: "/about", component: AboutView },
       ],
     },
     {

@@ -36,6 +36,7 @@
       </div>
     </section>
 
+<<<<<<< Updated upstream
     <!-- Features -->
     <section class="features" id="features">
       <h2>核心功能</h2>
@@ -44,6 +45,46 @@
           <div class="icon" v-html="f.icon" />
           <h3>{{ f.title }}</h3>
           <p>{{ f.desc }}</p>
+=======
+    <!-- Interactive Showcase -->
+    <section class="interactive-showcase" id="showcase">
+      <h2>核心功能展示</h2>
+      <div class="showcase-container">
+        <!-- 左侧列表 -->
+        <div class="showcase-list">
+          <div
+            v-for="(item, index) in showcaseItems"
+            :key="index"
+            class="showcase-item"
+            :class="{ active: activeIndex === index }"
+            @mouseenter="handleMouseEnter(index)"
+            @click="handleMouseEnter(index)"
+          >
+            <div class="item-number">{{ String(index + 1).padStart(2, '0') }}</div>
+            <div class="item-content">
+              <h3>{{ item.title }}</h3>
+              <p>{{ item.description }}</p>
+            </div>
+            <div class="item-arrow" @click.stop="navigateToFeature(index)">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1e3a8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/>
+                <path d="m12 5 7 7-7"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧图片展示 -->
+        <div class="showcase-image">
+          <transition name="fade" mode="out-in">
+            <img
+              :key="activeIndex"
+              :src="showcaseItems[activeIndex].image"
+              :alt="showcaseItems[activeIndex].title"
+              class="image-display"
+            />
+          </transition>
+>>>>>>> Stashed changes
         </div>
       </div>
     </section>
@@ -63,13 +104,14 @@
     <section class="cta" id="cta">
       <h2>准备好开始了吗？</h2>
       <p>只需点击一次，即可开启你的智能面试之旅。</p>
-      <button class="cta-btn">立即开始</button>
+      <button class="cta-btn" @click="handleStartClick">立即开始</button>
     </section>
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
+<<<<<<< Updated upstream
 import NavigationBarVue from "@/components/layout/NavigationBar.vue";
 const features = [
   {
@@ -86,6 +128,28 @@ const features = [
     title: '智能建议',
     desc: '帮助你针对性提升回答能力',
     icon: `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#000000"><path d="M12 2v20" /></svg>`
+=======
+import { useIntersectionObserver } from '@vueuse/core'
+import { useRouter } from 'vue-router'
+import NavigationBarVue from "@/components/layout/NavigationBar.vue";
+import SmartResumeIllustration from "@/components/SmartResumeIllustration.vue";
+import AIInterviewerIllustration from "@/components/AIInterviewerIllustration.vue";
+import AIInterviewerChat from "@/components/AIInterviewerChat.vue";
+import feature1 from '@/assets/images/feature1.png.jpg'
+import feature2 from '@/assets/images/feature2.png.jpg'
+import feature3 from '@/assets/images/feature3.png.jpg'
+
+const router = useRouter()
+
+// 视频相关
+const videoRef = ref<HTMLVideoElement | null>(null)
+
+// 视频结束处理：停在最后一帧
+const handleVideoEnded = () => {
+  if (videoRef.value) {
+    videoRef.value.currentTime = videoRef.value.duration
+    videoRef.value.pause()
+>>>>>>> Stashed changes
   }
 ]
 
@@ -95,7 +159,87 @@ const data = [
   { label: 'AI 场景覆盖', value: '120+' }
 ]
 
+<<<<<<< Updated upstream
 const particlesCanvas = ref(null)
+=======
+// 数字滚动动画
+const animatedValues = ref({ 0: 0, 1: 0, 2: 0 })
+const dataSectionRef = ref<HTMLElement | null>(null)
+
+// 使用 IntersectionObserver 监听元素进入视口
+const { stop } = useIntersectionObserver(
+  dataSectionRef,
+  ([{ isIntersecting }]) => {
+    if (isIntersecting) {
+      startNumberAnimation()
+    }
+  },
+  { threshold: 0.3 }
+)
+
+// 数字滚动动画函数
+function startNumberAnimation() {
+  const duration = 1500
+  const startTime = performance.now()
+  const targets = data.map((d, index) => ({
+    index,
+    target: parseInt(d.value.replace(/[^0-9]/g, '')) || 0,
+    suffix: d.value.replace(/[0-9]/g, '')
+  }))
+
+  function animate(currentTime: number) {
+    const elapsed = currentTime - startTime
+    const progress = Math.min(elapsed / duration, 1)
+    const easedProgress = 1 - Math.pow(1 - progress, 3)
+
+    targets.forEach(({ index, target, suffix }) => {
+      animatedValues.value[index] = Math.floor(target * easedProgress)
+    })
+
+    if (progress < 1) {
+      requestAnimationFrame(animate)
+    }
+  }
+
+  requestAnimationFrame(animate)
+}
+
+// 展示区数据
+const activeIndex = ref(0)
+const showcaseItems = [
+  {
+    title: '全真AI面试演练',
+    description: '模拟真实面试场景，提供实时反馈与专业指导',
+    image: feature1,
+    route: '/ai-interview/mock'
+  },
+  {
+    title: '简历竞争力提升',
+    description: 'AI辅助优化简历内容，突出个人优势，提升面试通过率',
+    image: feature2,
+    route: '/resume/help'
+  },
+  {
+    title: '面试表现综合评估',
+    description: '多维度分析面试表现，提供改进建议与评分报告',
+    image: feature3,
+    route: '/Record'
+  }
+]
+
+// 鼠标悬停处理
+function handleMouseEnter(index: number) {
+  activeIndex.value = index
+}
+
+// 功能卡片跳转
+function navigateToFeature(index: number) {
+  const route = showcaseItems[index].route
+  router.push(route)
+}
+
+defineOptions({ name: 'HomeView' })
+>>>>>>> Stashed changes
 
 function scrollToCTA() {
   document.querySelector('#cta').scrollIntoView({ behavior: 'smooth' })
@@ -144,6 +288,10 @@ function initParticles() {
   }
 
   render()
+}
+
+function handleStartClick() {
+  router.push('/dashboard')
 }
 </script>
 
@@ -248,9 +396,141 @@ function initParticles() {
   gap: 30px;
   margin-top: 40px;
 }
+<<<<<<< Updated upstream
 .feature-card {
   background: #ffffff;
   padding: 30px;
+=======
+.showcase-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.showcase-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 24px;
+  background: #f9fafb;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+  position: relative;
+  overflow: hidden;
+}
+.showcase-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: #1e3a8a;
+  transform: scaleY(0);
+  transition: transform 0.3s ease;
+}
+.showcase-item:hover {
+  background: #f0f9ff;
+  border-color: #1e3a8a;
+  box-shadow: 0 4px 20px rgba(30, 58, 138, 0.1);
+}
+.showcase-item:hover::before {
+  transform: scaleY(1);
+}
+.showcase-item.active {
+  background: #e0f2fe;
+  border-color: #1e3a8a;
+  box-shadow: 0 6px 24px rgba(30, 58, 138, 0.15);
+}
+.showcase-item.active::before {
+  transform: scaleY(1);
+  background: #1e3a8a;
+}
+.showcase-item.active .item-number {
+  color: #0ea5e9;
+  opacity: 1;
+}
+.showcase-item.active .item-content h3 {
+  color: #0ea5e9;
+}
+.item-number {
+  font-size: 32px;
+  font-weight: 700;
+  color: #000000;
+  opacity: 0.3;
+  transition: all 0.3s;
+  min-width: 50px;
+}
+.showcase-item:hover .item-number {
+  opacity: 1;
+  color: #0ea5e9;
+}
+.showcase-item.active .item-number {
+  color: #1e3a8a;
+  opacity: 1;
+}
+.item-content h3 {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #1e3a8a;
+  transition: color 0.3s ease;
+}
+.item-content p {
+  font-size: 15px;
+  color: #64748b;
+  line-height: 1.6;
+  transition: color 0.3s ease;
+}
+.showcase-item:hover .item-content h3 {
+  color: #1e3a8a;
+}
+.showcase-item:hover .item-content p {
+  color: #334155;
+}
+.showcase-item.active .item-content h3 {
+  color: #0ea5e9;
+}
+.showcase-item.active .item-content p {
+  color: #0c4a6e;
+}
+.item-arrow {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e0f2fe;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  opacity: 1;
+}
+.showcase-item:hover .item-arrow {
+  transform: translateY(-50%) translateX(8px);
+}
+.showcase-item.active .item-arrow {
+  background: #6c92f9a4;
+}
+.item-arrow svg {
+  transition: transform 0.3s ease;
+}
+.item-arrow:hover svg {
+  transform: translateX(4px);
+}
+.showcase-image {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f1f5f9;
+>>>>>>> Stashed changes
   border-radius: 16px;
   box-shadow: 0 4px 20px rgba(0,0,0,0.05);
   transition: 0.3s;
@@ -263,6 +543,12 @@ function initParticles() {
 .data {
   padding: 100px 60px;
   text-align: center;
+}
+.data h2 {
+  font-size: 42px;
+  color: #1e3a8a;
+  font-weight: 700;
+  margin-bottom: 40px;
 }
 .data-grid {
   display: flex;
