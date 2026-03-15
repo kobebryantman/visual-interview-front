@@ -13,8 +13,11 @@ const pc = new RTCPeerConnection({
 })
 
 /* 监听 VideoCapture 事件 */
-videoCapture.on('streamStart', ({ stream }) => {
-  stream.getTracks().forEach((t: MediaStreamTrack) => pc.addTrack(t, stream))
+videoCapture.on('streamStart', (event: CustomEvent) => {
+  const { stream } = event.detail || {};
+  if (stream) {
+    stream.getTracks().forEach((t: MediaStreamTrack) => pc.addTrack(t, stream))
+  }
 })
 
 /* 异步逻辑放进 onMounted */

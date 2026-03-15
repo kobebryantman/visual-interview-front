@@ -8,11 +8,14 @@
           <!-- Primary Interviewer (Host) -->
           <div class="video-card primary-feed">
             <div class="feed-content">
-              <div class="avatar-placeholder">
-                <span class="initials">主</span>
+              <!-- 虚拟人视频容器 -->
+              <div :ref="(el) => avatarWrapper = el as HTMLDivElement" class="avatar-wrapper wrapper">
+                <div v-if="!avatarConnected" class="avatar-placeholder">
+                  主
+                </div>
               </div>
               <div class="feed-status">
-                <span class="status-icon" :class="{ active: true }">🎙️</span>
+                <span class="status-icon" :class="{ active: avatarConnected }">🎙️</span>
               </div>
             </div>
             
@@ -112,13 +115,14 @@
             <button class="close-btn" @click="chatVisible = false">×</button>
           </div>
           <div class="drawer-content">
-            <DifyChatBoxWithVoiceVue 
+            <DifyChatBoxWithVoiceVue
               ref="difyChatBoxRef"
               :messageHistory="messages"
               :apiKeyId="2"
               :visible="chatVisible"
               :autoSend="true"
               :enableVoice="true"
+              @stream-chunk="handleStreamChunk"
             />
           </div>
         </div>
@@ -128,9 +132,10 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, watch } from "vue";
+import { ref, watch, onMounted, onUnmounted } from "vue";
 import GetCaremaVue from "@/components/media/GetCarema.vue";
 import DifyChatBoxWithVoiceVue from "@/components/chat/DifyChatBoxWithVoice.vue";
+import VisualHuman from "@/utils/visualHuman";
 
 // Interfaces
 interface DifyFile {
@@ -155,6 +160,12 @@ const difyChatBoxRef = ref<InstanceType<typeof DifyChatBoxWithVoiceVue>>();
 const localCameraEnabled = ref(true);
 const isMuted = ref(true);
 
+// 虚拟人相关状态
+const avatarWrapper = ref<HTMLDivElement>();
+const avatarConnected = ref(false);
+const avatarError = ref<string | null>(null);
+let visualHuman: VisualHuman | null = null;
+
 // Mock Interviewers Data
 const interviewers = ref([
   { name: 'Sarah', role: '产品经理', cameraEnabled: true, isSpeaking: false },
@@ -169,6 +180,21 @@ const toggleChat = () => {
 
 const toggleCamera = () => {
   localCameraEnabled.value = !localCameraEnabled.value;
+};
+
+// 记录上一次发送的文字，用于判断是否需要新段落
+let lastChunkTime = 0;
+const CHUNK_INTERVAL = 2000; // 2秒内的片段认为是同一段落
+
+const handleStreamChunk = (chunk: string) => {
+  if (!visualHuman || !chunk) return;
+
+  const now = Date.now();
+  const isFirst = now - lastChunkTime > CHUNK_INTERVAL;
+  lastChunkTime = now;
+
+  // 驱动虚拟人动作
+  visualHuman.setTextStream(chunk, isFirst);
 };
 
 const toggleMute = () => {
@@ -186,6 +212,58 @@ watch(() => difyChatBoxRef.value?.isRecording, (isRecording) => {
   if (isRecording !== undefined) {
     isMuted.value = !isRecording;
   }
+});
+
+// 启动虚拟人
+const startAvatar = () => {
+  if (!avatarWrapper.value) {
+    console.error("avatarWrapper未定义");
+    return;
+  }
+
+  console.log("准备启动虚拟人, wrapper:", avatarWrapper.value);
+
+  try {
+    console.log("VisualHuman 模块:", VisualHuman);
+    visualHuman = new VisualHuman();
+    console.log("visualHuman 实例:", visualHuman);
+    console.log("avatarPlatform:", visualHuman.avatarPlatform);
+
+    visualHuman.start(avatarWrapper.value);
+    avatarConnected.value = true;
+    avatarError.value = null;
+  } catch (e: any) {
+    console.error("虚拟人启动失败:", e);
+    avatarError.value = e?.message || e?.toString() || "虚拟人启动失败";
+    avatarConnected.value = false;
+  }
+};
+
+// 停止虚拟人
+const stopAvatar = () => {
+  if (visualHuman) {
+    try {
+      visualHuman.stop();
+      visualHuman.destroy();
+      visualHuman = null;
+      avatarConnected.value = false;
+    } catch (e: any) {
+      console.error("虚拟人停止失败:", e);
+    }
+  }
+};
+
+// 页面加载时启动虚拟人
+onMounted(() => {
+  // 延迟启动，确保DOM渲染完成
+  setTimeout(() => {
+    startAvatar();
+  }, 500);
+});
+
+// 页面卸载时停止虚拟人
+onUnmounted(() => {
+  stopAvatar();
 });
 </script>
 
@@ -219,8 +297,9 @@ watch(() => difyChatBoxRef.value?.isRecording, (isRecording) => {
   position: relative;
   background: #000;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: stretch;
+  justify-content: stretch;
+  padding: 0;
 }
 
 /* Video Cards */
@@ -228,21 +307,25 @@ watch(() => difyChatBoxRef.value?.isRecording, (isRecording) => {
   position: relative;
   overflow: hidden;
   background: #1e293b;
+  margin: 0;
+  padding: 0;
 }
 
 .primary-feed {
   width: 100%;
   height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
+  margin: 0;
+  padding: 0;
 }
 
 .feed-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  position: relative;
 }
 
 .avatar-placeholder {
@@ -250,12 +333,36 @@ watch(() => difyChatBoxRef.value?.isRecording, (isRecording) => {
   height: 120px;
   border-radius: 50%;
   background: #334155;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 32px;
   font-weight: 600;
   color: #e2e8f0;
+}
+
+.avatar-wrapper {
+  width: 100%;
+  height: 100%;
+  min-height: 500px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: #000;
+  position: relative;
+  overflow: hidden;
+}
+
+.avatar-wrapper :deep(video) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: relative;
+  z-index: 1;
 }
 
 .feed-status {

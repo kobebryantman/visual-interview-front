@@ -85,6 +85,7 @@ const emit = defineEmits<{
   'message-sent': [message: Message];
   'stream-start': [];
   'stream-end': [];
+  'stream-chunk': [chunk: string];
 }>();
 
 interface DifyChatRequest {
@@ -306,7 +307,12 @@ const handleStreamResponse = async (response: any) => {
             if (currentEvent === 'message') {
               fullText += data.content || '';
               console.log(`[前端] 累计文本长度: ${fullText.length}, 当前片段: "${data.content}"`);
-              
+
+              // 发出流式片段事件，供虚拟人动作驱动使用
+              if (data.content) {
+                emit('stream-chunk', data.content);
+              }
+
               if (!isTyping) {
                 isTyping = true;
                 typeText();

@@ -21,6 +21,8 @@
       </div>
     </div>
 
+    <InfoPush />
+
     <div v-if="isTopicPage" class="sidebar-card related-posts">
       <h3 class="card-title">📖 相关帖子</h3>
       <ul class="related-list">
@@ -36,6 +38,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { postApi, type Topic, type RelatedPost } from '@/utils/postApi'
+import InfoPush from '../community/InfoPush.vue'
 
 const router = useRouter()
 const route = useRoute()
