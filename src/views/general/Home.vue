@@ -412,7 +412,7 @@ class Particle {
     this.speedX = Math.random() * 0.5 - 0.25
     this.speedY = Math.random() * 0.5 - 0.25
     const colors = ['rgba(37, 99, 235, 0.3)', 'rgba(139, 92, 246, 0.3)', 'rgba(16, 185, 129, 0.3)']
-    this.color = colors[Math.floor(Math.random() * colors.length)]
+    this.color = colors[Math.floor(Math.random() * colors.length)]!
   }
 
   update(width: number, height: number, mouseX: number, mouseY: number) {
@@ -507,18 +507,20 @@ const drawGrid = (ctx: CanvasRenderingContext2D, width: number, height: number) 
 const connectParticles = (ctx: CanvasRenderingContext2D) => {
   const maxDistance = 120
   for (let i = 0; i < particles.length; i++) {
+    const pi = particles[i]!
     for (let j = i; j < particles.length; j++) {
-      const dx = particles[i].x - particles[j].x
-      const dy = particles[i].y - particles[j].y
+      const pj = particles[j]!
+      const dx = pi.x - pj.x
+      const dy = pi.y - pj.y
       const distance = Math.sqrt(dx * dx + dy * dy)
-      
+
       if (distance < maxDistance) {
         ctx.beginPath()
         const opacity = 1 - distance / maxDistance
         ctx.strokeStyle = `rgba(200, 200, 200, ${opacity * 0.2})`
         ctx.lineWidth = 1
-        ctx.moveTo(particles[i].x, particles[i].y)
-        ctx.lineTo(particles[j].x, particles[j].y)
+        ctx.moveTo(pi.x, pi.y)
+        ctx.lineTo(pj.x, pj.y)
         ctx.stroke()
       }
     }
