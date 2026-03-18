@@ -16,7 +16,8 @@ coverage
 
 # Editor directories and files
 .vscode/*
-!.vscode/extensions.json
+.vscode/extensions.json
+.trae
 .idea
 *.suo
 *.ntvs*
@@ -27,7 +28,6 @@ coverage
 *.tsbuildinfo
 
 .eslintcache
-
 # Cypress
 /cypress/videos/
 /cypress/screenshots/
