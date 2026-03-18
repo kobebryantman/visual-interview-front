@@ -51,6 +51,9 @@ import { StreamParser } from "@/utils/streamParser";
 import RecordVoiceDetectVue from "@/components/media/RecordVoiceDetect.vue";
 import { api } from "@/utils/user";
 
+const envUrl = import.meta.env.VITE_API_BASE_URL;
+const API_BASE_URL = envUrl !== undefined ? envUrl : 'http://localhost:8000';
+
 const RecordVoiceDetectRef = ref<InstanceType<typeof RecordVoiceDetectVue>>();
 const userStore = useUserStore();
 // 组件属性
@@ -168,10 +171,11 @@ const formatSendMessageData = (session_id: number, input: string): SendMessageRe
 const handleSendMessage = async () => {
   if (!inputMessage.value.trim() || isSending.value) return;
   isSending.value = true;
+  const baseUrl = API_BASE_URL ? `${API_BASE_URL}/api` : '/api';
   try {
     const session_id = await getCurrentOrCreateSession(inputMessage.value.trim());
     try {
-      const response = await fetch("http://localhost:8000/api/chat", {
+      const response = await fetch(`${baseUrl}/chat`, {
         method: "POST",
         headers: { 
           "Content-Type": "application/json", 

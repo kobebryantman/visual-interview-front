@@ -51,6 +51,9 @@ import RecordVoiceDetectVue from "@/components/media/RecordVoiceDetect.vue";
 import DifyFileUploadVue from "@/components/media/DifyFileUpload.vue";
 import { useAudioPlayer } from "@/utils/audio/useAudioPlayer";
 
+const envUrl = import.meta.env.VITE_API_BASE_URL;
+const API_BASE_URL = envUrl !== undefined ? envUrl : 'http://localhost:8000';
+
 const userStore = useUserStore();
 const { state: audioState, playAudio, stopAudio, setVolume } = useAudioPlayer();
 
@@ -162,13 +165,14 @@ const handleSendMessage = async () => {
   console.log('[前端] 输入消息:', inputMessage.value);
   console.log('[前端] 是否发送中:', isSending.value);
   console.log('[前端] 启用语音:', props.enableVoice);
-  
+
   if (!inputMessage.value.trim() || isSending.value) {
     console.log('[前端] 消息为空或正在发送，跳过');
     return;
   }
-  
+
   isSending.value = true;
+  const baseUrl = API_BASE_URL ? `${API_BASE_URL}/api` : '/api';
   emit('stream-start');
   
   try {
@@ -202,7 +206,7 @@ const handleSendMessage = async () => {
     console.log('[前端] Token:', userStore.token ? userStore.token.substring(0, 20) + '...' : 'null');
     
     const enableVoiceParam = props.enableVoice !== false ? "true" : "false";
-    const url = `http://localhost:8000/api/dify/chat-with-voice?enable_voice=${enableVoiceParam}`;
+    const url = `${baseUrl}/dify/chat-with-voice?enable_voice=${enableVoiceParam}`;
     console.log('[前端] 请求URL:', url);
     
     const response = await fetch(url, {

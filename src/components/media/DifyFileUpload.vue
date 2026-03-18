@@ -44,6 +44,9 @@ import { ref } from 'vue';
 import { ElMessage } from 'element-plus';
 import { useUserStore } from '@/stores/api';
 
+const envUrl = import.meta.env.VITE_API_BASE_URL;
+const API_BASE_URL = envUrl !== undefined ? envUrl : 'http://localhost:8000';
+
 interface DifyFile {
   id: string;
   name: string;
@@ -76,12 +79,13 @@ const handleFileChange = async (e: Event) => {
 
 const uploadFile = async (file: File) => {
   isUploading.value = true;
-  
+
   const formData = new FormData();
   formData.append('file', file);
-  
+
+  const baseUrl = API_BASE_URL ? `${API_BASE_URL}/api` : '/api';
   try {
-    const response = await fetch('http://localhost:8000/api/files/upload', {
+    const response = await fetch(`${baseUrl}/files/upload`, {
       method: 'POST',
       headers: {
         'Authorization': 'Bearer ' + userStore.token,

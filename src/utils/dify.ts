@@ -57,7 +57,8 @@ export interface DifyConversationMessagesResponse {
   [key: string]: any;
 }
 
-const DIFy_API_BASE = "http://localhost:8000/api";
+const envUrl = import.meta.env.VITE_API_BASE_URL;
+const DIFy_API_BASE = envUrl !== undefined ? (envUrl ? `${envUrl}/api` : '/api') : 'http://localhost:8000/api';
 
 const buildEndpoint = (options: DifyStreamOptions, route: string) => {
   if (options.endpoint) return options.endpoint;

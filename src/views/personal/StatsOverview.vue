@@ -167,18 +167,22 @@ const interviewStats = ref({
 });
 
 // 2. 数据获取
+const envUrl = import.meta.env.VITE_API_BASE_URL;
+const API_BASE_URL = envUrl !== undefined ? envUrl : 'http://localhost:8000';
+
 const fetchStats = async () => {
   try {
-    const headers = { 
+    const headers = {
       'Authorization': `Bearer ${userStore.token}`,
       'Content-Type': 'application/json'
     };
-    
+
+    const baseUrl = API_BASE_URL ? `${API_BASE_URL}/api` : '/api';
     // 并发请求三个接口
     const [actRes, quesRes, ivRes] = await Promise.all([
-      fetch('http://localhost:8000/api/stats/activity', { headers }),
-      fetch('http://localhost:8000/api/stats/questions', { headers }),
-      fetch('http://localhost:8000/api/stats/interviews', { headers })
+      fetch(`${baseUrl}/stats/activity`, { headers }),
+      fetch(`${baseUrl}/stats/questions`, { headers }),
+      fetch(`${baseUrl}/stats/interviews`, { headers })
     ]);
 
     if (actRes.ok) activityStats.value = await actRes.json();
