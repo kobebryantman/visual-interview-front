@@ -20,6 +20,8 @@
     "@ricky0123/vad-web": "^0.0.29",
     "axios": "^1.13.2",
     "buffer": "^6.0.3",
+    "echarts": "^6.0.0",
+    "echarts-gl": "^2.0.9",
     "element-plus": "^2.11.8",
     "gasp": "^0.0.2",
     "gsap": "^3.13.0",
