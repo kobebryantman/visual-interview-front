@@ -1,6 +1,8 @@
 export {default as HomeView} from "@/views/general/Home.vue"
 export {default as TestView} from "@/views/general/Test.vue"
 export {default as DifyChatView} from "@/views/general/DifyChatView.vue"
+export {default as AboutView} from "@/views/general/About.vue"
+export {default as ContactView} from "@/views/general/Contact.vue"
 export {default as LayoutView} from "@/views/layout/Layout.vue"
 export {default as CummunityLayout} from "@/views/layout/CummunityLayout.vue"
 export {default as UserView} from "@/views/user/Dashboard.vue"

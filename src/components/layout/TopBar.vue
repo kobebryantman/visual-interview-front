@@ -12,7 +12,7 @@
               <line x1="12" y1="17" x2="12" y2="21"></line>
             </svg>
           </div>
-          <h1 class="app-title">Visual Interview</h1>
+          <h1 class="app-title">模拟面试</h1>
         </div>
       </div>
       <div class="top-bar-right" >

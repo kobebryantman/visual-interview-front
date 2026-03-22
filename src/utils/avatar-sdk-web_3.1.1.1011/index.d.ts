@@ -130,7 +130,7 @@ type IVc = {
   voice_name: string
 }
 type TextDriverExtend = {
-  nlp?: Boolean
+  nlp?: boolean
   tts?: ITtsDriveExtends
   avatar_dispatch?: IDisPatch
   air?: IAir

@@ -4,8 +4,9 @@ import { useAudioWS } from "@/utils/audioWs";
 import { ref, watch } from "vue";
 
 const userStore = useUserStore();
+const wsBaseUrl = import.meta.env.PROD ? '' : (import.meta.env.VITE_WS_URL || 'ws://localhost:8000');
 const audioWS = useAudioWS({
-  wsUrl: `ws://localhost:8000/ws/audio/${userStore.$state.user?.id}`,
+  wsUrl: `${wsBaseUrl}/ws/audio/${userStore.$state.user?.id}`,
   vadPositiveThreshold: 0.3,
   sendEvent: (event: JSON) => {
     // console.log(event);

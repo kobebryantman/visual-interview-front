@@ -1,6 +1,6 @@
 <template>
   <el-container class="app-container">
-    <TopBarVue />
+    <CommunityTopBarVue />
     <el-main class="main-content">
       <div class="content-wrapper">
         <!-- Background Decorations -->
@@ -44,7 +44,7 @@
 </template>
 
 <script lang="ts" setup>
-import { TopBarVue, CummunitySidebar, CummunityRightSidebar } from "@/components/index"
+import { CommunityTopBarVue, CummunitySidebar, CummunityRightSidebar } from "@/components/index"
 </script>
 
 <style scoped>

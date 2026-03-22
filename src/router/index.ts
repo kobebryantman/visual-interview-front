@@ -32,8 +32,14 @@ import {
   InterviewDetailView,
   SolveQuestionView,
   RecordDetailView,
-  DifyChatView
+  DifyChatView,
+  AboutView,
+  ContactView
 } from "@/views/index";
+
+import {AIInterviewerChatVue } from "@/components/index"
+import {AIInterviewerIllustrationVue} from "@/components/index"
+import {SmartResumeIllustrationVue} from "@/components/index"
 
 // 面试系统视图
 import InterviewLayout from "@/views/interview/InterviewLayout.vue";
@@ -68,6 +74,8 @@ const router = createRouter({
     { path: "/test", component: TestView },
     { path: "/login", component: LoginView },
     { path: "/register", component: RegisterView },
+    { path: "/about", component: AboutView },
+    { path: "/contact", component: ContactView },
     { path: "/profile", component: ProfileView },
     {
       path: "/layout",
@@ -134,6 +142,9 @@ const router = createRouter({
         { path: "room/:id", component: InterviewRoom },
       ],
     },
+    { path:"/a",  component: AIInterviewerChatVue},
+    { path:"/b",  component: AIInterviewerIllustrationVue},
+    { path:"/c",  component: SmartResumeIllustrationVue}
   ],
 });
 

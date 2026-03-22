@@ -1,5 +1,5 @@
 <template>
-  <nav class="nav-bar">
+  <nav class="nav-bar" ref="navBarRef">
     <!-- 左侧 Logo -->
     <div class="logo" @click="goHome">
       <svg viewBox="0 0 40 40" class="logo-svg">
@@ -47,13 +47,14 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import gsap from 'gsap'
 import { useUserStore } from "@/stores/api";
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
 const userStore = useUserStore()
+const navBarRef = ref<HTMLElement | null>(null)
 
 const navItems: Map<string, string> = new Map<string, string>([
   ['模拟面试', 'layout'],         
@@ -81,7 +82,9 @@ function goToProfile() {
 
 onMounted(() => {
   userStore.checkLoginStatus();
-  gsap.from('.nav-bar > *', { y: -40, opacity: 0, stagger: 0.08, duration: 0.8, ease: 'power3.out' })
+  if (navBarRef.value) {
+    gsap.from(navBarRef.value.children, { y: -40, opacity: 0, stagger: 0.08, duration: 0.8, ease: 'power3.out' })
+  }
 })
 </script>
 
