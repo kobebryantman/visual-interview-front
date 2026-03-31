@@ -1,44 +1,60 @@
 <template>
-  <div class="dify-conversation-container" ref="conversationContainer">
-    <div 
-      v-for="(message, index) in messages" 
-      :key="index" 
-      :class="['message', message.role === 'user' ? 'user-message' : 'ai-message']"
-    >
-      <div class="avatar" :style="getAvatarStyle(message.role)">
-        <img v-if="message.role === 'user' && userAvatar" :src="userAvatar" alt="用户头像" class="avatar-img" />
-        <span v-else-if="message.role === 'user'">我</span>
-        <span v-else class="ai-avatar-text">Dify</span>
-      </div>
-      <div class="message-content-wrapper">
-        <div class="message-content" v-html="formatContent(message.content)"></div>
-        <div v-if="message.files && message.files.length > 0" class="message-files">
-          <div 
-            v-for="(file, fileIndex) in message.files" 
-            :key="fileIndex" 
-            class="file-item"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
-              <polyline points="13 2 13 9 20 9"/>
-            </svg>
-            <span>{{ file.name }}</span>
+  <div class="conversation-container" ref="conversationContainer">
+    <div class="conversation-inner">
+      <div
+        v-for="(message, index) in messages"
+        :key="index"
+        :class="['message-row', message.role === 'user' ? 'user-row' : 'ai-row']"
+      >
+        <div v-if="message.role === 'ai'" class="avatar ai-avatar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 2a5 5 0 0 1 5 5v1h1a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-.5a5 5 0 0 0-10 0H6a3 3 0 0 1-3-3v-2a3 3 0 0 1 3-3h1V7a5 5 0 0 1 5-5z"/>
+            <circle cx="9" cy="13" r="1" fill="currentColor"/>
+            <circle cx="15" cy="13" r="1" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="message-bubble" :class="{ 'user-bubble': message.role === 'user' }">
+          <div class="message-text" v-html="formatContent(message.content)"></div>
+          <div v-if="message.files && message.files.length > 0" class="message-files">
+            <div v-for="(file, fi) in message.files" :key="fi" class="file-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
+                <polyline points="13 2 13 9 20 9"/>
+              </svg>
+              <span>{{ file.name }}</span>
+            </div>
           </div>
         </div>
-        <div class="message-time">{{ message.time || formatTime(new Date()) }}</div>
+        <div v-if="message.role === 'user'" class="avatar user-avatar">
+          <img v-if="userAvatar" :src="userAvatar" alt="头像" />
+          <span v-else>我</span>
+        </div>
+      </div>
+
+      <!-- 空状态 -->
+      <div v-if="messages.length === 0" class="empty-state">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 2a5 5 0 0 1 5 5v1h1a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-.5a5 5 0 0 0-10 0H6a3 3 0 0 1-3-3v-2a3 3 0 0 1 3-3h1V7a5 5 0 0 1 5-5z"/>
+            <circle cx="9" cy="13" r="1" fill="currentColor"/>
+            <circle cx="15" cy="13" r="1" fill="currentColor"/>
+          </svg>
+        </div>
+        <p class="empty-title">开始一场新的面试</p>
+        <p class="empty-desc">AI 面试官即将开始提问，请准备好您的回答</p>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, nextTick, watch } from 'vue';
+import { ref, nextTick, watch, computed } from 'vue';
 import { useUserStore } from '@/stores/api';
 import type { DifyFile } from '@/utils/dify';
 
 const userStore = useUserStore();
-
 const userAvatar = computed(() => userStore.user?.avatar_url);
+
 export interface Message {
   role: 'user' | 'ai';
   content: string;
@@ -48,33 +64,15 @@ export interface Message {
 }
 
 const conversationContainer = ref<HTMLElement>();
-
-const props = defineProps<{
-  messages: Message[];
-}>();
-
-const formatTime = (date: Date): string => {
-  const hours = date.getHours().toString().padStart(2, '0');
-  const minutes = date.getMinutes().toString().padStart(2, '0');
-  return `${hours}:${minutes}`;
-};
+const props = defineProps<{ messages: Message[] }>();
 
 const formatContent = (content: string): string => {
   if (!content) return '';
   return content
-    .replace(/\n/g, '<br>')
-    .replace(/\s/g, '&nbsp;');
-};
-
-const getAvatarStyle = (role: string) => {
-  if (role === 'ai') {
-    return {
-      backgroundColor: '#ffffff',
-      color: '#000000',
-      border: '1px solid #e2e8f0'
-    };
-  }
-  return {};
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\n/g, '<br>');
 };
 
 const scrollToBottom = () => {
@@ -85,174 +83,177 @@ const scrollToBottom = () => {
   });
 };
 
-watch(() => props.messages, () => {
-  scrollToBottom();
-}, { deep: true, immediate: true });
+watch(() => props.messages, scrollToBottom, { deep: true, immediate: true });
 </script>
 
 <style scoped>
-.dify-conversation-container {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px;
-  height: 100%;
-  width: 100%;
-  overflow-y: scroll;
-  box-sizing: border-box;
-  background-color: #ffffff;
+.conversation-container {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #fafafa;
   scroll-behavior: smooth;
 }
 
-.message {
+.conversation-inner {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 24px 24px 8px;
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.message-row {
+  display: flex;
+  align-items: flex-end;
   gap: 12px;
-  max-width: 85%;
-  animation: slideIn 0.3s ease-out;
+  margin-bottom: 24px;
+  animation: fadeIn 0.2s ease-out;
 }
 
-.ai-message {
-  align-self: flex-start;
+.ai-row {
+  flex-direction: row;
 }
 
-.user-message {
-  align-self: flex-end;
+.user-row {
   flex-direction: row-reverse;
 }
 
 .avatar {
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 600;
-  font-size: 14px;
   flex-shrink: 0;
   overflow: hidden;
 }
 
-.avatar-img {
+.ai-avatar {
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  color: #666;
+}
+
+.ai-avatar svg {
+  width: 18px;
+  height: 18px;
+}
+
+.user-avatar {
+  background: #10b981;
+  color: white;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.user-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.ai-avatar-text {
-  font-weight: 600;
-  font-size: 14px;
-}
-
-.user-message .avatar {
-  background-color: #48bb78;
-  color: white;
-}
-
-.message-content-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.message-content {
-  padding: 14px 18px;
-  border-radius: 18px;
-  position: relative;
-  word-wrap: break-word;
+.message-bubble {
+  max-width: min(720px, calc(100% - 64px));
+  padding: 12px 16px;
+  border-radius: 16px;
   line-height: 1.6;
   font-size: 15px;
+  color: #1a1a1a;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+
+.user-bubble {
+  background: #10b981;
+  border-color: #10b981;
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(16,185,129,0.2);
+}
+
+.message-text {
   white-space: pre-wrap;
   word-break: break-word;
 }
 
-.ai-message .message-content {
-  background-color: #f8fafc;
-  color: #1e293b;
-  border: 1px solid #e2e8f0;
-  border-bottom-left-radius: 4px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-}
-
-.user-message .message-content {
-  background-color: #3b82f6;
-  color: white;
-  border-bottom-right-radius: 4px;
-  box-shadow: 0 1px 2px rgba(59, 130, 246, 0.3);
-}
-
 .message-files {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 8px;
+  margin-top: 10px;
 }
 
-.file-item {
-  display: flex;
+.file-chip {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  background-color: #f5f7fa;
-  border-radius: 8px;
-  font-size: 14px;
-  color: #303133;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(0,0,0,0.05);
+  border-radius: 6px;
+  font-size: 13px;
+  color: inherit;
 }
 
-.file-item svg {
-  width: 16px;
-  height: 16px;
-  color: #409eff;
+.user-bubble .file-chip {
+  background: rgba(255,255,255,0.15);
+}
+
+.file-chip svg {
+  width: 14px;
+  height: 14px;
   flex-shrink: 0;
 }
 
-.file-item span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+/* 空状态 */
+.empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 60px 20px;
+  color: #666;
 }
 
-.message-time {
-  font-size: 12px;
-  opacity: 0.7;
-  margin-top: 2px;
+.empty-icon {
+  width: 56px;
+  height: 56px;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  color: #999;
 }
 
-.user-message .message-time {
-  text-align: right;
-  color: rgba(255, 255, 255, 0.8);
+.empty-icon svg {
+  width: 28px;
+  height: 28px;
 }
 
-.ai-message .message-time {
-  color: rgba(0, 0, 0, 0.5);
+.empty-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin: 0 0 8px;
 }
 
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.empty-desc {
+  font-size: 14px;
+  color: #888;
+  margin: 0;
+  max-width: 320px;
+  line-height: 1.5;
 }
 
-.dify-conversation-container::-webkit-scrollbar {
-  width: 6px;
-}
-
-.dify-conversation-container::-webkit-scrollbar-track {
-  background: #f1f5f9;
-  border-radius: 3px;
-}
-
-.dify-conversation-container::-webkit-scrollbar-thumb {
-  background: #cbd5e0;
-  border-radius: 3px;
-}
-
-.dify-conversation-container::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 </style>

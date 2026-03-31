@@ -7,14 +7,15 @@
 
       <!-- 选项卡 -->
       <div class="tabs">
-        <button 
-          :class="['tab-button', { active: activeTab === 'create' }]" 
+        <button
+          v-if="canCreateRoom"
+          :class="['tab-button', { active: activeTab === 'create' }]"
           @click="activeTab = 'create'"
         >
           创建房间
         </button>
-        <button 
-          :class="['tab-button', { active: activeTab === 'join' }]" 
+        <button
+          :class="['tab-button', { active: activeTab === 'join' }]"
           @click="activeTab = 'join'"
         >
           加入房间
@@ -153,8 +154,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from 'vue';
+import { ref, reactive, computed } from 'vue';
 import { api } from '@/utils/user';
+import { useUserStore } from '@/stores/api';
 
 type ParticipantRole = 'interviewer' | 'interviewee';
 
@@ -205,7 +207,15 @@ const emit = defineEmits<{
   (e: 'room-joined', room: RoomDetail): void;
 }>();
 
-const activeTab = ref('create'); // 'create' or 'join'
+const userStore = useUserStore();
+
+// 企业用户权限：interviewer 和 admin 可以创建会议
+const canCreateRoom = computed(() => {
+  return ['interviewer', 'admin'].includes(userStore.user?.role || '');
+});
+
+// 默认标签页：企业用户默认创建房间，普通用户默认加入房间
+const activeTab = ref(canCreateRoom.value ? 'create' : 'join');
 const loading = ref(false);
 const joinLoading = ref(false);
 const result = ref<{ message: string } | null>(null);
@@ -293,61 +303,64 @@ const joinRoom = async () => {
 
 <style scoped>
 .room-manager {
-  min-width: 400px;
+  min-width: 420px;
   width: 100%;
+  max-width: 480px;
   margin: 0 auto;
+  padding: 20px;
   overflow: hidden;
 }
 
 .room-card {
   background: #ffffff;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
+  overflow: hidden;
 }
 
 .room-header {
-  background: #f8f8f8;
-  padding: 20px;
-  border-bottom: 1px solid #e0e0e0;
+  padding: 24px;
+  text-align: center;
+  border-bottom: 1px solid #e5e7eb;
+  background: #fafafa;
 }
 
 .room-title {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
-  color: #333333;
-  text-align: center;
+  color: #111827;
 }
 
 .tabs {
   display: flex;
-  border-bottom: 1px solid #e0e0e0;
-  background: #f8f8f8;
+  background: #f3f4f6;
+  border-bottom: 1px solid #e5e7eb;
 }
 
 .tab-button {
   flex: 1;
-  padding: 12px 16px;
+  padding: 14px 12px;
   border: none;
   background: transparent;
   cursor: pointer;
   font-size: 14px;
   font-weight: 500;
-  color: #666666;
+  color: #6b7280;
+  transition: all 0.2s;
   border-bottom: 2px solid transparent;
-  transition: all 0.3s ease;
 }
 
 .tab-button.active {
-  color: #333333;
-  border-bottom: 2px solid #333333;
-  background: white;
+  color: #111827;
+  border-bottom-color: #111827;
+  background: #ffffff;
 }
 
 .tab-button:hover:not(.active) {
-  color: #333333;
-  background: #f0f0f0;
+  color: #374151;
+  background: #f9fafb;
 }
 
 .form-section {
@@ -357,126 +370,142 @@ const joinRoom = async () => {
 .role-badge {
   padding: 10px 16px;
   border-radius: 6px;
-  background: #f0f0f0;
-  color: #666666;
-  font-size: 14px;
+  background: #f3f4f6;
+  color: #374151;
+  font-size: 13px;
   font-weight: 500;
-  text-align: center;
   margin-bottom: 20px;
-  border: 1px solid #e0e0e0;
+  text-align: center;
+  border: 1px solid #e5e7eb;
 }
 
 .form-group {
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .form-group label {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   font-weight: 500;
-  color: #333333;
-  font-size: 14px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  color: #374151;
+  font-size: 13px;
 }
 
 .form-input {
-  width: 90%;
-  padding: 12px 16px;
-  border: 1px solid #d0d0d0;
-  border-radius: 4px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
   font-size: 14px;
-  transition: all 0.3s ease;
+  transition: border-color 0.2s;
   background: #ffffff;
+  box-sizing: border-box;
+  color: #111827;
 }
 
 .form-input:focus {
   outline: none;
-  border-color: #333333;
-  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
+  border-color: #111827;
+  box-shadow: 0 0 0 2px rgba(17, 24, 39, 0.08);
 }
 
 .form-input::placeholder {
-  color: #999999;
+  color: #9ca3af;
+}
+
+textarea.form-input {
+  resize: vertical;
+  min-height: 80px;
+}
+
+select.form-input {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 40px;
 }
 
 .btn {
   padding: 12px 20px;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.2s;
   font-size: 14px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
 .btn:disabled {
-  opacity: 0.6;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
 .btn-primary {
-  background: #333333;
+  background: #111827;
   color: #ffffff;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #1a1a1a;
+  background: #374151;
 }
 
 .btn-block {
   width: 100%;
+  margin-top: 4px;
 }
 
 .hint {
-  margin: 16px 0 0 0;
+  margin: 12px 0 0 0;
   font-size: 12px;
-  color: #999999;
+  color: #9ca3af;
   text-align: center;
-  line-height: 1.4;
 }
 
 .result-box {
-  margin: 0 20px 20px;
+  margin: 16px 24px 0;
   padding: 12px 16px;
-  border-radius: 4px;
-  background: #f8f8f8;
-  color: #333333;
+  border-radius: 6px;
+  background: #f0fdf4;
+  color: #166534;
   font-size: 13px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid #bbf7d0;
+}
+
+.result-box.error {
+  background: #fef2f2;
+  color: #991b1b;
+  border-color: #fecaca;
 }
 
 .checkbox-wrapper {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 10px;
-}
-
-.checkbox-input {
-  width: 18px;
-  height: 18px;
-  accent-color: #333333;
-  cursor: pointer;
-}
-
-.checkbox-label {
-  font-size: 14px;
-  color: #666666;
+  margin-bottom: 12px;
   cursor: pointer;
   user-select: none;
 }
 
-.password-input {
-  margin-top: 10px;
-  transition: all 0.3s ease;
+.checkbox-input {
+  width: 16px;
+  height: 16px;
+  accent-color: #111827;
+  cursor: pointer;
+}
+
+.checkbox-label {
+  font-size: 13px;
+  color: #4b5563;
 }
 
 .password-input-wrapper {
   position: relative;
-  margin-top: 10px;
+}
+
+.password-input-wrapper .form-input {
+  padding-right: 44px;
 }
 
 .password-toggle-btn {
@@ -489,30 +518,11 @@ const joinRoom = async () => {
   cursor: pointer;
   font-size: 16px;
   padding: 4px;
-  transition: all 0.3s ease;
-  opacity: 0.6;
+  color: #9ca3af;
+  transition: color 0.2s;
 }
 
 .password-toggle-btn:hover {
-  opacity: 1;
-  transform: translateY(-50%) scale(1.1);
-}
-
-.password-toggle-btn:active {
-  transform: translateY(-50%) scale(0.95);
-}
-
-/* 密码可见性切换的平滑过渡 */
-.password-input {
-  transition: all 0.3s ease;
-}
-
-/* 复选框切换的平滑过渡 */
-.checkbox-input {
-  transition: all 0.3s ease;
-}
-
-.checkbox-input:checked {
-  transform: scale(1.1);
+  color: #6b7280;
 }
 </style>

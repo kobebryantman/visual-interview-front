@@ -35,15 +35,61 @@
             </label>
           </div>
 
-          <div class="input-group">
-            <input id="user" v-model="user" type="text" required placeholder=" " />
-            <label for="user">用户名</label>
-          </div>
+          <!-- 求职者注册 -->
+          <template v-if="role === 'candidate'">
+            <div class="input-group">
+              <input id="user" v-model="user" type="text" required placeholder=" " />
+              <label for="user">用户名</label>
+            </div>
 
-          <div class="input-group">
-            <input id="email" v-model="email" type="email" required placeholder=" " />
-            <label for="email">邮箱</label>
-          </div>
+            <div class="input-group">
+              <input id="email" v-model="email" type="email" required placeholder=" " />
+              <label for="email">邮箱</label>
+            </div>
+          </template>
+
+          <!-- 面试官/企业注册 -->
+          <template v-else>
+            <div class="input-group">
+              <input id="user" v-model="user" type="text" required placeholder=" " />
+              <label for="user">用户名</label>
+            </div>
+
+            <div class="input-group">
+              <input id="email" v-model="email" type="email" required placeholder=" " />
+              <label for="email">邮箱</label>
+            </div>
+
+            <div class="input-group">
+              <input id="companyName" v-model="companyName" type="text" required placeholder=" " />
+              <label for="companyName">公司名称</label>
+            </div>
+
+            <div class="input-group">
+              <input id="companySize" v-model="companySize" type="text" placeholder=" " />
+              <label for="companySize">公司规模</label>
+            </div>
+
+            <div class="input-group">
+              <input id="industry" v-model="industry" type="text" placeholder=" " />
+              <label for="industry">所属行业</label>
+            </div>
+
+            <div class="input-group">
+              <input id="contactEmail" v-model="contactEmail" type="email" placeholder=" " />
+              <label for="contactEmail">联系邮箱</label>
+            </div>
+
+            <div class="input-group">
+              <input id="contactPhone" v-model="contactPhone" type="tel" placeholder=" " />
+              <label for="contactPhone">联系电话</label>
+            </div>
+
+            <div class="input-group">
+              <input id="website" v-model="website" type="url" placeholder=" " />
+              <label for="website">公司网站</label>
+            </div>
+          </template>
 
           <div class="input-group">
             <input
@@ -121,6 +167,14 @@ const role = ref<"candidate" | "interviewer">("candidate");
 const showPwd = ref(false);
 const showConfirmPwd = ref(false);
 
+// 企业额外字段
+const companyName = ref("");
+const companySize = ref("");
+const industry = ref("");
+const contactEmail = ref("");
+const contactPhone = ref("");
+const website = ref("");
+
 const router = useRouter();
 
 const toggleEye = () => {
@@ -136,20 +190,40 @@ const handleSubmit = async () => {
     alert("两次输入的密码不一致！");
     return;
   }
-  
+
   if (pwd.value.length < 6) {
     alert("密码长度至少为6位！");
     return;
   }
-  
+
   try {
-    await api.post("/register", {
-      username: user.value,
-      email: email.value,
-      role: role.value,
-      password: pwd.value,
-      re_password: confirmPwd.value,
-    });
+    if (role.value === "interviewer") {
+      // 企业注册
+      const enterpriseData: Record<string, string | undefined> = {
+        username: user.value,
+        email: email.value,
+        role: role.value,
+        password: pwd.value,
+        re_password: confirmPwd.value,
+        company_name: companyName.value,
+      };
+      if (companySize.value) enterpriseData.company_size = companySize.value;
+      if (industry.value) enterpriseData.industry = industry.value;
+      if (contactEmail.value) enterpriseData.contact_email = contactEmail.value;
+      if (contactPhone.value) enterpriseData.contact_phone = contactPhone.value;
+      if (website.value) enterpriseData.website = website.value;
+
+      await api.post("/register/enterprise", enterpriseData);
+    } else {
+      // 求职者注册
+      await api.post("/register", {
+        username: user.value,
+        email: email.value,
+        role: role.value,
+        password: pwd.value,
+        re_password: confirmPwd.value,
+      });
+    }
     alert("注册成功！");
     router.push("/login");
   } catch (error) {

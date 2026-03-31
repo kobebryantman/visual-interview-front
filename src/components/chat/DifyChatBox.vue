@@ -6,7 +6,7 @@
           v-model="inputMessage"
           type="textarea"
           :rows="1"
-          placeholder="输入消息..."
+          placeholder="输入您的回答..."
           resize="none"
           @keydown.enter.exact="handleSendMessage"
           @focus="handleFocus"
@@ -40,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick } from "vue";
+import { ref, nextTick, watch } from "vue";
 import { ElInput, ElButton } from "element-plus";
 import { useUserStore } from "@/stores/api";
 import RecordVoiceDetectVue from "@/components/media/RecordVoiceDetect.vue";
@@ -60,6 +60,7 @@ interface Message {
 const props = defineProps<{
   messageHistory: Message[];
   apiKeyId?: number;
+  conversationId?: string;
 }>();
 
 const emit = defineEmits<{
@@ -68,7 +69,14 @@ const emit = defineEmits<{
   'stream-end': [];
 }>();
 
-const conversationId = ref("");
+const conversationId = ref(props.conversationId || "");
+
+watch(() => props.conversationId, (newVal) => {
+  if (newVal) {
+    conversationId.value = newVal;
+  }
+});
+
 const inputMessage = ref("");
 const isFocused = ref(false);
 const isSending = ref(false);
@@ -229,54 +237,36 @@ const dealTextBuffer = (currentText: string, message: any): any => {
 
 <style scoped>
 .dify-chat-input-container {
-  --primary: #000000;
-  --bg: #ffffff;
-  --bg-chat: #f8fafc;
-  --text: #1e293b;
-  --text-sub: #64748b;
-  --line: #e2e8f0;
-  --shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-  --radius: 24px;
-  --fast: 0.2s ease;
   width: 100%;
-  height: 100%;
-  max-height: 250px;
-  min-height: 120px;
-  border: 1px solid black;
-  margin: 0 auto;
+  max-height: 200px;
+  padding: 12px 24px 16px;
   box-sizing: border-box;
 }
 
 .chat-input-area {
   display: flex;
-  flex-direction: column;
-  background: var(--bg-chat);
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
-  transition: border-color var(--fast);
-  height: 100%;
-  width: 100%;
-  background: var(--bg);
+  align-items: flex-end;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 16px;
+  padding: 10px 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.chat-input-area:focus-within {
+  border-color: #d1d5db;
+  box-shadow: 0 0 0 3px rgba(0,0,0,0.04);
 }
 
 .input-wrapper {
   flex: 1;
-  min-height: 44px;
-  border-radius: 20px 20px 0 0;
+  min-height: 36px;
 }
 
 .message-input {
-  font-size: 15px;
-  line-height: 1.5;
   height: 100%;
   width: 100%;
-  border: 1px solid transparent;
-  background: var(--bg);
-  color: var(--text);
-  transition: box-shadow var(--fast);
-  padding: 10px;
-  box-sizing: border-box;
 }
 
 .message-input :deep(.el-textarea__inner) {
@@ -285,94 +275,79 @@ const dealTextBuffer = (currentText: string, message: any): any => {
   border: none !important;
   box-shadow: none !important;
   background: transparent;
-  padding: 0;
+  padding: 8px 0;
   resize: none;
   font-family: inherit;
-  color: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #1a1a1a;
 }
 
 .message-input :deep(.el-textarea__inner::placeholder) {
-  color: var(--text-sub);
+  color: #9ca3af;
+}
+
+.message-input :deep(.el-textarea__inner:focus) {
+  box-shadow: none !important;
 }
 
 .button-container {
-  width: 95%;
   display: flex;
-  flex-direction: row;
-  justify-content: flex-end;
   align-items: center;
-  padding-bottom: 10px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .send-button {
-  flex-shrink: 0;
-  height: 35px;
-  width: 35px;
-  border-radius: 50px;
-  font-size: 14px;
-  font-weight: 600;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   border: none;
+  background: #10b981;
   color: #fff;
-  background: var(--primary);
   cursor: pointer;
-  transition: background var(--fast), transform var(--fast);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
-}
-
-.send-icon {
-  width: 18px;
-  height: 18px;
+  transition: background 0.15s, transform 0.1s;
+  flex-shrink: 0;
 }
 
 .send-button:hover:not(:disabled) {
-  background: #8b8b8b;
-  transform: translateY(-1px);
+  background: #0d9668;
 }
 
 .send-button:active:not(:disabled) {
-  transform: translateY(0);
+  transform: scale(0.96);
 }
 
 .send-button:disabled {
-  opacity: 0.45;
+  background: #d1d5db;
   cursor: not-allowed;
 }
 
+.send-icon {
+  width: 16px;
+  height: 16px;
+}
+
 @keyframes successPulse {
-  0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.06);
-    background: #10b981;
-  }
-  100% {
-    transform: scale(1);
-    background: var(--primary);
-  }
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); background: #059669; }
+  100% { transform: scale(1); }
 }
 
 .send-button.success-animation {
-  animation: successPulse 0.5s ease;
+  animation: successPulse 0.4s ease;
 }
 
 @media (max-width: 600px) {
+  .dify-chat-input-container {
+    padding: 10px 16px 12px;
+  }
   .chat-input-area {
-    gap: 8px;
-    padding: 6px;
-  }
-  
-  .message-input {
-    font-size: 14px;
+    border-radius: 12px;
     padding: 8px 12px;
-  }
-  
-  .send-button {
-    height: 40px;
-    padding: 0 20px;
   }
 }
 </style>

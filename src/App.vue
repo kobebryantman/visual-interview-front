@@ -6,15 +6,41 @@ const route = useRoute()
 const isLoading = ref(false)
 const displayPage = ref(true)
 
+// 需要较长加载时间的页面
+const slowLoadingPaths = [
+  '/ai-interview/mock',
+  '/ai-interview/deepmock',
+  '/ai-interview/deepmock/room',
+  '/interview/room-manager',
+  '/interview/schedule',
+  '/interview/dashboard'
+]
+
+const isSlowPage = (path: string) => {
+  return slowLoadingPaths.some(p => path.startsWith(p))
+}
+
 watch(() => route.path, () => {
   displayPage.value = false
   isLoading.value = true
-  setTimeout(() => {
-    displayPage.value = true
+
+  if (isSlowPage(route.path)) {
+    // 大页面：加载时间更长
     setTimeout(() => {
-      isLoading.value = false
-    }, 400)
-  }, 600)
+      displayPage.value = true
+      setTimeout(() => {
+        isLoading.value = false
+      }, 600)
+    }, 800)
+  } else {
+    // 小页面：快速切换
+    setTimeout(() => {
+      displayPage.value = true
+      setTimeout(() => {
+        isLoading.value = false
+      }, 150)
+    }, 200)
+  }
 })
 </script>
 
@@ -22,7 +48,7 @@ watch(() => route.path, () => {
   <div class="app-container">
     <!-- Page Loading -->
     <Transition name="loading-fade">
-      <div v-if="isLoading" class="page-loading">
+      <div v-if="isLoading" class="page-loading" :class="{ 'slow-transition': isSlowPage(route.path) }">
         <div class="loading-content">
           <!-- Animated Logo SVG -->
           <svg class="logo-icon" viewBox="0 0 80 80" width="80" height="80">
@@ -51,7 +77,7 @@ watch(() => route.path, () => {
 
     <!-- Page Content -->
     <Transition name="page-slide" mode="out-in">
-      <div v-if="displayPage" :key="route.path" class="page-wrapper">
+      <div v-if="displayPage" :key="route.path" class="page-wrapper" :class="{ 'slow-transition': isSlowPage(route.path) }">
         <router-view />
       </div>
     </Transition>
@@ -122,11 +148,20 @@ watch(() => route.path, () => {
 
 /* Page Transitions */
 .page-slide-enter-active {
-  animation: slideIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: slideIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .page-slide-leave-active {
-  animation: slideOut 0.3s ease-in;
+  animation: slideOut 0.15s ease-in;
+}
+
+/* 大页面切换动画 */
+.page-slide.slow-transition.enter-active {
+  animation: slideIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.page-slide.slow-transition.leave-active {
+  animation: slideOut 0.4s ease-in;
 }
 
 @keyframes slideIn {
@@ -141,7 +176,12 @@ watch(() => route.path, () => {
 
 .loading-fade-enter-active,
 .loading-fade-leave-active {
-  transition: opacity 0.35s ease;
+  transition: opacity 0.15s ease;
+}
+
+.loading-fade.slow-transition-enter-active,
+.loading-fade.slow-transition-leave-active {
+  transition: opacity 0.4s ease;
 }
 
 .loading-fade-enter-from,
@@ -150,11 +190,3 @@ watch(() => route.path, () => {
 }
 </style>
 
-<style>
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #000; border-radius: 0; }
-::-webkit-scrollbar-thumb:hover { background: #1a1a1a; }
-::-webkit-scrollbar-thumb:active { background: #000; }
-::-webkit-scrollbar-corner { background: transparent; }
-</style>

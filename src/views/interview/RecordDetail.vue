@@ -21,9 +21,9 @@
           </div>
           <div class="resume-preview">
             <div ref="resumePreviewRef" class="resume-content-wrapper">
-              <RemoteTemplateLoader
-                v-if="templateUrl && resumeInfo"
-                :url="templateUrl"
+              <component
+                v-if="selectedTemplate && resumeInfo"
+                :is="selectedTemplate.component"
                 :info="resumeInfo"
               />
               <pre v-else class="resume-json">{{ resumeJson }}</pre>
@@ -185,7 +185,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { CombinedChart, RadarChart, AQIRadarChart } from '@/components/index'
 import { api } from '@/utils/user'
 import { useUserStore } from '@/stores/api'
-import RemoteTemplateLoader from '@/components/resume/ResumeGenerater/RemoteTemplateLoader.vue'
+import { localTemplates } from '@/components/resume/Templates'
 import type { ResumeInfo } from '@/components/resume/ResumeGenerater/types'
 import QuestionFavorite from '@/components/interview/QuestionFavorite.vue'
 import QuestionCancelFavorite from '@/components/interview/QuestionCancelFavorite.vue'
@@ -244,7 +244,7 @@ interface ResumeDetail {
 
 const resumeDetail = ref<ResumeDetail | null>(null)
 const resumeInfo = ref<ResumeInfo | null>(null)
-const templateUrl = ref<string | null>(null)
+const selectedTemplate = ref(localTemplates[0])
 const resumeJson = computed(() => {
   if (!resumeDetail.value?.resume_data) return '{}'
   try {
@@ -287,10 +287,9 @@ async function loadResume() {
     })
     resumeDetail.value = response.data
     resumeInfo.value = parseResumeInfo(resumeDetail.value?.resume_data || '')
-    templateUrl.value = null
     if (resumeDetail.value?.template_id) {
-      const templateResponse = await api.get(`/resume-templates/${resumeDetail.value.template_id}`)
-      templateUrl.value = templateResponse.data?.template_url || null
+      const found = localTemplates.find(t => t.id === resumeDetail.value!.template_id)
+      if (found) selectedTemplate.value = found
     }
   } catch (error) {
     console.error('加载简历失败:', error)
@@ -403,15 +402,11 @@ const handleExport = async () => {
   try {
     isExporting.value = true
     const filename = `${resumeDetail.value?.resume_name || '我的简历'}.pdf`
-    
-    // 尝试获取最内层的简历根元素，避免包含外层容器样式
-    let targetElement = resumePreviewRef.value
-    if (targetElement) {
-      const remoteContainer = targetElement.querySelector('.remote-template-container')
-      if (remoteContainer && remoteContainer.firstElementChild) {
-        // 获取 RemoteTemplateLoader 内部渲染的实际组件根节点
-        targetElement = remoteContainer.firstElementChild as HTMLElement
-      }
+
+    // 获取简历内容元素
+    let targetElement = resumePreviewRef.value?.querySelector('.resume-classic, .resume-modern, [class*="resume-"]') as HTMLElement
+    if (!targetElement) {
+      targetElement = resumePreviewRef.value as HTMLElement
     }
 
     if (!targetElement) {

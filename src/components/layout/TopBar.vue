@@ -129,7 +129,7 @@ const goToHome = () => {
 .logo-icon {
   width: 34px;
   height: 34px;
-  background: rgba(0, 0, 0, 0.95);
+  background: #4338ca;
   border-radius: 8px;
   display: flex;
   align-items: center;
@@ -140,7 +140,7 @@ const goToHome = () => {
 .app-title {
   font-size: 16px;
   font-weight: 700;
-  color: #000000;
+  color: #1e1b4b;
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
 }
@@ -163,7 +163,7 @@ const goToHome = () => {
   gap: 8px;
   padding: 8px 12px;
   border-radius: 8px;
-  color: #374151;
+  color: #475569;
   text-decoration: none;
   font-size: 13px;
   font-weight: 500;
@@ -177,12 +177,12 @@ const goToHome = () => {
 }
 
 .nav-link:hover {
-  background: rgba(0, 0, 0, 0.04);
-  color: #000000;
+  background: #e0e7ff;
+  color: #4338ca;
 }
 
 .nav-link.router-link-active {
-  background: rgba(0, 0, 0, 0.95);
+  background: #4338ca;
   color: #ffffff;
 }
 
@@ -200,7 +200,7 @@ const goToHome = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.04);
+  background: #f1f5f9;
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -208,14 +208,14 @@ const goToHome = () => {
 
 .notification-bell:hover,
 .message-icon:hover {
-  background: rgba(0, 0, 0, 0.08);
+  background: #e0e7ff;
 }
 
 .notification-bell svg,
 .message-icon svg {
   width: 18px;
   height: 18px;
-  color: #374151;
+  color: #64748b;
 }
 
 .user-section {
@@ -223,14 +223,14 @@ const goToHome = () => {
   align-items: center;
   gap: 10px;
   padding: 6px 10px 6px 6px;
-  background: rgba(0, 0, 0, 0.04);
+  background: #f1f5f9;
   border-radius: 10px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .user-section:hover {
-  background: rgba(0, 0, 0, 0.08);
+  background: #e0e7ff;
 }
 
 .user-avatar {
@@ -257,20 +257,20 @@ const goToHome = () => {
 .user-name {
   font-size: 12px;
   font-weight: 600;
-  color: #000000;
+  color: #1e1b4b;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
 }
 
 .user-role {
   font-size: 10px;
-  color: #6b7280;
+  color: #64748b;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
 }
 
 .dropdown-arrow {
   width: 14px;
   height: 14px;
-  color: #6b7280;
+  color: #94a3b8;
   flex-shrink: 0;
 }
 

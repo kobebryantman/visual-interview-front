@@ -28,6 +28,7 @@ export const useRoomManager = (serverUrl: string, router: { push: (path: string)
   const isConnecting = ref(false);
   const isDisconnecting = ref(false);
   const roomInfoTimer = ref<number | null>(null);
+  const roomStartTime = ref<string | null>(null);
   const producerPeers = new Map<string, string>();
   const pendingProducers = new Map<string, { producerId: string; kind: 'audio' | 'video' | 'screen'; peerId: string }>();
   let flushPendingProducers: (() => Promise<void>) | null = null;
@@ -451,6 +452,7 @@ export const useRoomManager = (serverUrl: string, router: { push: (path: string)
   const connectMedia = async () => {
     if (!currentRoom.value || isConnecting.value) return;
     isConnecting.value = true;
+    roomStartTime.value = new Date().toISOString();
     try {
       await mediaService.initialize();
       const userId = currentUserId.value || getUserIdFromStorage() || 0;
@@ -513,6 +515,7 @@ export const useRoomManager = (serverUrl: string, router: { push: (path: string)
       clearRemoteStreams();
       remoteStreamNames.clear();
       producerPeers.clear();
+      roomStartTime.value = null;
       router.push('/interview/room-manager');
     } finally {
       isDisconnecting.value = false;
@@ -617,10 +620,27 @@ export const useRoomManager = (serverUrl: string, router: { push: (path: string)
     }
     try {
       addLog('正在结束会议...', 'info');
-      const response = await api.delete(`/room/${currentRoom.value.room_id}`);
+      const recordPayload = {
+        candidate_name: currentRoom.value?.title || '面试',
+        position: currentRoom.value?.title || '面试',
+        start_time: roomStartTime.value,
+        end_time: new Date().toISOString()
+      };
+      const response = await api.delete(`/room/${currentRoom.value.room_id}`, { data: recordPayload });
       if (response.data.success) {
         addLog('会议已结束', 'success');
         await disconnectMedia();
+
+        // 从响应中获取面试记录ID
+        const createdRecordId = response.data.record_id;
+
+        // 跳转到Dashboard，带上reviewId参数让Dashboard自动弹出评价窗口
+        if (createdRecordId) {
+          addLog('真实面试记录已创建', 'success');
+          router.push({ path: '/interview/dashboard', query: { reviewId: String(createdRecordId) } });
+        } else {
+          router.push('/interview/dashboard');
+        }
       } else {
         addLog(response.data.message || '结束会议失败', 'error');
       }

@@ -26,11 +26,10 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
 import QuestionPagination, { type PageRange } from '@/components/interview/QuestionPagination.vue'
 import { ModuleCardDemoVue, PageHeader } from '@/components/index'
 import type { ModuleItem } from '@/components/resume/ModuleCard/ModuleCard.vue'
-import { api } from '@/utils/user'
+import { localTemplates } from '@/components/resume/Templates'
 
 const router = useRouter()
 const total = ref<number>(0)
@@ -40,33 +39,17 @@ const loading = ref<boolean>(false)
 // 当前区间
 const range = ref<PageRange>({ start: 1, end: 20 })
 
-const loadModules = async () => {
+const loadModules = () => {
   loading.value = true
   try {
-    // Fetch all templates for client-side pagination since API doesn't return total count
-    const res = await api.get("/resume-templates/", {
-      params: {
-        page: 1,
-        limit: 100 // Fetch up to 100 templates
-      }
-    })
-    
-    if (res.data) {
-      data.value = res.data.map((t: any) => ({
-        id: t.id,
-        title: t.template_name,
-        image: t.img_url || 'https://via.placeholder.com/300x400' // Fallback image
-      }))
-      total.value = data.value.length
-    } else {
-      data.value = []
-      total.value = 0
-    }
-  } catch (error) {
-    console.error('Failed to load modules:', error)
-    ElMessage.error('加载模板失败')
-    data.value = []
-    total.value = 0
+    // 使用本地模板，传入组件用于渲染预览
+    data.value = localTemplates.map((t) => ({
+      id: t.id,
+      title: t.name,
+      image: t.gradient || 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+      component: t.component
+    }))
+    total.value = data.value.length
   } finally {
     loading.value = false
   }

@@ -123,7 +123,7 @@
       </section>
 
       <section class="grid three">
-        <div v-for="feature in features" :key="feature.title" class="feature-card">
+        <div v-for="(feature, i) in features" :key="feature.title" class="feature-card" :class="'color-' + (i % 6)">
           <div class="feature-icon">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path :d="feature.icon" />
@@ -217,7 +217,7 @@
             <button class="btn-link">全部</button>
           </div>
           <div class="insight-list">
-            <div v-for="item in recommendations" :key="item.title" class="insight-card">
+            <div v-for="item in recommendations" :key="item.title" class="insight-card" :class="item.colorClass">
               <div class="insight-tag">{{ item.tag }}</div>
               <div class="insight-title">{{ item.title }}</div>
               <div class="insight-desc">{{ item.desc }}</div>
@@ -332,10 +332,10 @@ const features = [
 ];
 
 const recommendations = [
-  { tag: "训练重点", title: "系统设计 10 分钟挑战", desc: "快速拆解高并发架构问题" },
-  { tag: "简历建议", title: "补充关键成果指标", desc: "强调影响范围与量化结果" },
-  { tag: "沟通提升", title: "STAR 表达训练", desc: "建立清晰的叙事链路" },
-  { tag: "项目复盘", title: "技术选型对比", desc: "突出权衡与长期影响" },
+  { tag: "训练重点", title: "系统设计 10 分钟挑战", desc: "快速拆解高并发架构问题", colorClass: "blue" },
+  { tag: "简历建议", title: "补充关键成果指标", desc: "强调影响范围与量化结果", colorClass: "green" },
+  { tag: "沟通提升", title: "STAR 表达训练", desc: "建立清晰的叙事链路", colorClass: "amber" },
+  { tag: "项目复盘", title: "技术选型对比", desc: "突出权衡与长期影响", colorClass: "purple" },
 ];
 
 const quickActions = ["上传岗位 JD", "历史回放", "题库刷题", "能力雷达", "我的报告", "预约训练"];
@@ -351,34 +351,34 @@ const quickActions = ["上传岗位 JD", "历史回放", "题库刷题", "能力
 }
 
 :root {
-  --c-bg: #f5f7fb;
+  --c-bg: #f8fafc;
   --c-surface: #ffffff;
-  --c-surface-2: #eff6ff;
+  --c-surface-2: #f1f5f9;
   --c-line: #e2e8f0;
-  --c-text: #0f172a;
+  --c-text: #1e293b;
   --c-text-sub: #64748b;
-  --c-primary: #38bdf8;
-  --c-primary-soft: rgba(56, 189, 248, 0.18);
-  --c-primary-strong: #0ea5e9;
-  --c-accent: #7dd3fc;
-  --c-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
-  --radius: 18px;
-  --radius-lg: 26px;
+  --c-primary: #6366f1;
+  --c-primary-soft: rgba(99, 102, 241, 0.1);
+  --c-primary-strong: #4f46e5;
+  --c-accent: #818cf8;
+  --c-shadow: 0 20px 50px rgba(15, 23, 42, 0.06);
+  --radius: 14px;
+  --radius-lg: 20px;
   --fast: 0.2s ease;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --c-bg: #0b1020;
-    --c-surface: #111827;
-    --c-surface-2: #0f172a;
-    --c-line: #1f2a44;
-    --c-text: #e2e8f0;
+    --c-bg: #0f172a;
+    --c-surface: #1e293b;
+    --c-surface-2: #334155;
+    --c-line: #334155;
+    --c-text: #f1f5f9;
     --c-text-sub: #94a3b8;
-    --c-primary: #38bdf8;
-    --c-primary-soft: rgba(56, 189, 248, 0.22);
-    --c-primary-strong: #7dd3fc;
-    --c-accent: #22d3ee;
-    --c-shadow: 0 20px 50px rgba(2, 6, 23, 0.45);
+    --c-primary: #818cf8;
+    --c-primary-soft: rgba(129, 140, 248, 0.15);
+    --c-primary-strong: #a5b4fc;
+    --c-accent: #c7d2fe;
+    --c-shadow: 0 20px 50px rgba(2, 6, 23, 0.4);
   }
 }
 body {
@@ -390,10 +390,10 @@ body {
 <style scoped>
 .dashboard {
   width: 100%;
-  margin: 0 auto;
+  margin: 0px auto;
   padding: 28px;
   box-sizing: border-box;
-  max-width: 1280px;
+  max-width: 2000px;
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -499,9 +499,7 @@ body {
   gap: 24px;
   padding: 28px;
   border-radius: var(--radius-lg);
-  background: radial-gradient(circle at top left, rgba(79, 70, 229, 0.16), transparent 60%),
-    radial-gradient(circle at top right, rgba(14, 165, 233, 0.18), transparent 55%),
-    var(--c-surface);
+  background: var(--c-surface);
   border: 1px solid var(--c-line);
   box-shadow: var(--c-shadow);
 }
@@ -662,7 +660,7 @@ body {
 
 .schedule-time {
   font-size: 12px;
-  color: var(--c-primary-strong);
+  color: #5c6bc0;
   font-weight: 600;
 }
 
@@ -731,7 +729,7 @@ body {
 }
 
 .kpi-trend.up {
-  color: #16a34a;
+  color: #66bb6a;
 }
 
 .kpi-trend.flat {
@@ -760,8 +758,8 @@ body {
   border-radius: 12px;
   display: grid;
   place-items: center;
-  background: var(--c-primary-soft);
-  color: var(--c-primary-strong);
+  background: #e8eaf6;
+  color: #5c6bc0;
 }
 
 .focus-icon svg {
@@ -781,7 +779,7 @@ body {
 
 .focus-score {
   font-weight: 700;
-  color: var(--c-primary-strong);
+  color: #5c6bc0;
 }
 
 .feature-card {
@@ -800,8 +798,9 @@ body {
   border-radius: 12px;
   display: grid;
   place-items: center;
-  background: var(--c-primary-soft);
+  background: var(--c-surface-2);
   color: var(--c-primary-strong);
+  transition: all var(--fast);
 }
 
 .feature-icon svg {
@@ -818,6 +817,16 @@ body {
   font-size: 13px;
   color: var(--c-text-sub);
 }
+
+/* Subtle color variations for feature cards - muted 4-color scheme */
+.feature-card.color-0 .feature-icon { background: #e8eaf6; color: #5c6bc0; }
+.feature-card.color-1 .feature-icon { background: #e8f5e9; color: #66bb6a; }
+.feature-card.color-2 .feature-icon { background: #fff8e1; color: #ffb74d; }
+.feature-card.color-3 .feature-icon { background: #f3e8ff; color: #ab7ff0; }
+.feature-card.color-0 { border-left: 3px solid #5c6bc0; }
+.feature-card.color-1 { border-left: 3px solid #66bb6a; }
+.feature-card.color-2 { border-left: 3px solid #ffb74d; }
+.feature-card.color-3 { border-left: 3px solid #ab7ff0; }
 
 .chart {
   background: var(--c-surface-2);
@@ -836,27 +845,51 @@ body {
 }
 
 .insight-card {
-  padding: 12px 14px;
+  padding: 14px 16px;
   border-radius: 14px;
   background: var(--c-surface-2);
   border: 1px solid var(--c-line);
   display: grid;
-  gap: 6px;
+  gap: 8px;
+  transition: all var(--fast);
+  border-left: 3px solid transparent;
 }
 
+.insight-card:hover {
+  transform: translateX(4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+/* Tag colors - limited to 4 */
+.insight-card.blue { border-left-color: #3b82f6; }
+.insight-card.green { border-left-color: #22c55e; }
+.insight-card.amber { border-left-color: #f59e0b; }
+.insight-card.purple { border-left-color: #a855f7; }
+
 .insight-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 6px;
   font-size: 11px;
   font-weight: 600;
-  color: var(--c-primary-strong);
+  width: fit-content;
 }
+
+.insight-card.blue .insight-tag { background: #dbeafe; color: #1d4ed8; }
+.insight-card.green .insight-tag { background: #dcfce7; color: #15803d; }
+.insight-card.amber .insight-tag { background: #fef3c7; color: #b45309; }
+.insight-card.purple .insight-tag { background: #f3e8ff; color: #7e22ce; }
 
 .insight-title {
   font-weight: 700;
+  font-size: 14px;
 }
 
 .insight-desc {
   font-size: 12px;
   color: var(--c-text-sub);
+  line-height: 1.5;
 }
 
 .quick-card {
@@ -883,16 +916,17 @@ body {
 
 .btn-primary {
   padding: 10px 18px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, var(--c-primary), var(--c-primary-strong));
+  border-radius: 10px;
+  background: #5c6bc0;
   color: #fff;
   font-weight: 600;
   transition: transform var(--fast), box-shadow var(--fast);
-  box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
+  box-shadow: 0 2px 8px rgba(92, 107, 192, 0.2);
 }
 
 .btn-primary:hover {
   transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(92, 107, 192, 0.25);
 }
 
 .btn-secondary {
@@ -919,7 +953,7 @@ body {
 .btn-light {
   padding: 10px 16px;
   border-radius: 12px;
-  background: var(--c-primary);
+  background: #5c6bc0;
   color: #fff;
   font-weight: 600;
   width: 100%;

@@ -6,7 +6,9 @@ import HttpClient from "./httpBase";
  * 专门用于与 TypeScript 后端的 mediasoup 服务通信
  */
 export const mediasoupApi = new HttpClient({
-  baseURL: "http://localhost:3000/api/mediasoup",
+  baseURL: import.meta.env.VITE_MEDIASOUP_URL
+    ? `${import.meta.env.VITE_MEDIASOUP_URL}/api/mediasoup`
+    : (typeof window !== 'undefined' ? `${window.location.origin}/api/mediasoup` : 'http://localhost:3000/api/mediasoup'),
   getToken: () => localStorage.getItem("token"),
 });
 

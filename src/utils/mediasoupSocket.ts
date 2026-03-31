@@ -16,8 +16,10 @@ export class MediasoupSocketClient {
   private currentUserId: number | null = null;
   private serverUrl: string;
 
-  constructor(serverUrl: string = 'http://localhost:3000') {
-    this.serverUrl = serverUrl;
+  constructor(serverUrl?: string) {
+    this.serverUrl = serverUrl
+      || import.meta.env.VITE_MEDIASOUP_URL
+      || (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000');
   }
 
   async connect(options?: ConnectionOptions): Promise<void> {

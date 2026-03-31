@@ -23,19 +23,19 @@
         </h1>
 
         <p class="subhead">
-          不仅是模拟面试。它是你的私人技术教练，基于前沿大语言模型，<br>
-          还原最真实的互联网大厂面试场景。
+          AI 驱动的面试准备平台 · 沉浸式模拟面试 · 智能简历生成 · 真实面试预约<br>
+          一站式解决你的求职面试需求
         </p>
 
         <div class="actions">
-          <button class="btn-primary" @click="openModal('interview')">
+          <button class="btn-primary" @click="router.push('/ai-interview/deepmock')">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polygon points="5 3 19 12 5 21 5 3"/>
             </svg>
-            开始模拟面试
+            开始面试
           </button>
-          <button class="btn-secondary" @click="scrollToSection('workflow')">
-            了解更多
+          <button class="btn-secondary" @click="router.push('/resume/templates')">
+            浏览简历模板
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M5 12h14M12 5l7 7-7 7"/>
             </svg>
@@ -76,13 +76,13 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
             </svg>
-            智能工作流引擎
+            快速上手
           </div>
           <h2 class="section-title" data-animate="fade-up">
-            分秒之内，<br>
-            <span class="gradient-text">构建强大面试工作流</span>
+            简单三步，<br>
+            <span class="gradient-text">完成面试准备</span>
           </h2>
-          <p class="section-desc" data-animate="fade-up" data-delay="0.1">通过可视化配置，让你直观构建灵活高效的面试准备流程。</p>
+          <p class="section-desc" data-animate="fade-up" data-delay="0.1">选择模板生成简历，选择面试类型开始模拟，轻松备战。</p>
 
           <div class="tabs">
             <div
@@ -90,9 +90,7 @@
               :key="i"
               class="tab-item"
               :class="{ active: activeTab === i }"
-              @mouseenter="activeTab = i"
-              :style="{ '--delay': i * 0.1 + 's' }"
-              data-animate="slide-in"
+              @click="activeTab = i"
             >
               <div class="tab-icon" :class="tab.color">
                 <component :is="tab.icon" />
@@ -101,13 +99,11 @@
                 <h4>{{ tab.title }}</h4>
                 <p>{{ tab.desc }}</p>
               </div>
-              <div class="tab-indicator"></div>
-              <div class="tab-glow"></div>
             </div>
           </div>
 
-          <button class="btn-large magnetic" @click="openModal('workflow')" data-animate="fade-up" data-delay="0.3">
-            查看完整工作流
+          <button class="btn-large magnetic" @click="router.push('/ai-interview/deepmock')" data-animate="fade-up" data-delay="0.3">
+            开始使用
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M5 12h14M12 5l7 7-7 7"/>
             </svg>
@@ -188,21 +184,23 @@
                   </div>
                 </div>
               </div>
-            </div>
-            <div class="floating-elements">
-              <div class="float-card fc1" :class="{ 'visible': activeTab === 0 }">
-                <div class="pulse-dot"></div>
-                <span>AI 分析中...</span>
-              </div>
-              <div class="float-card fc2" :class="{ 'visible': activeTab === 1 }">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M20 6L9 17l-5-5"/>
-                </svg>
-                <span>代码已优化</span>
-              </div>
-              <div class="float-card fc3" :class="{ 'visible': activeTab === 2 }">
-                <span class="mini-chart">📈</span>
-                <span>数据已更新</span>
+
+              <!-- Tab Status Bar -->
+              <div class="tab-status-bar">
+                <div class="status-item" :class="{ active: activeTab === 0 }">
+                  <div class="pulse-dot"></div>
+                  <span>AI 分析中...</span>
+                </div>
+                <div class="status-item" :class="{ active: activeTab === 1 }">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 6L9 17l-5-5"/>
+                  </svg>
+                  <span>代码已优化</span>
+                </div>
+                <div class="status-item" :class="{ active: activeTab === 2 }">
+                  <span>📈</span>
+                  <span>数据已更新</span>
+                </div>
               </div>
             </div>
           </div>
@@ -219,8 +217,8 @@
           </svg>
           核心功能
         </div>
-        <h2 data-animate="fade-up">用 AI 释放<span class="gradient-text">无限潜力</span></h2>
-        <p data-animate="fade-up" data-delay="0.1">无论你想验证技术能力还是寻求职业突破，我们都能一站式提供所需资源</p>
+        <h2 data-animate="fade-up">核心功能<span class="gradient-text">一站式服务</span></h2>
+        <p data-animate="fade-up" data-delay="0.1">从简历准备到面试实战，全方位提升求职竞争力</p>
       </div>
 
       <div class="grid">
@@ -260,10 +258,10 @@
             </svg>
           </div>
           <div class="banner-text">
-            <h3>想要体验完整功能？</h3>
-            <p>立即开始你的 AI 面试准备之旅</p>
+            <h3>立即开始体验</h3>
+            <p>免费使用所有功能，开启面试准备</p>
           </div>
-          <button class="banner-btn magnetic" @click="openModal('interview')">
+          <button class="banner-btn magnetic" @click="router.push('/ai-interview/deepmock')">
             立即体验
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M5 12h14M12 5l7 7-7 7"/>
@@ -284,36 +282,65 @@
           </svg>
           功能矩阵
         </div>
-        <h2 data-animate="fade-up">项目能力总览：<span class="gradient-text">从准备到复盘全覆盖</span></h2>
-        <p data-animate="fade-up" data-delay="0.1">基于当前项目已落地模块，提供端到端求职闭环体验。</p>
+        <h2 data-animate="fade-up">平台功能总览：<span class="gradient-text">从简历到面试全覆盖</span></h2>
+        <p data-animate="fade-up" data-delay="0.1">提供完整的面试准备工具，覆盖求职全流程。</p>
       </div>
       <div class="matrix-grid">
         <article
-          class="module-card"
           v-for="(item, i) in productModules"
           :key="item.title"
-          :class="{ 'in-view': visibleModules.has(i) }"
+          class="module-card"
+          :class="{ 'in-view': visibleModules.has(i), 'expanded': expandedModule === i }"
           :style="{ '--delay': i * 0.08 + 's' }"
-          @mousemove="handleModuleMove"
-          @mouseleave="handleModuleLeave"
-          @click="openModuleRoute(item.route)"
           data-animate="card-in"
         >
-          <div class="module-icon-wrapper">
-            <span class="module-icon">{{ item.icon || '📦' }}</span>
-          </div>
-          <span class="module-tag">{{ item.tag }}</span>
-          <h3>{{ item.title }}</h3>
-          <p>{{ item.desc }}</p>
-          <div class="module-footer">
-            <span class="module-arrow">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M5 12h14M12 5l7 7-7 7"/>
-              </svg>
-            </span>
-            <span class="module-hint">点击访问</span>
-          </div>
-          <div class="module-shine"></div>
+          <!-- 常规卡片模式 -->
+          <template v-if="expandedModule !== i">
+            <div class="module-icon-wrapper">
+              <span class="module-icon">{{ item.icon || '📦' }}</span>
+            </div>
+            <span class="module-tag">{{ item.tag }}</span>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.desc }}</p>
+            <div class="module-footer" @click.stop="toggleModuleExpand(i, item.route)">
+              <span class="module-arrow">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              </span>
+              <span class="module-hint">点击{{ item.route === '/interview/room-manager' ? '体验' : '访问' }}</span>
+            </div>
+            <div class="module-shine"></div>
+          </template>
+
+          <!-- 面试预约展开模式 -->
+          <template v-else-if="item.route === '/interview/room-manager'">
+            <div class="module-expanded-header">
+              <h3>面试预约</h3>
+              <button class="close-btn" @click.stop="expandedModule = -1">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+            <div class="room-preview">
+              <div class="preview-tabs">
+                <span class="preview-tab active">创建房间</span>
+                <span class="preview-tab">加入房间</span>
+              </div>
+              <div class="preview-form">
+                <div class="preview-input">
+                  <span class="preview-label">房间号</span>
+                  <span class="preview-field">请输入房间号</span>
+                </div>
+                <div class="preview-input">
+                  <span class="preview-label">密码</span>
+                  <span class="preview-field">可选</span>
+                </div>
+                <div class="preview-btn">创建 / 加入</div>
+              </div>
+            </div>
+          </template>
         </article>
       </div>
     </section>
@@ -355,16 +382,24 @@
           :key="step.phase"
           :class="{ active: activeRoadmap === i, completed: activeRoadmap > i }"
           @mouseenter="activeRoadmap = i"
-          data-animate="fade-up"
-          :style="{ '--delay': i * 0.1 + 's' }"
         >
           <div class="step-number">{{ i + 1 }}</div>
           <div class="phase">{{ step.phase }}</div>
           <h4>{{ step.title }}</h4>
           <p>{{ step.desc }}</p>
           <div class="step-connector" v-if="i < learningRoadmap.length - 1">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 5v14M19 12l-7 7-7-7"/>
+            <svg class="arrow-svg" width="70" height="24" viewBox="0 0 70 24" :style="{ '--arrow-delay': i * 0.8 + 's' }">
+              <defs>
+                <linearGradient :id="'arrow-grad-' + i" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#2563eb" stop-opacity="0.3"/>
+                  <stop offset="50%" stop-color="#2563eb" stop-opacity="1"/>
+                  <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.3"/>
+                </linearGradient>
+              </defs>
+              <!-- Arrow tail line -->
+              <line class="arrow-line" x1="0" y1="12" x2="48" y2="12" :stroke="'url(#arrow-grad-' + i + ')'" stroke-width="4" stroke-linecap="round"/>
+              <!-- Solid arrow head -->
+              <polygon class="arrow-head" :points="'48,4 68,12 48,20'" :fill="'url(#arrow-grad-' + i + ')'"/>
             </svg>
           </div>
         </div>
@@ -374,8 +409,8 @@
     <!-- Integration: Logo 墙 + 连接动画 -->
     <section class="integration">
       <div class="integration-content">
-        <h2>无缝接入你的<span class="text-blue">技术栈</span></h2>
-        <p>支持主流编程语言与框架，一键导入你的项目经验</p>
+        <h2>支持<span class="text-blue">多种格式</span></h2>
+        <p>简历支持 PDF、Word 等主流格式导出</p>
       </div>
       <div class="logo-wall">
         <div class="logo-track" v-for="n in 3" :key="n" :class="'track-' + n">
@@ -395,7 +430,7 @@
           </svg>
           用户评价
         </div>
-        <h2 data-animate="fade-up">开发者们<span class="gradient-text">都在说</span></h2>
+        <h2 data-animate="fade-up">用户<span class="gradient-text">真实评价</span></h2>
         <div class="nav-arrows">
           <button class="arrow magnetic" @click="prevTestimonial">←</button>
           <button class="arrow magnetic" @click="nextTestimonial">→</button>
@@ -456,7 +491,7 @@
             </svg>
             常见问题
           </div>
-          <h2>有疑问？<span class="gradient-text">我们为你解答</span></h2>
+          <h2>常见问题<span class="gradient-text">快速解答</span></h2>
         </div>
         <div class="faq-list">
           <div
@@ -483,8 +518,8 @@
     <!-- CTA -->
     <section class="cta-final">
       <div class="cta-content">
-        <h2>准备好拿下<br><span class="text-blue">心仪 Offer</span>了吗？</h2>
-        <p>加入 10,000+ 开发者，开始你的面试准备之旅</p>
+        <h2>准备好开始<br><span class="text-blue">面试准备</span>了吗？</h2>
+        <p>免费开始使用，体验专业面试服务</p>
         <button class="btn-cta magnetic" @click="openModal('final')">
           免费开始使用
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -504,7 +539,7 @@
           </svg>
           <div>
             <div class="brand-name">Virtual Interview</div>
-            <div class="brand-desc">AI 驱动的面试准备平台</div>
+            <div class="brand-desc">专业面试准备平台</div>
           </div>
         </div>
         <div class="footer-links">
@@ -634,9 +669,9 @@ const router = useRouter()
 const openFaq = ref(-1)
 
 const stats = [
-  { value: '10K+', label: '活跃用户' },
-  { value: '98%', label: '满意度' },
-  { value: '500+', label: '合作企业' }
+  { value: '5+', label: '面试类型' },
+  { value: '30+', label: '简历模板' },
+  { value: '实时', label: '视频面试' }
 ]
 
 // Watch scroll to move grid background
@@ -659,97 +694,104 @@ const handleScroll = () => {
 }
 
 const socialProofItems = [
-  'AI 驱动的智能面试模拟',
-  '实时反馈与改进建议',
-  '覆盖互联网大厂面试题型',
-  '7x24 小时随时练习'
+  '多类型沉浸式面试模拟',
+  '专业简历模板库',
+  '一键生成房间码',
+  '支持视频实时通话'
 ]
 
 const workflowTabs = [
-  { title: '智能工作流', desc: '可视化配置面试流程', icon: WorkflowIcon, color: 'blue' },
-  { title: 'AI 深度分析', desc: '多维度能力评估', icon: AIIcon, color: 'purple' },
-  { title: '数据可视化', desc: '追踪学习进度', icon: ChartIcon, color: 'green' }
+  { title: '简历生成', desc: '选择模板快速生成', icon: WorkflowIcon, color: 'blue' },
+  { title: 'AI 面试模拟', desc: '多类型沉浸式面试', icon: AIIcon, color: 'purple' },
+  { title: '房间预约', desc: '生成房间码开始面试', icon: ChartIcon, color: 'green' }
 ]
 
 const flowNodes = [
-  { label: '输入简历', emoji: '📄' },
-  { label: 'AI 分析', emoji: '🤖' },
-  { label: '生成问题', emoji: '💬' },
-  { label: '模拟面试', emoji: '🎯' },
-  { label: '输出报告', emoji: '📊' }
+  { label: '选择模板', emoji: '📄' },
+  { label: '填写信息', emoji: '✏️' },
+  { label: '实时预览', emoji: '👁️' },
+  { label: '导出使用', emoji: '✅' }
 ]
 
 const codeSnippet = [
-  { text: 'const analyzer = new AIAnalyzer();', type: 'keyword' },
-  { text: 'analyzer.enableDeepMock({', type: 'normal' },
-  { text: '  mode: "strict",', type: 'string' },
-  { text: '  depth: "multi-turn",', type: 'string' },
-  { text: '  feedback: true', type: 'string' },
+  { text: 'const resume = await generateResume({', type: 'normal' },
+  { text: '  template: "modern",', type: 'string' },
+  { text: '  name: "张三",', type: 'string' },
+  { text: '  experience: [...]', type: 'string' },
   { text: '});', type: 'normal' },
-  { text: 'return analyzer.start();', type: 'keyword' }
+  { text: 'return resume.exportPDF();', type: 'keyword' }
 ]
 
 const chartData = [
-  { label: '算法', value: 85, color: 'var(--blue)' },
-  { label: '系统设计', value: 72, color: 'var(--purple)' },
-  { label: '项目经验', value: 90, color: 'var(--green)' },
-  { label: '表达能力', value: 68, color: 'var(--orange)' }
+  { label: '简历', value: 90, color: 'var(--blue)' },
+  { label: '技术面', value: 75, color: 'var(--purple)' },
+  { label: 'HR面', value: 85, color: 'var(--green)' },
+  { label: '综合', value: 80, color: 'var(--orange)' }
 ]
 
 const trendPath = 'M0,50 Q50,30 100,40 T200,20'
 
 const features = [
-  { title: '智能简历解析', desc: 'AI 自动分析简历结构，提取关键信息，生成个性化面试问题', icon: WorkflowIcon, color: 'blue', tags: ['GPT-4', '语义分析'] },
-  { title: '多轮深度追问', desc: '模拟真实面试官思维，对回答进行递进式追问，检验真实掌握程度', icon: AIIcon, color: 'purple', tags: ['智能追问', '思维链'] },
-  { title: '实时能力评估', desc: '从算法、项目、表达多维度给出量化评分与改进建议', icon: ChartIcon, color: 'green', tags: ['多维度', '可视化'] },
-  { title: '团队协作备战', desc: '支持多人协同准备，共享题库资源，组队模拟面试', icon: WorkflowIcon, color: 'orange', tags: ['协作', '共享'] },
-  { title: '遗忘曲线复习', desc: '根据艾宾浩斯遗忘曲线智能推送复习内容，高效巩固薄弱点', icon: AIIcon, color: 'blue', tags: ['科学复习', '高效'] },
-  { title: '全真面试模拟', desc: '1:1 还原大厂面试环境，包含压力测试与行为面试', icon: ChartIcon, color: 'purple', tags: ['全真', '压力面'] }
+  { title: '多类型沉浸面试', desc: '技术/HR/管理/压力/行为面试，还原真实面试场景', icon: WorkflowIcon, color: 'blue', tags: ['AI 生成', '多类型'] },
+  { title: '智能简历生成', desc: '30+ 专业模板，支持自定义编辑，一键导出 PDF', icon: AIIcon, color: 'purple', tags: ['模板库', '导出'] },
+  { title: '房间码预约', desc: '生成面试房间码，支持 WebRTC 视频通话，随时随地面试', icon: ChartIcon, color: 'green', tags: ['视频', '实时'] },
+  { title: '面试记录复盘', desc: '完整保存面试过程，查看评分与反馈，持续改进', icon: WorkflowIcon, color: 'orange', tags: ['记录', '复盘'] },
+  { title: '题库专项训练', desc: '按技术方向分类练习，巩固知识点，查漏补缺', icon: AIIcon, color: 'blue', tags: ['题库', '练习'] },
+  { title: '社区经验交流', desc: '分享面试经验，讨论求职心得，互相学习进步', icon: ChartIcon, color: 'purple', tags: ['社区', '交流'] }
 ]
 
 const productModules = [
-  { title: '沉浸式 DeepMock', desc: '深度追问与多轮对话面试', route: '/ai-interview/deepmock', tag: '核心', icon: '🎯' },
-  { title: '面试复盘记录', desc: '自动保存评分与建议', route: '/record', tag: '高频', icon: '📝' },
-  { title: '简历智能生成', desc: 'ATS 友好模板一键导出', route: '/resume/generator', tag: '热门', icon: '✨' },
-  { title: '简历优化助手', desc: '岗位导向改写与亮点提炼', route: '/resume/help', tag: 'AI', icon: '🖊️' },
-  { title: '题库专项训练', desc: '按技术方向系统刷题', route: '/learning/questions', tag: '训练', icon: '📚' },
-  { title: '能力趋势分析', desc: '可视化查看成长曲线', route: '/learning/practqueshistory', tag: '数据', icon: '📈' },
-  { title: '收藏与错题本', desc: '重点难题集中复习', route: '/learning/shoucang', tag: '效率', icon: '⭐' },
-  { title: '社区经验交流', desc: '经验分享与岗位讨论', route: '/community/posts', tag: '社区', icon: '💬' }
+  { title: '沉浸式面试', desc: 'AI 生成个性化问题，多类型面试模拟', route: '/ai-interview/deepmock', tag: '核心', icon: '🎯' },
+  { title: '面试复盘', desc: '完整记录面试过程，查看评分反馈', route: '/record', tag: '复盘', icon: '📝' },
+  { title: '简历生成', desc: '30+ 专业模板，一键导出 PDF', route: '/resume/generator', tag: '简历', icon: '✨' },
+  { title: '简历模板库', desc: '多种风格模板，浏览选择', route: '/resume/templates', tag: '模板', icon: '🖊️' },
+  { title: '题库练习', desc: '按方向分类练习，巩固知识', route: '/learning/questions', tag: '练习', icon: '📚' },
+  { title: '面试预约', desc: '生成房间码，实时视频面试', route: '/interview/room-manager', tag: '预约', icon: '📅' },
+  { title: '收藏错题', desc: '重点题目集中复习', route: '/learning/shoucang', tag: '效率', icon: '⭐' },
+  { title: '社区交流', desc: '经验分享，求职讨论', route: '/community/posts', tag: '社区', icon: '💬' }
 ]
 
 const bigStats = [
-  { value: 10000, suffix: '+', label: '活跃用户', desc: '每日新增 500+ 用户' },
-  { value: 98, suffix: '%', label: '用户满意度', desc: '来自 5000+ 真实反馈' },
-  { value: 500, suffix: '+', label: '合作企业', desc: '包括字节、阿里、腾讯等' },
-  { value: 50000, suffix: '+', label: '面试完成', desc: '已帮助用户斩获心仪 Offer' }
+  { value: 30, suffix: '+', label: '专业模板', desc: '涵盖各行业简历风格' },
+  { value: 5, suffix: '', label: '面试类型', desc: '技术/HR/管理/压力/行为' },
+  { value: 100, suffix: '%', label: '真实模拟', desc: '还原真实面试场景' },
+  { value: 0, suffix: '', label: '随时开始', desc: '打破时间地点限制' }
 ]
 
 const learningRoadmap = [
-  { phase: '阶段 01', title: '诊断基线能力', desc: '通过一次 DeepMock 获取技术短板与优先级。' },
-  { phase: '阶段 02', title: '题库专项突破', desc: '按岗位方向制定 7 天训练计划并持续纠偏。' },
-  { phase: '阶段 03', title: '简历与表达优化', desc: '打磨经历叙事结构，强化 STAR 与量化成果。' },
-  { phase: '阶段 04', title: '实战冲刺复盘', desc: '模拟真实面试节奏，结合复盘报告快速迭代。' }
+  { phase: '阶段 01', title: '生成简历', desc: '选择模板，填写信息，生成专业简历。' },
+  { phase: '阶段 02', title: '沉浸面试', desc: '选择面试类型，AI 生成个性化问题。' },
+  { phase: '阶段 03', title: '实战预约', desc: '预约面试房间，生成房间码开始真实面试。' },
+  { phase: '阶段 04', title: '复盘提升', desc: '查看面试记录，分析不足，持续改进。' }
 ]
 
 const faqs = [
-  { q: 'DeepMock 和普通面试题库有什么区别？', a: 'DeepMock 不只是提供题目，而是通过 AI 生成式追问来模拟真实面试场景。它会根据你的回答进行递进式提问，检验你是否真正理解技术的底层原理，而不仅仅是背答案。' },
-  { q: '需要准备多久才能看到效果？', a: '大多数用户在使用 1-2 周后能明显感受到进步。建议每天保持 30 分钟的练习节奏，持续的模拟面试能帮助你快速发现薄弱点并针对性改进。' },
-  { q: '支持哪些技术方向的面试准备？', a: '目前已覆盖前端、后端、算法、客户端、移动端等多个技术方向。我们会持续更新题库，确保紧跟主流互联网公司的面试趋势。' },
-  { q: '简历优化功能如何使用？', a: '上传你的简历，选择目标岗位，AI 会自动分析简历与岗位的匹配度，给出针对性的优化建议，包括经历描述改写、关键词提炼、量化成果等。' }
+  { q: '沉浸式面试和普通面试有什么区别？', a: '沉浸式面试提供多种面试类型（技术/HR/管理/压力/行为），通过 AI 生成个性化问题，还原真实面试场景，支持实时视频和语音交流。' },
+  { q: '如何生成我的专属简历？', a: '从简历模板库选择喜欢的风格，填写或导入你的个人信息和工作经历，系统会自动排版生成专业的简历，支持导出 PDF。' },
+  { q: '支持哪些面试类型？', a: '目前支持技术面试、HR 面试、管理面试、压力面试、行为面试五种类型，覆盖求职全流程。' },
+  { q: '可以预约真实面试吗？', a: '支持预约面试房间，生成房间码分享给面试官或求职者，到时间直接进入房间开始面试，免去安装额外软件的麻烦。' }
 ]
 
-const technologies = ['Vue', 'React', 'Node', 'Python', 'Go', 'Java', 'Rust', 'TS']
+const technologies = ['PDF', 'Word', 'HTML', 'Vue', 'React', 'WebRTC', 'AI', '视频']
 
 const testimonials = [
-  { quote: '这是我用过最好的面试准备工具，AI 的追问非常专业，居然能问到我项目里我没注意到的细节。', name: '陈同学', role: '前端工程师 @字节跳动', avatar: 'https://i.pravatar.cc/100?img=1', stats: { offers: '3', rating: '4.9' } },
-  { quote: '通过两周的系统训练和复盘，我从一个面试恐惧者变成了offer收割机，最后选了大厂！', name: '王同学', role: '后端工程师 @阿里巴巴', avatar: 'https://i.pravatar.cc/100?img=2', stats: { offers: '5', rating: '5.0' } },
-  { quote: '简历优化功能太强大了，AI 帮我把项目经历重写后，ATS 通过率从 40% 提升到了 85%！', name: '李同学', role: '全栈工程师 @腾讯', avatar: 'https://i.pravatar.cc/100?img=3', stats: { offers: '2', rating: '4.8' } }
+  { quote: '沉浸式面试帮我提前适应了真实面试环境，正式面试时一点都不紧张。', name: '张同学', role: '求职者', avatar: 'https://i.pravatar.cc/100?img=1', stats: { offers: '1', rating: '4.5' } },
+  { quote: '简历模板非常专业，生成速度快，导出的 PDF 格式完美。', name: '李同学', role: '应届毕业生', avatar: 'https://i.pravatar.cc/100?img=2', stats: { offers: '0', rating: '4.8' } },
+  { quote: '预约面试功能太方便了，直接生成房间码发给面试官，省时省力。', name: '王同学', role: '职场新人', avatar: 'https://i.pravatar.cc/100?img=3', stats: { offers: '0', rating: '4.6' } }
 ]
 
 const visibleFeatures = ref(new Set())
 const visibleModules = ref(new Set())
 const activeRoadmap = ref(0)
+const expandedModule = ref(-1)
+
+const toggleModuleExpand = (index: number, route: string) => {
+  if (route === '/interview/room-manager') {
+    expandedModule.value = expandedModule.value === index ? -1 : index
+  } else {
+    router.push(route)
+  }
+}
 
 // Modal content
 const modalTitle = computed(() => ({
@@ -925,15 +967,30 @@ const initScrollAnimations = () => {
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
-        entry.target.classList.add('animated')
+        // Force reflow to restart animation
+        const el = entry.target
+        if (el.classList.contains('animated')) {
+          el.classList.remove('animated')
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              el.classList.add('animated')
+            })
+          })
+        } else {
+          el.classList.add('animated')
+        }
         // Trigger counter animation
         const counters = entry.target.querySelectorAll('.counter')
         if (counters.length) {
           animateCounters()
         }
+      } else {
+        // Remove animation class when element leaves viewport
+        // so it can re-animate when scrolling back into view
+        entry.target.classList.remove('animated')
       }
     })
-  }, { threshold: 0.2 })
+  }, { threshold: 0.1 })
 
   document.querySelectorAll('[data-animate]').forEach(el => {
     observer.observe(el)
@@ -1546,7 +1603,7 @@ onUnmounted(() => {
 .tabs {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   margin-bottom: 32px;
 }
 
@@ -1554,33 +1611,42 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 20px;
+  padding: 16px 20px;
   border-radius: 12px;
   cursor: pointer;
-  transition: all 0.3s;
-  position: relative;
+  transition: all 0.25s ease;
   border: 1px solid transparent;
+  background: transparent;
 }
 
 .tab-item:hover {
-  background: white;
+  background: rgba(255, 255, 255, 0.6);
   border-color: var(--border);
 }
 
 .tab-item.active {
   background: white;
   border-color: var(--blue);
-  box-shadow: 0 4px 20px rgba(37, 99, 235, 0.1);
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.12);
 }
 
 .tab-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--bg-elevated);
+  transition: all 0.25s ease;
+}
+
+.tab-item:hover .tab-icon {
+  transform: scale(1.05);
+}
+
+.tab-item.active .tab-icon {
+  transform: scale(1.1);
 }
 
 .tab-icon.blue { color: var(--blue); background: rgba(37,99,235,0.1); }
@@ -1588,52 +1654,20 @@ onUnmounted(() => {
 .tab-icon.green { color: var(--green); background: rgba(5,150,105,0.1); }
 
 .tab-content h4 {
-  font-size: 18px;
-  font-weight: 700;
-  margin-bottom: 4px;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 2px;
+  transition: color 0.25s ease;
+}
+
+.tab-item:hover .tab-content h4,
+.tab-item.active .tab-content h4 {
+  color: var(--blue);
 }
 
 .tab-content p {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--text-secondary);
-}
-
-.tab-indicator {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 3px;
-  height: 0;
-  background: var(--blue);
-  border-radius: 0 3px 3px 0;
-  transition: height 0.3s;
-}
-
-.tab-item.active .tab-indicator {
-  height: 60%;
-}
-
-.tab-glow {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 50%, rgba(37, 99, 235, 0.1), transparent 70%);
-  opacity: 0;
-  transition: opacity 0.3s;
-  pointer-events: none;
-}
-
-.tab-item.active .tab-glow {
-  opacity: 1;
-}
-
-.tab-item.animated {
-  animation: slideIn 0.5s ease-out forwards;
-}
-
-@keyframes slideIn {
-  from { opacity: 0; transform: translateX(-10px); }
-  to { opacity: 1; transform: translateX(0); }
 }
 
 /* Preview Card Enhanced */
@@ -1875,32 +1909,35 @@ onUnmounted(() => {
   color: var(--green);
 }
 
-/* Float Cards Enhanced */
-.floating-elements {
+/* Tab Status Bar */
+.tab-status-bar {
   position: absolute;
-  inset: 0;
-  pointer-events: none;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 16px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  padding: 10px 20px;
+  border-radius: 100px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
 }
 
-.float-card {
-  position: absolute;
-  background: white;
-  padding: 12px 16px;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+.status-item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
+  gap: 6px;
+  font-size: 12px;
   font-weight: 500;
-  opacity: 0;
-  transform: scale(0.8);
-  transition: opacity 0.3s, transform 0.3s;
+  color: var(--text-secondary);
+  opacity: 0.4;
+  transition: opacity 0.3s ease, color 0.3s ease;
 }
 
-.float-card.visible {
+.status-item.active {
   opacity: 1;
-  transform: scale(1);
+  color: var(--text);
 }
 
 .btn-large {
@@ -1934,11 +1971,12 @@ onUnmounted(() => {
   background: white;
   border: 1px solid var(--border);
   border-radius: 20px;
-  overflow: hidden;
+  overflow: visible;
   box-shadow: 0 20px 60px rgba(0,0,0,0.1);
   transform: perspective(1200px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
   transition: transform 0.25s ease, box-shadow 0.3s ease, opacity 0.3s ease;
   will-change: transform;
+  position: relative;
 }
 
 .preview-card:hover {
@@ -1977,28 +2015,6 @@ onUnmounted(() => {
   justify-content: center;
   position: relative;
 }
-
-.floating-elements {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.float-card {
-  position: absolute;
-  background: white;
-  padding: 12px 16px;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.float-card.f1 { top: 20%; right: -20px; }
-.float-card.f2 { bottom: 20%; left: -20px; }
 
 .pulse-dot {
   width: 8px;
@@ -2343,6 +2359,109 @@ onUnmounted(() => {
   left: 100%;
 }
 
+/* 展开的面试预约卡片 */
+.module-card.expanded {
+  grid-column: span 2;
+  min-height: 280px;
+}
+
+.module-expanded-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.module-expanded-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #111;
+  margin: 0;
+}
+
+.close-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  color: #666;
+}
+
+.close-btn:hover {
+  color: #333;
+}
+
+/* 房间预约预览 */
+.room-preview {
+  background: #fafafa;
+  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+}
+
+.preview-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.preview-tab {
+  padding: 6px 12px;
+  font-size: 13px;
+  color: #666;
+  cursor: pointer;
+}
+
+.preview-tab.active {
+  color: #111;
+  font-weight: 600;
+  border-bottom: 2px solid #111;
+}
+
+.preview-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.preview-input {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+}
+
+.preview-label {
+  font-size: 12px;
+  color: #666;
+  min-width: 40px;
+}
+
+.preview-field {
+  font-size: 13px;
+  color: #999;
+}
+
+.preview-btn {
+  padding: 10px;
+  background: #111;
+  color: #fff;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.preview-btn:hover {
+  background: #333;
+}
+
 /* Stats Section */
 .stats-section {
   padding: 80px 40px;
@@ -2426,7 +2545,7 @@ onUnmounted(() => {
   margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
+  gap: 70px;
   position: relative;
 }
 
@@ -2457,13 +2576,19 @@ onUnmounted(() => {
   border-radius: 14px;
   border: 1px solid var(--border);
   background: white;
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: all 0.25s ease;
   position: relative;
 }
 
+.path-step:hover {
+  transform: translateY(-3px);
+  border-color: rgba(37, 99, 235, 0.3);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.1);
+}
+
 .path-step.active {
-  border-color: rgba(37, 99, 235, 0.35);
-  box-shadow: 0 12px 24px rgba(37, 99, 235, 0.12);
+  border-color: var(--blue);
+  box-shadow: 0 12px 24px rgba(37, 99, 235, 0.15);
   transform: translateY(-4px);
 }
 
@@ -2532,11 +2657,51 @@ onUnmounted(() => {
 
 .step-connector {
   position: absolute;
-  right: -24px;
+  right: -42px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--border);
   z-index: 2;
+}
+
+.arrow-svg {
+  display: block;
+}
+
+.arrow-line {
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: flowLine 1.5s linear infinite;
+  animation-delay: var(--arrow-delay, 0s);
+}
+
+.arrow-svg polygon {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  animation: flowArrow 1.5s linear infinite;
+  animation-delay: var(--arrow-delay, 0s);
+}
+
+@keyframes flowLine {
+  0% {
+    stroke-dashoffset: 48;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes flowArrow {
+  0% {
+    stroke-dashoffset: 20;
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.4;
+  }
 }
 
 /* Integration */

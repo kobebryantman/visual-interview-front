@@ -18,7 +18,7 @@
             @click="selectTemplate(template.id)"
           >
             <div class="template-thumbnail">
-              <img v-if="template.imgUrl" :src="template.imgUrl" alt="模板预览" class="template-img" />
+              <img v-if="template.thumbnail" :src="template.thumbnail" alt="模板预览" class="template-img" />
               <div v-else class="template-name">{{ template.name }}</div>
             </div>
             <p class="template-description">{{ template.description }}</p>
@@ -207,12 +207,13 @@
             </div>
 
             <div class="resume-frame" ref="resumePreviewRef">
-              <RemoteTemplateLoader
-                v-if="selectedTemplate?.url"
-                :url="selectedTemplate.url"
-                :info="resumeData"
-                @default-config="handleDefaultConfig"
-              />
+              <div class="template-scaler" v-if="selectedTemplate" :style="{ transform: `scale(${templateScale})` }">
+                <component
+                  :is="selectedTemplate.component"
+                  :info="resumeData"
+                  class="scaled-template"
+                />
+              </div>
               <div v-else class="empty-template-placeholder">
                 请选择一个模板
               </div>
@@ -225,18 +226,51 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from "vue";
+import { ref, computed, watch, shallowRef, onMounted, onUnmounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { ElMessage } from "element-plus";
 import { api } from "@/utils/user";
 import { useResumeData } from "@/components/resume/ResumeGenerater/useResumeData";
-import RemoteTemplateLoader from "@/components/resume/ResumeGenerater/RemoteTemplateLoader.vue";
+import { localTemplates } from "@/components/resume/Templates";
 import { exportToPDF } from "@/utils/print";
 
 const route = useRoute();
 const router = useRouter();
 const resumePreviewRef = ref<HTMLElement | null>(null);
 const isExporting = ref(false);
+const templateScale = ref(1);
+
+// A4纸宽210mm在96dpi下约793px
+const TEMPLATE_WIDTH = 793;
+
+// 计算模板缩放比例以适应容器
+const calculateScale = () => {
+  if (!resumePreviewRef.value) return;
+  const containerWidth = resumePreviewRef.value.clientWidth - 40; // 减去padding
+  if (containerWidth > 0 && containerWidth < TEMPLATE_WIDTH) {
+    templateScale.value = containerWidth / TEMPLATE_WIDTH;
+  } else {
+    templateScale.value = 1;
+  }
+};
+
+let resizeObserver: ResizeObserver | null = null;
+
+onMounted(() => {
+  calculateScale();
+  if (resumePreviewRef.value) {
+    resizeObserver = new ResizeObserver(() => {
+      calculateScale();
+    });
+    resizeObserver.observe(resumePreviewRef.value);
+  }
+});
+
+onUnmounted(() => {
+  if (resizeObserver) {
+    resizeObserver.disconnect();
+  }
+});
 
 const {
   resumeData,
@@ -257,63 +291,14 @@ const {
   addContentGroup,
   addContentRow,
   removeContentRow,
-  // System
-  applyTemplateConfig
 } = useResumeData();
 
 /* ---------------- 模板列表 ---------------- */
-interface Template {
-  id: number;
-  name: string;
-  description: string;
-  url: string | null;
-  imgUrl?: string;
-}
+const templates = ref(localTemplates);
 
-const templates = ref<Template[]>([]);
-
-const fetchTemplates = async () => {
-  try {
-    const res = await api.get("/resume-templates/");
-    if (res.data) {
-      templates.value = res.data.map((t: any) => ({
-        id: t.id,
-        name: t.template_name,
-        description: t.template_name, // 暂用名称作为描述
-        url: t.template_url,
-        imgUrl: t.img_url
-      }));
-      
-      // 如果没有模板，添加默认本地模板
-      if (templates.value.length === 0) {
-        templates.value = [
-          { id: 1, name: "默认模板", description: "简洁清晰的默认模板", url: null },
-        ];
-      }
-      
-      // 优先使用路由参数中的 templateId，否则使用第一个模板
-      const queryTemplateId = route.query.templateId ? Number(route.query.templateId) : null;
-      if (queryTemplateId && templates.value.some(t => t.id === queryTemplateId)) {
-        selectedTemplateId.value = queryTemplateId;
-      } else if (templates.value.length > 0 && !selectedTemplateId.value) {
-        selectedTemplateId.value = templates.value[0]?.id ?? selectedTemplateId.value;
-      }
-    }
-  } catch (e) {
-    console.error("Failed to fetch templates", e);
-    ElMessage.error("获取模板列表失败");
-    // 失败时回退到默认
-    templates.value = [
-      { id: 1, name: "默认模板", description: "简洁清晰的默认模板", url: null },
-    ];
-  }
-};
-
-onMounted(() => {
-  fetchTemplates();
-});
-
-const selectedTemplateId = ref(1);
+const selectedTemplateId = ref(
+  route.query.templateId ? Number(route.query.templateId) : localTemplates[0]?.id ?? 1
+);
 const selectedTemplate = computed(() => templates.value.find(t => t.id === selectedTemplateId.value));
 
 /* ---------------- 方法 ---------------- */
@@ -370,10 +355,6 @@ const updateCustomSectionTitle = (idx: number) => {
       ElMessage.warning("请输入自定义标题");
     }
   }
-};
-
-const handleDefaultConfig = (config: any) => {
-  applyTemplateConfig(config);
 };
 
 const handlePrint = async () => {
@@ -839,22 +820,52 @@ const storeResume = async () => {
   margin: 0 auto;
   width: 100%;
   max-width: 100%;
-  padding: 40px;
-  background-color: #f9fafb; /* 预览背景色 */
-  overflow: auto; /* 允许内部滚动 */
+  padding: 20px;
+  background-color: #f9fafb;
+  overflow: auto;
   display: flex;
-  justify-content: center; /* 居中显示简历 */
+  justify-content: center;
+  align-items: flex-start;
 }
 
-/* 模拟 A4 纸张效果的容器（假设内部有这个类，或者我们可以加上） */
-:deep(.resume-paper),
-:deep(.resume-content) {
-  background: white;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-  min-width: 210mm; /* A4 宽度 */
-  max-width: 210mm;
-  min-height: 297mm; /* A4 高度 */
-  margin: 0 auto;
+/* 模板缩放容器 - 根据容器宽度自动缩放 */
+.template-scaler {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  transform-origin: top center;
+}
+
+.scaled-template {
+  /* A4纸宽210mm在96dpi下约793px */
+  width: 793px !important;
+  height: auto !important;
+}
+
+/* 模板预览时填充容器，按比例缩放 */
+:deep(.resume-classic),
+:deep(.resume-modern),
+:deep(.resume-minimal),
+:deep(.resume-sidebar),
+:deep(.resume-timeline),
+:deep(.resume-card),
+:deep(.resume-dark),
+:deep(.resume-gradient),
+:deep(.resume-bold),
+:deep(.resume-elegant),
+:deep(.resume-creative),
+:deep(.resume-professional),
+:deep(.resume-geometric),
+:deep(.resume-split),
+/* 通用 section 间距 - 让模板自身处理布局 */
+:deep(section),
+:deep(.section) {
+  margin-bottom: 16px !important;
+}
+
+:deep(section:last-child),
+:deep(.section:last-child) {
+  border-bottom: none !important;
 }
 
 .empty-template-placeholder {

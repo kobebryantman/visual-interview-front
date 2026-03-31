@@ -39,7 +39,7 @@ const isFullScreenPage = computed(() => {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  background-color: #f4f4f5; /* Zinc-100 */
+  background-color: #f8f8f8; /* Zinc-100 */
   overflow: hidden; /* 关键：防止整体页面出现滚动条 */
 }
 .main-content-container{
@@ -67,7 +67,7 @@ const isFullScreenPage = computed(() => {
   padding: 24px 32px;
   overflow-y: auto; /* 只允许纵向滚动 */
   overflow-x: hidden; /* 禁止横向滚动 */
-  background: #f4f4f5; /* Zinc-100 */
+  background: #f8f8f8; /* Zinc-100 */
   min-width: 0; /* 关键：防止 flex 子项撑开父容器 */
   box-sizing: border-box;
   position: relative;

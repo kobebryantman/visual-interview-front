@@ -2,7 +2,7 @@
   <div class="page-wrapper">
     <div class="favorites-page">
       <!-- 页面头部 -->
-      <PageHeader title="我的收藏" subtitle="查看你收藏的面试题目，方便随时复习和练习" />
+      <PageHeader title="我的收藏" subtitle="查看你收藏的面试题目，方便随时复习和练习" colorScheme="purple" />
       
       <!-- 收藏题目列表 -->
       <div class="favorites-container">
@@ -10,7 +10,7 @@
           <div class="loading-skeleton" v-for="i in 6" :key="i"></div>
         </div>
         <div v-else-if="list.length > 0" class="favorites-grid">
-          <div v-for="item in list" :key="item.id" class="favorite-card" @click="handleClick(item)">
+          <div v-for="item in list" :key="item.id" class="favorite-card" :class="'color-' + getColorIndex(item.question.category)" @click="handleClick(item)">
             <div class="card-header">
               <span :class="['difficulty-badge', item.question.difficulty]">
                 {{ getDifficultyText(item.question.difficulty) }}
@@ -19,9 +19,7 @@
             </div>
             <h3 class="card-title">{{ item.question.title }}</h3>
             <div class="card-meta">
-              <span class="category">{{ item.question.category }}</span>
-              <span class="dot">•</span>
-              <span class="tags">{{ item.question.tags }}</span>
+              <span class="category-tag">{{ item.question.category }}</span>
             </div>
             <p class="card-description">{{ item.question.description }}</p>
             <div class="card-footer">
@@ -97,6 +95,17 @@ const formatDate = (dateString: string) => {
     month: '2-digit',
     day: '2-digit'
   });
+};
+
+// 根据分类返回颜色索引（0-3）
+const getColorIndex = (category: string) => {
+  const colors = ['blue', 'green', 'amber', 'purple'];
+  if (!category) return 0;
+  let hash = 0;
+  for (let i = 0; i < category.length; i++) {
+    hash = category.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return Math.abs(hash) % 4;
 };
 
 const getQuestionCount = async () => {
@@ -235,17 +244,18 @@ const onPageChange = async (newRange: PageRange) => {
 
 /* 收藏题目卡片 */
 .favorite-card {
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.95);
   border-radius: 14px;
   padding: 18px;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
   backdrop-filter: blur(10px);
-  transition: all 0.3s ease;
+  transition: all 0.25s ease;
   cursor: pointer;
-  border: 2px solid transparent;
+  border: 1px solid #e8e8e8;
   position: relative;
   overflow: hidden;
   box-sizing: border-box;
+  border-left: 4px solid transparent;
 }
 
 .favorite-card::before {
@@ -254,15 +264,26 @@ const onPageChange = async (newRange: PageRange) => {
   top: 0;
   left: 0;
   right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, #333333 0%, #666666 100%);
-  border-radius: 14px 14px 0 0;
+  height: 3px;
+  opacity: 0.8;
 }
 
+.favorite-card.color-blue::before { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+.favorite-card.color-blue { border-left-color: #3b82f6; }
+.favorite-card.color-green::before { background: linear-gradient(90deg, #22c55e, #4ade80); }
+.favorite-card.color-green { border-left-color: #22c55e; }
+.favorite-card.color-amber::before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.favorite-card.color-amber { border-left-color: #f59e0b; }
+.favorite-card.color-purple::before { background: linear-gradient(90deg, #a855f7, #c084fc); }
+.favorite-card.color-purple { border-left-color: #a855f7; }
+
 .favorite-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
-  border-color: #999999;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+.favorite-card:hover::before {
+  height: 4px;
 }
 
 /* 卡片头部 */
@@ -283,18 +304,18 @@ const onPageChange = async (newRange: PageRange) => {
 }
 
 .difficulty-badge.easy {
-  background: rgba(100, 100, 100, 0.1);
-  color: #666666;
+  background: #dcfce7;
+  color: #16a34a;
 }
 
 .difficulty-badge.medium {
-  background: rgba(150, 150, 150, 0.1);
-  color: #999999;
+  background: #fef3c7;
+  color: #d97706;
 }
 
 .difficulty-badge.hard {
-  background: rgba(50, 50, 50, 0.1);
-  color: #333333;
+  background: #fee2e2;
+  color: #dc2626;
 }
 
 /* 卡片标题 */
@@ -316,27 +337,24 @@ const onPageChange = async (newRange: PageRange) => {
 .card-meta {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin-bottom: 12px;
   flex-wrap: wrap;
 }
 
-.category {
-  font-size: 13px;
-  color: #666666;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+.category-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
 }
 
-.dot {
-  font-size: 13px;
-  color: #999999;
-}
-
-.tags {
-  font-size: 13px;
-  color: #666666;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-}
+.favorite-card.color-blue .category-tag { background: #dbeafe; color: #1d4ed8; }
+.favorite-card.color-green .category-tag { background: #dcfce7; color: #15803d; }
+.favorite-card.color-amber .category-tag { background: #fef3c7; color: #b45309; }
+.favorite-card.color-purple .category-tag { background: #f3e8ff; color: #7e22ce; }
 
 /* 卡片描述 */
 .card-description {
@@ -358,7 +376,7 @@ const onPageChange = async (newRange: PageRange) => {
   justify-content: space-between;
   align-items: center;
   padding-top: 12px;
-  border-top: 1px solid #e0e0e0;
+  border-top: 1px solid #f0f0f0;
 }
 
 .card-stats {
@@ -366,17 +384,23 @@ const onPageChange = async (newRange: PageRange) => {
   color: #666666;
   font-weight: 500;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  transition: color 0.25s ease;
+}
+
+.favorite-card:hover .card-stats {
+  color: #333333;
 }
 
 .arrow-icon {
   width: 16px;
   height: 16px;
-  color: #666666;
+  color: #999999;
   transition: all 0.3s ease;
 }
 
 .favorite-card:hover .arrow-icon {
   transform: translateX(5px);
+  color: #666666;
 }
 
 /* 空状态 */

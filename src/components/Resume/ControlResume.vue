@@ -1,8 +1,8 @@
 <template>
   <div class="resume-preview">
-    <RemoteTemplateLoader
-      v-if="templateUrl && resumeInfo"
-      :url="templateUrl"
+    <component
+      v-if="selectedTemplate && resumeInfo"
+      :is="selectedTemplate.component"
       :info="resumeInfo"
     />
     <div v-else class="empty-template-placeholder">未找到模板或数据</div>
@@ -16,7 +16,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from "@/utils/user"
 import { useUserStore } from '@/stores/api'
-import RemoteTemplateLoader from '@/components/resume/ResumeGenerater/RemoteTemplateLoader.vue'
+import { localTemplates } from '@/components/resume/Templates'
 import type { ResumeInfo } from '@/components/resume/ResumeGenerater/types'
 
 interface ResumeDetail {
@@ -38,7 +38,7 @@ const resumeId = computed(() => {
 })
 
 const resumeInfo = ref<ResumeInfo | null>(null)
-const templateUrl = ref<string | null>(null)
+const selectedTemplate = ref(localTemplates[0])
 
 onMounted(async () => {
   if (!resumeId.value) return
@@ -48,10 +48,9 @@ onMounted(async () => {
     })
     const resumeDetail = resumeResponse.data as ResumeDetail
     resumeInfo.value = parseResumeInfo(resumeDetail.resume_data)
-    templateUrl.value = null
     if (resumeDetail.template_id) {
-      const templateResponse = await api.get(`/resume-templates/${resumeDetail.template_id}`)
-      templateUrl.value = templateResponse.data?.template_url || null
+      const found = localTemplates.find(t => t.id === resumeDetail.template_id)
+      if (found) selectedTemplate.value = found
     }
   } catch (error) {
     console.error('加载简历失败:', error)

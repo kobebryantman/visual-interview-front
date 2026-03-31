@@ -37,7 +37,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick } from "vue"
+import { ref, nextTick, onMounted } from "vue"
 import { useRouter, useRoute } from "vue-router"
 import gsap from "gsap"
 
@@ -57,7 +57,27 @@ const props = defineProps<{
 const router = useRouter()
 const route = useRoute()
 
-const openSubMenus = ref<number[]>([])
+// 从 localStorage 恢复展开状态
+const savedOpenMenus = localStorage.getItem('sidebar-open-menus')
+const openSubMenus = ref<number[]>(savedOpenMenus ? JSON.parse(savedOpenMenus) : [])
+
+// 保存展开状态到 localStorage
+const saveOpenMenus = () => {
+  localStorage.setItem('sidebar-open-menus', JSON.stringify(openSubMenus.value))
+}
+
+// 恢复展开状态（页面刷新后）
+onMounted(async () => {
+  if (openSubMenus.value.length > 0) {
+    await nextTick()
+    openSubMenus.value.forEach(id => {
+      const submenuEl = document.querySelector(`.submenu[data-id="${id}"]`) as HTMLElement
+      if (submenuEl) {
+        submenuEl.style.height = submenuEl.scrollHeight + 'px'
+      }
+    })
+  }
+})
 
 // 默认菜单数据
 const defaultMenuItems = [
@@ -90,9 +110,9 @@ const defaultMenuItems = [
     children: [
       { id: 41, label: "模拟面试", path: "/ai-interview/mock" },
       { id: 42, label: "沉浸面试", path: "/ai-interview/deepmock" },
+      {id: 5, label: "面试记录", path: "/Record"}
     ],
   },
-  { id: 5, label: "面试记录", path: "/Record" },
   { id: 6, label: "个人中心", path: "/personal-info" },
 ]
 
@@ -119,10 +139,12 @@ const toggleSubMenu = async (id: number, path: string) => {
       ease: "power2.inOut",
       onComplete: () => {
         openSubMenus.value = openSubMenus.value.filter(i => i !== id)
+        saveOpenMenus()
       }
     })
   } else {
     openSubMenus.value.push(id)
+    saveOpenMenus()
     await nextTick()
     const height = submenuEl.scrollHeight
     gsap.fromTo(
@@ -158,7 +180,7 @@ const toggleSubMenu = async (id: number, path: string) => {
   border-radius: 6px;
   cursor: pointer;
   font-weight: 500;
-  color: #374151; /* Zinc-700 */
+  color: #475569; /* Slate-600 */
   font-size: 14px;
   display: flex;
   justify-content: space-between;
@@ -167,20 +189,20 @@ const toggleSubMenu = async (id: number, path: string) => {
 }
 
 .menu-title:hover {
-  background-color: #f4f4f5; /* Zinc-100 */
-  color: #18181b; /* Zinc-900 */
+  background-color: #f1f5f9; /* Slate-100 */
+  color: #334155; /* Slate-700 */
 }
 
 .menu-title.active {
-  background-color: #f4f4f5; /* Zinc-100 */
+  background-color: #e0e7ff; /* Indigo-100 */
   font-weight: 600;
-  color: #18181b; /* Zinc-900 */
+  color: #4338ca; /* Indigo-700 */
 }
 
 .arrow {
   font-size: 12px;
   transition: transform 0.2s ease;
-  color: #9ca3af; /* Zinc-400 */
+  color: #94a3b8; /* Slate-400 */
 }
 
 .arrow.open {
@@ -200,7 +222,7 @@ const toggleSubMenu = async (id: number, path: string) => {
   padding: 8px 12px;
   border-radius: 6px;
   cursor: pointer;
-  color: #6b7280; /* Zinc-500 */
+  color: #64748b; /* Slate-500 */
   font-weight: 400;
   font-size: 13px;
   transition: all 0.2s ease;
@@ -209,13 +231,13 @@ const toggleSubMenu = async (id: number, path: string) => {
 }
 
 .submenu-item:hover {
-  background-color: #f4f4f5; /* Zinc-100 */
-  color: #18181b; /* Zinc-900 */
+  background-color: #f1f5f9; /* Slate-100 */
+  color: #475569; /* Slate-600 */
 }
 
 .submenu-item.active {
-  background-color: #f4f4f5; /* Zinc-100 */
+  background-color: #e0e7ff; /* Indigo-100 */
   font-weight: 600;
-  color: #18181b; /* Zinc-900 */
+  color: #4338ca; /* Indigo-700 */
 }
 </style>

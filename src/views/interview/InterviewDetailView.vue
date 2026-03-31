@@ -48,7 +48,10 @@
           <!-- 候选人卡片 -->
           <div class="detail-card profile-card">
             <div class="profile-header">
-              <div class="avatar-placeholder">{{ interviewDetail.candidateName.charAt(0) }}</div>
+              <div class="avatar-placeholder">
+                <img v-if="interviewDetail.candidateAvatar" :src="interviewDetail.candidateAvatar" alt="avatar" />
+                <span v-else>{{ interviewDetail.candidateName.charAt(0) }}</span>
+              </div>
               <div class="profile-info">
                 <h2>{{ interviewDetail.candidateName }}</h2>
                 <p>{{ interviewDetail.position }}</p>
@@ -173,6 +176,7 @@ import { AQIRadarChart, HeatmapChart, ReviewModal } from "@/components/index";
 interface InterviewDetail {
   id: string;
   candidateName: string;
+  candidateAvatar?: string;
   position: string;
   date: string;
   totalScore: number;
@@ -262,6 +266,7 @@ const buildInterviewDetail = (data: any): InterviewDetail => {
   return {
     id: String(data.id),
     candidateName: userStore.user?.full_name || userStore.user?.username || "候选人",
+    candidateAvatar: userStore.user?.avatar_url,
     position: data.position || "未知岗位",
     date: data.date,
     totalScore: data.totalScore,
@@ -745,6 +750,14 @@ const handleReviewSubmit = async (data: ReviewSubmitData) => {
   font-size: 24px;
   font-weight: 700;
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.avatar-placeholder img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .profile-info h2 {

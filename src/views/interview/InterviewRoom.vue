@@ -71,7 +71,10 @@ import ScreenShareDialog from "@/components/interview/ScreenShareDialog.vue";
 const route = useRoute();
 const router = useRouter();
 
-const roomManager = useRoomManager(import.meta.env.PROD ? '' : (import.meta.env.VITE_MEDIASOUP_URL || "http://localhost:3000"), router);
+const roomManager = useRoomManager(
+  import.meta.env.VITE_MEDIASOUP_URL || (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000'),
+  router
+);
 
 const {
   currentRoom,

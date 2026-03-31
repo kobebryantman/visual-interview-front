@@ -1,10 +1,10 @@
 <template>
   <div class="room-manager-page">
     <div class="page-header">
-      <h1>面试房间管理</h1>
-      <p>创建或加入面试房间，开始您的面试体验</p>
+      <h1>{{ pageTitle }}</h1>
+      <p>{{ pageDesc }}</p>
     </div>
-    
+
     <div class="manager-container">
       <RoomManager @room-joined="onRoomJoined" @room-left="onRoomLeft" />
     </div>
@@ -12,20 +12,28 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue";
 import { useRouter } from "vue-router";
 import RoomManager from "@/components/interview/RoomManager.vue";
 import type { RoomDetail } from "@/components/interview/RoomManager.vue";
+import { useUserStore } from "@/stores/api";
 
 const router = useRouter();
+const userStore = useUserStore();
+
+const canCreateRoom = computed(() => {
+  return ['interviewer', 'admin'].includes(userStore.user?.role || '');
+});
+
+const pageTitle = computed(() => canCreateRoom.value ? '面试房间管理' : '加入面试房间');
+const pageDesc = computed(() => canCreateRoom.value ? '创建或加入面试房间' : '通过房间号加入面试');
 
 const onRoomJoined = async (room: RoomDetail) => {
-  // 加入房间后跳转到房间页面
   router.push(`/interview/room/${room.room_id}`);
 };
 
 const onRoomLeft = async () => {
   // 如果离开房间，可以选择跳转回房间管理页面或其他页面
-  // 当前保持在房间管理页面
 };
 </script>
 

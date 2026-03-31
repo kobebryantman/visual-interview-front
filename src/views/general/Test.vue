@@ -400,7 +400,7 @@ const connectMedia = async () => {
     const userId = getCurrentUserId();
     const peerId = `peer-${userId}-${Date.now()}`;
     
-    socketClient.value = new MediasoupSocketClient('http://localhost:3000');
+    socketClient.value = new MediasoupSocketClient();
     
     await socketClient.value.connect({
       roomId: currentRoom.value.room_id,

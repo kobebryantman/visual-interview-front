@@ -6,7 +6,7 @@
       <div><strong>Status:</strong> {{ status }}</div>
       <div><strong>Template ID:</strong> {{ route.query.id }}</div>
       <div><strong>Has Resume Data:</strong> {{ !!resumeData }}</div>
-      <div><strong>Template URL:</strong> {{ templateUrl || 'None' }}</div>
+      <div><strong>Template:</strong> {{ selectedTemplate?.name || 'None' }}</div>
       <div><strong>Error:</strong> {{ error || 'None' }}</div>
       <button @click="retry">Retry</button>
       <button @click="forcePrint">Force Print</button>
@@ -28,21 +28,19 @@
     </div>
     
     <div v-else class="resume-container">
-      <RemoteTemplateLoader
-        v-if="templateUrl && resumeData"
-        :url="templateUrl"
+      <component
+        v-if="selectedTemplate && resumeData"
+        :is="selectedTemplate.component"
         :info="resumeData"
-        @vue:mounted="onTemplateMounted" 
       />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, nextTick } from 'vue';
+import { ref, onMounted, nextTick, computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { api } from '@/utils/user';
-import RemoteTemplateLoader from '@/components/resume/ResumeGenerater/RemoteTemplateLoader.vue';
+import { localTemplates } from '@/components/resume/Templates';
 import type { ResumeInfo } from '@/components/resume/ResumeGenerater/types';
 
 import { exportToPDF } from '@/utils/print';
@@ -50,17 +48,21 @@ import { exportToPDF } from '@/utils/print';
 const route = useRoute();
 const loading = ref(true);
 const error = ref<string | null>(null);
-const templateUrl = ref<string | null>(null);
 const resumeData = ref<ResumeInfo | null>(null);
 const status = ref('初始化中...');
-const debugMode = ref(true); // 默认开启调试模式以便排查
+const debugMode = ref(true);
+
+const selectedTemplate = computed(() => {
+  const templateId = Number(route.query.id) || 1;
+  return localTemplates.find(t => t.id === templateId) || localTemplates[0];
+});
 
 const init = async () => {
   try {
     loading.value = true;
     error.value = null;
     status.value = '正在读取简历数据...';
-    
+
     // 1. 获取简历数据
     const dataStr = localStorage.getItem('print_resume_data');
     if (!dataStr) {
@@ -73,37 +75,21 @@ const init = async () => {
       throw new Error('简历数据 JSON 解析失败');
     }
 
-    // 2. 获取模板ID
+    // 2. 获取模板ID并查找本地模板
     const templateId = route.query.id;
     if (!templateId) {
       throw new Error('URL 参数中未指定模板 ID (id)');
     }
     status.value = `正在获取模板信息 (ID: ${templateId})...`;
 
-    // 3. 获取模板详情
-    const res = await api.get(`/resume-templates/`);
-    console.log('模板列表 API 响应:', res.data);
-    
-    const template = res.data?.find((t: any) => String(t.id) === String(templateId));
-    
-    if (template) {
-      console.log('找到模板:', template);
-      if (template.template_url) {
-        templateUrl.value = template.template_url;
-      } else {
-        if (String(templateId) === '1') {
-           status.value = '默认模板无远程地址，尝试加载本地备用...';
-           throw new Error(`模板 ID ${templateId} (默认模板) 未配置远程 URL，无法通过远程加载器打印。请联系管理员配置模板 URL。`);
-        }
-        throw new Error(`模板 ID ${templateId} 未配置 template_url`);
-      }
-    } else {
+    const template = localTemplates.find(t => t.id === Number(templateId));
+    if (!template) {
       throw new Error(`未找到 ID 为 ${templateId} 的模板`);
     }
 
     status.value = '正在渲染模板...';
-    
-    // 4. 等待渲染
+
+    // 3. 等待渲染
     waitForRender();
 
   } catch (e: any) {
@@ -120,9 +106,10 @@ const waitForRender = (attempts = 0) => {
     return;
   }
 
-  const container = document.querySelector('.remote-template-container');
-  
-  if (container) {
+  const container = document.querySelector('.resume-container');
+  const templateEl = container?.querySelector('.resume-classic, .resume-modern, [class*="resume-"]');
+
+  if (templateEl || container) {
     status.value = '渲染完成，准备打印...';
     setTimeout(async () => {
       loading.value = false;
@@ -130,18 +117,7 @@ const waitForRender = (attempts = 0) => {
       setTimeout(async () => {
          try {
            const resumeName = localStorage.getItem('print_resume_filename') || 'resume';
-           
-           let target = document.querySelector('.resume-container') as HTMLElement;
-           // 尝试获取最内层的简历根元素
-           if (target) {
-             const inner = target.querySelector('.remote-template-container');
-             if (inner && inner.firstElementChild) {
-                target = inner.firstElementChild as HTMLElement;
-             }
-           }
-           
-           if (!target) throw new Error('Cannot find resume element');
-           
+           const target = (templateEl || container) as HTMLElement;
            await exportToPDF(target, `${resumeName}.pdf`);
          } catch (e) {
            console.error('自动导出失败', e);
@@ -169,10 +145,6 @@ const forcePrint = async () => {
   } catch (e) {
     console.error('强制导出失败', e);
   }
-};
-
-const onTemplateMounted = () => {
-  console.log('RemoteTemplateLoader vnode mounted');
 };
 
 onMounted(() => {
