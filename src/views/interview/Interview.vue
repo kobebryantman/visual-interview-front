@@ -49,7 +49,6 @@
                   </button>
                   <button
                     class="tab-btn"
-                    :class="{ active: activeMode === 'history' }"
                     @click="switchToHistory"
                   >
                     历史对话

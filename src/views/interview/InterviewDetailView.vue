@@ -183,7 +183,7 @@ interface InterviewDetail {
   evaluationLevel: string;
   interviewer: string;
   fieldScores: {
-    [key: string]: number;
+    [key: string]: number | undefined;
   };
   evaluationComments: string;
   questions: string[];
@@ -211,14 +211,11 @@ interface ReviewModalData {
 
 interface ReviewSubmitData {
   score: number;
-  dimensions: {
-    technical: number;
-    communication: number;
-    logic: number;
-    culture: number;
-    potential: number;
-  };
+  dimensions: Record<string, number>;
   detailedReview: string;
+  tags: string[];
+  summary: string;
+  recommendation: string;
 }
 
 const router = useRouter();
@@ -266,7 +263,7 @@ const buildInterviewDetail = (data: any): InterviewDetail => {
   return {
     id: String(data.id),
     candidateName: userStore.user?.full_name || userStore.user?.username || "候选人",
-    candidateAvatar: userStore.user?.avatar_url,
+    candidateAvatar: userStore.user?.avatar_url ?? undefined,
     position: data.position || "未知岗位",
     date: data.date,
     totalScore: data.totalScore,

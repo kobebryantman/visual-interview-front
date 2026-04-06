@@ -637,7 +637,7 @@ export const useRoomManager = (serverUrl: string, router: { push: (path: string)
         // 跳转到Dashboard，带上reviewId参数让Dashboard自动弹出评价窗口
         if (createdRecordId) {
           addLog('真实面试记录已创建', 'success');
-          router.push({ path: '/interview/dashboard', query: { reviewId: String(createdRecordId) } });
+          router.push(`/interview/dashboard?reviewId=${encodeURIComponent(String(createdRecordId))}`);
         } else {
           router.push('/interview/dashboard');
         }

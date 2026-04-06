@@ -12,7 +12,7 @@ export type ScreenShareType = 'screen' | 'window';
 
 // 面试记录接口
 export interface InterviewRecord {
-  id?: string | number;
+  id: string | number;
   candidateName: string;
   candidateAvatar?: string;
   interviewerName: string;

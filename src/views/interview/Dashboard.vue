@@ -238,6 +238,8 @@ const isInterviewer = computed(() => {
 const userRole = ref<ParticipantRole>('interviewer');
 const joinRoomId = ref('');
 const editingMeeting = ref<Meeting | null>(null);
+const showReviewModal = ref(false);
+const reviewModalData = ref<InterviewRecord | null>(null);
 
 interface ReviewSubmitData {
   score: number;
@@ -414,22 +416,26 @@ const closeReviewModal = () => {
 const handleReviewSubmit = async (data: ReviewSubmitData) => {
   if (!reviewModalData.value) return;
 
-  try {
-    const payload = {
-      score: data.score,
-      result: data.recommendation || 'pending',
-      tags: data.tags,
-      comments: data.detailedReview,
-    };
+  const payload = {
+    score: data.score,
+    result: data.recommendation || 'pending',
+    tags: data.tags,
+    comments: data.detailedReview,
+  };
 
+  try {
     await api.post(`/room/interview-records/${reviewModalData.value.id}/review`, payload);
 
     // 更新本地记录状态
     const index = interviewRecords.value.findIndex(r => r.id === reviewModalData.value?.id);
     if (index !== -1) {
+      const existingRecord = interviewRecords.value[index]!;
       interviewRecords.value[index] = {
-        ...interviewRecords.value[index],
-        ...payload,
+        ...existingRecord,
+        score: payload.score,
+        result: payload.result,
+        tags: payload.tags,
+        detailedReview: payload.comments,
         reviewed: true,
       };
     }
@@ -453,9 +459,13 @@ const handleReviewSubmit = async (data: ReviewSubmitData) => {
       // 更新本地记录状态
       const idx = interviewRecords.value.findIndex(r => r.id === reviewModalData.value?.id);
       if (idx !== -1) {
+        const existingRecord = interviewRecords.value[idx]!;
         interviewRecords.value[idx] = {
-          ...interviewRecords.value[idx],
-          ...payload,
+          ...existingRecord,
+          score: payload.score,
+          result: payload.result,
+          tags: payload.tags,
+          detailedReview: payload.comments,
           reviewed: true,
         };
       }
@@ -484,8 +494,9 @@ const handleReviewSkip = async (data: { score: number }) => {
     // 更新本地记录状态
     const index = interviewRecords.value.findIndex(r => r.id === reviewModalData.value?.id);
     if (index !== -1) {
+      const existingRecord = interviewRecords.value[index]!;
       interviewRecords.value[index] = {
-        ...interviewRecords.value[index],
+        ...existingRecord,
         score: data.score,
         reviewed: true,
       };
@@ -509,8 +520,9 @@ const handleReviewSkip = async (data: { score: number }) => {
       // 更新本地记录状态
       const idx = interviewRecords.value.findIndex(r => r.id === reviewModalData.value?.id);
       if (idx !== -1) {
+        const existingRecord = interviewRecords.value[idx]!;
         interviewRecords.value[idx] = {
-          ...interviewRecords.value[idx],
+          ...existingRecord,
           score: data.score,
           reviewed: true,
         };
